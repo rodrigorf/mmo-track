@@ -603,15 +603,15 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 24,
-    paddingTop: 60,
+    paddingTop: 50,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     position: 'relative',
   },
   logoutButton: {
     position: 'absolute',
-    top: 16,
-    left: 16,
+    top: 10,
+    right: 16,
     padding: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,
@@ -622,8 +622,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
-    paddingVertical: 16,
+    marginBottom: 16,
+    paddingVertical: 8,
   },
   levelBadge: {
     width: 80,
@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.8)',
   },
   xpSection: {
-    marginTop: 12,
+    marginTop: 8,
   },
   xpHeader: {
     flexDirection: 'row',
@@ -744,7 +744,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   coinsSection: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   coinsContainer: {
     flexDirection: 'row',
