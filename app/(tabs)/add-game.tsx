@@ -124,8 +124,7 @@ export default function AddGameScreen() {
           >
             <ArrowLeft size={24} color="white" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Adicionar MMO</Text>
-          <Text style={styles.headerTitle}>Add MMO</Text>
+          <Text style={styles.headerTitle}>Add new MMO</Text>
         </View>
       </LinearGradient>
 
