@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useRef } from 'react';
 import {
   View,
   Text,
@@ -42,6 +43,7 @@ export default function HomeScreen() {
   }>({ newLevel: 1, levelsGained: 1, coinsEarned: 5 });
   const [levelUpAnimation] = useState(new Animated.Value(0));
   const [sparkleAnimation] = useState(new Animated.Value(0));
+  const hasCheckedDailyReward = useRef(false);
 
   const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
 
@@ -62,30 +64,33 @@ export default function HomeScreen() {
 
   // Check for daily reward on component mount
   useEffect(() => {
-    const hasNewReward = checkDailyReward();
-    if (hasNewReward) {
-      setCoinRewardData({
-        amount: 1,
-        reason: 'logging in today',
-        title: 'Daily Reward!'
-      });
-      // Show coin reward popup after a short delay
-      setTimeout(() => {
-        setShowCoinReward(true);
-        // Start coin animation
-        Animated.sequence([
-          Animated.timing(coinAnimation, {
-            toValue: 1,
-            duration: 600,
-            useNativeDriver: false,
-          }),
-          Animated.timing(coinAnimation, {
-            toValue: 0,
-            duration: 400,
-            useNativeDriver: false,
-          }),
-        ]).start();
-      }, 1000);
+    if (!hasCheckedDailyReward.current) {
+      hasCheckedDailyReward.current = true;
+      const hasNewReward = checkDailyReward();
+      if (hasNewReward) {
+        setCoinRewardData({
+          amount: 1,
+          reason: 'logging in today',
+          title: 'Daily Reward!'
+        });
+        // Show coin reward popup after a short delay
+        setTimeout(() => {
+          setShowCoinReward(true);
+          // Start coin animation
+          Animated.sequence([
+            Animated.timing(coinAnimation, {
+              toValue: 1,
+              duration: 600,
+              useNativeDriver: false,
+            }),
+            Animated.timing(coinAnimation, {
+              toValue: 0,
+              duration: 400,
+              useNativeDriver: false,
+            }),
+          ]).start();
+        }, 1000);
+      }
     }
   }, []);
 
