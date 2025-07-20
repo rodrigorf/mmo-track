@@ -142,12 +142,6 @@ export default function LoginScreen() {
                 </TouchableOpacity>
               </View>
 
-              <TouchableOpacity
-                style={styles.registerButton}
-                onPress={() => router.push('/register')}
-              >
-                <Text style={styles.registerButtonText}>Register</Text>
-              </TouchableOpacity>
             </View>
           </View>
         </View>
@@ -247,15 +241,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#374151',
-  },
-  editProfileHint: {
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  editProfileText: {
-    fontSize: 12,
-    color: '#8b5cf6',
-    textDecorationLine: 'underline',
   },
   divider: {
     flexDirection: 'row',
