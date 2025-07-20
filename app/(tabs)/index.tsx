@@ -361,6 +361,23 @@ export default function HomeScreen() {
             </View>
           ) : (
             <View style={styles.gamesList}>
+              {/* Fixed Add New MMO Item */}
+              <TouchableOpacity
+                style={styles.addGameCard}
+                onPress={() => router.push('/(tabs)/add-game')}
+                activeOpacity={0.7}
+              >
+                <View style={styles.addGameContent}>
+                  <View style={styles.addGameIcon}>
+                    <Text style={styles.addGameIconText}>+</Text>
+                  </View>
+                  <View style={styles.addGameInfo}>
+                    <Text style={styles.addGameText}>Add a new MMO</Text>
+                    <Text style={styles.addGameSubtext}>Track your progress</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+
               {userGames.map((game, index) => (
                 <TouchableOpacity 
                   key={index} 
@@ -1229,6 +1246,52 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#ef4444',
+  },
+  // Add Game Card Styles
+  addGameCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.6)',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#8b5cf6',
+    borderStyle: 'dashed',
+    marginBottom: 12,
+    opacity: 0.8,
+  },
+  addGameContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  addGameIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    borderWidth: 2,
+    borderColor: '#8b5cf6',
+    borderStyle: 'dashed',
+  },
+  addGameIconText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#8b5cf6',
+  },
+  addGameInfo: {
+    flex: 1,
+  },
+  addGameText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#8b5cf6',
+    marginBottom: 4,
+  },
+  addGameSubtext: {
+    fontSize: 14,
+    color: '#9ca3af',
+    fontStyle: 'italic',
   },
   // Daily Reward Modal Styles
   rewardModalOverlay: {
