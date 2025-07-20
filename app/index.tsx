@@ -288,5 +288,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
     color: 'white',
+    backgroundColor: '#9146ff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  twitchIconText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: 'white',
   },
 });
