@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
 import { Users, Trophy, Gamepad2, Globe, ChevronDown } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
 import { useGameStore } from '../../store/gameStore';
 
@@ -76,6 +77,7 @@ const countryNames: { [key: string]: string } = {
 };
 
 export default function RankingScreen() {
+  const router = useRouter();
   const { user } = useUserStore();
   const { userGames } = useGameStore();
   const [sortBy, setSortBy] = useState<'level' | 'games' | 'country'>('level');
@@ -148,6 +150,18 @@ export default function RankingScreen() {
     if (level >= 10) return '#C0392B';
     if (level >= 5) return '#8B5CF6';
     return '#6B7280';
+  };
+
+  const handleUserPress = (rankUser: any) => {
+    // Navigate to user profile - for current user, use their actual profile
+    // For other users, we'll pass their data as params
+    if (rankUser.id === 0) {
+      // Current user
+      router.push(`/profile/${user.name}`);
+    } else {
+      // Other users - we'll create a mock profile route
+      router.push(`/profile/${rankUser.userName}`);
+    }
   };
 
   return (
@@ -261,44 +275,50 @@ export default function RankingScreen() {
         {sortedUsers.map((rankUser, index) => (
           <View
             key={rankUser.id}
-            style={[
-              styles.rankingItem,
-              rankUser.id === 0 && styles.currentUserItem
-            ]}
+            style={styles.rankingItemContainer}
           >
-            <View style={styles.rankingPosition}>
-              <Text style={styles.positionNumber}>#{index + 1}</Text>
-            </View>
-
-            <View style={[styles.avatar, { backgroundColor: getAvatarColor(rankUser.mmorpgLevel) }]}>
-              <Text style={styles.avatarText}>{rankUser.avatarInitial}</Text>
-            </View>
-
-            <View style={styles.userInfo}>
-              <View style={styles.userHeader}>
-                <Text style={[styles.userName, rankUser.id === 0 && styles.currentUserName]}>
-                  {rankUser.userName}
-                </Text>
-                <Text style={styles.countryFlag}>
-                  {countryFlags[rankUser.countryCode]}
-                </Text>
+            <TouchableOpacity
+              style={[
+                styles.rankingItem,
+                rankUser.id === 0 && styles.currentUserItem
+              ]}
+              onPress={() => handleUserPress(rankUser)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.rankingPosition}>
+                <Text style={styles.positionNumber}>#{index + 1}</Text>
               </View>
 
-              <View style={styles.userStats}>
-                <View style={styles.statItem}>
-                  <Trophy size={14} color="#FFD700" />
-                  <Text style={styles.statText}>Level {rankUser.mmorpgLevel}</Text>
-                </View>
-                <View style={styles.statItem}>
-                  <Gamepad2 size={14} color="#8B5CF6" />
-                  <Text style={styles.statText}>{rankUser.totalGamesAdded} games</Text>
-                </View>
+              <View style={[styles.avatar, { backgroundColor: getAvatarColor(rankUser.mmorpgLevel) }]}>
+                <Text style={styles.avatarText}>{rankUser.avatarInitial}</Text>
               </View>
 
-              <Text style={styles.lastCheckin}>
-                Last login: {formatLastCheckin(rankUser.lastCheckin)}
-              </Text>
-            </View>
+              <View style={styles.userInfo}>
+                <View style={styles.userHeader}>
+                  <Text style={[styles.userName, rankUser.id === 0 && styles.currentUserName]}>
+                    {rankUser.userName}
+                  </Text>
+                  <Text style={styles.countryFlag}>
+                    {countryFlags[rankUser.countryCode]}
+                  </Text>
+                </View>
+
+                <View style={styles.userStats}>
+                  <View style={styles.statItem}>
+                    <Trophy size={14} color="#FFD700" />
+                    <Text style={styles.statText}>Level {rankUser.mmorpgLevel}</Text>
+                  </View>
+                  <View style={styles.statItem}>
+                    <Gamepad2 size={14} color="#8B5CF6" />
+                    <Text style={styles.statText}>{rankUser.totalGamesAdded} games</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.lastCheckin}>
+                  Last login: {formatLastCheckin(rankUser.lastCheckin)}
+                </Text>
+              </View>
+            </TouchableOpacity>
           </View>
         ))}
       </ScrollView>
@@ -438,13 +458,15 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
+  rankingItemContainer: {
+    marginBottom: 12,
+  },
   rankingItem: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 12,
     padding: 16,
-    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#e5e7eb',
     shadowColor: '#000',
