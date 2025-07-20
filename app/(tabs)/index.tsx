@@ -279,14 +279,16 @@ export default function HomeScreen() {
         colors={['#8b5cf6', '#7c3aed']}
         style={styles.header}
       >
+        {/* Logout Button */}
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+        >
+          <LogOut size={20} color="white" />
+        </TouchableOpacity>
+
         {/* Level Showcase */}
         <View style={styles.levelShowcase}>
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={handleLogout}
-          >
-            <LogOut size={20} color="white" />
-          </TouchableOpacity>
           <View style={styles.levelBadge}>
             <Trophy size={24} color="#fbbf24" />
             <Text style={styles.levelNumber}>{user.level}</Text>
@@ -606,13 +608,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
     position: 'relative',
   },
-  levelShowcase: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
-    paddingVertical: 16,
-  },
   logoutButton: {
     position: 'absolute',
     top: 16,
@@ -622,6 +617,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  levelShowcase: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    paddingVertical: 16,
   },
   levelBadge: {
     width: 80,
