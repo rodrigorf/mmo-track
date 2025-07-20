@@ -17,7 +17,7 @@ import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 
 export default function HomeScreen() {
-  const { user, addXP, updateLevel, checkDailyReward } = useUserStore();
+  const { user, addXP, updateLevel, checkDailyReward, addCoins } = useUserStore();
   const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showEditGameModal, setShowEditGameModal] = useState(false);
