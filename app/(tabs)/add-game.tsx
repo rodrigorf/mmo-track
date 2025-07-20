@@ -28,9 +28,6 @@ const availableGames = [
   { name: 'Path of Exile', image: 'https://images.pexels.com/photos/1591447/pexels-photo-1591447.jpeg?w=300&h=200&fit=crop' },
   { name: 'Albion Online', image: 'https://images.pexels.com/photos/1293269/pexels-photo-1293269.jpeg?w=300&h=200&fit=crop' },
   { name: 'RuneScape', image: 'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?w=300&h=200&fit=crop' },
-  'Currently Playing',
-  'Already Played',
-  'Want to Play'
 ];
 
 export default function AddGameScreen() {
@@ -145,6 +142,7 @@ export default function AddGameScreen() {
                 </View>
               </TouchableOpacity>
             ))}
+            <View style={styles.bottomSpacing} />
           </View>
         ) : (
           <View style={styles.gameForm}>
@@ -202,6 +200,7 @@ export default function AddGameScreen() {
               </TouchableOpacity>
             </View>
           </View>
+          <View style={styles.bottomSpacing} />
         )}
       </ScrollView>
     </View>
@@ -358,5 +357,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#6b7280',
+  },
+  bottomSpacing: {
+    height: 32,
   },
 });
