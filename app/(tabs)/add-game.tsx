@@ -145,7 +145,8 @@ export default function AddGameScreen() {
             <View style={styles.bottomSpacing} />
           </View>
         ) : (
-          <View style={styles.gameForm}>
+          <>
+            <View style={styles.gameForm}>
             <Text style={styles.selectedGameText}>
               You selected: {selectedGame.name}
             </Text>
@@ -200,7 +201,8 @@ export default function AddGameScreen() {
               </TouchableOpacity>
             </View>
           </View>
-          <View style={styles.bottomSpacing} />
+            <View style={styles.bottomSpacing} />
+          </>
         )}
       </ScrollView>
     </View>
