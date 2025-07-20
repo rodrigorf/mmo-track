@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
+import { Chrome, Twitter } from 'lucide-react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -35,13 +36,16 @@ export default function LoginScreen() {
     router.replace('/(tabs)');
   };
 
-  const handleRegister = () => {
-    if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields.');
-      return;
-    }
-
-    handleLogin(); // For MVP, register works the same as login
+  const handleSocialLogin = (provider: string) => {
+    // Simulate social login
+    setUser({
+      name: `${provider}User`,
+      level: 1,
+      xp: 0,
+    });
+    Alert.alert('Success!', `Logged in with ${provider}!`, [
+      { text: 'OK', onPress: () => router.replace('/(tabs)') }
+    ]);
   };
 
   return (
@@ -94,7 +98,44 @@ export default function LoginScreen() {
                 <Text style={styles.loginButtonText}>Login</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or continue with</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <View style={styles.socialButtons}>
+                <TouchableOpacity
+                  style={styles.socialButton}
+                  onPress={() => handleSocialLogin('Google')}
+                >
+                  <Chrome size={20} color="#4285f4" />
+                  <Text style={styles.socialButtonText}>Google</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.socialButton}
+                  onPress={() => handleSocialLogin('Twitter')}
+                >
+                  <Twitter size={20} color="#1da1f2" />
+                  <Text style={styles.socialButtonText}>Twitter</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.socialButton, styles.twitchButton]}
+                  onPress={() => handleSocialLogin('Twitch')}
+                >
+                  <View style={styles.twitchIcon}>
+                    <Text style={styles.twitchIconText}>T</Text>
+                  </View>
+                  <Text style={styles.socialButtonText}>Twitch</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                style={styles.registerButton}
+                onPress={() => router.push('/register')}
+              >
                 <Text style={styles.registerButtonText}>Register</Text>
               </TouchableOpacity>
             </View>
@@ -196,5 +237,58 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#374151',
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 8,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e5e7eb',
+  },
+  dividerText: {
+    fontSize: 12,
+    color: '#9ca3af',
+    paddingHorizontal: 16,
+  },
+  socialButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  socialButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f9fafb',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+  },
+  socialButtonText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#374151',
+  },
+  twitchButton: {
+    backgroundColor: '#f9fafb',
+  },
+  twitchIcon: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: '#9146ff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  twitchIconText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: 'white',
   },
 });
