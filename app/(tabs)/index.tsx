@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   logoutButton: {
     position: 'absolute',
     top: 16,
-    right: 16,
+    left: 16,
     padding: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,
