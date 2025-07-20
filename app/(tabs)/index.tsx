@@ -9,19 +9,30 @@ import {
   Alert,
   Modal,
   Animated,
+  TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp } from 'lucide-react-native';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2 } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 
 export default function HomeScreen() {
   const { user, addXP, updateLevel } = useUserStore();
-  const { userGames, updateGameLevel } = useGameStore();
+  const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [showEditGameModal, setShowEditGameModal] = useState(false);
+  const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
+  const [editLevel, setEditLevel] = useState('');
+  const [editStatus, setEditStatus] = useState('');
   const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
 
   const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
+
+  const statusOptions = [
+    'Currently Playing',
+    'Already Played',
+    'Want to Play'
+  ];
 
   // Initialize animations for each game
   useEffect(() => {
@@ -36,26 +47,60 @@ export default function HomeScreen() {
     Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
   };
 
-  const handleEditGame = (gameIndex: number) => {
+  const handleGameClick = (gameIndex: number) => {
     const game = userGames[gameIndex];
-    Alert.prompt(
-      'Atualizar Nível',
-      `Novo nível para ${game.name}:`,
+    setSelectedGameIndex(gameIndex);
+    setEditLevel(game.level.toString());
+    setEditStatus(game.status);
+    setShowEditGameModal(true);
+  };
+
+  const handleSaveGameEdit = () => {
+    if (selectedGameIndex === null) return;
+
+    const level = parseInt(editLevel);
+    if (!level || level < 1) {
+      Alert.alert('Error', 'Level must be a number greater than 0.');
+      return;
+    }
+
+    if (!editStatus) {
+      Alert.alert('Error', 'Please select a status.');
+      return;
+    }
+
+    const game = userGames[selectedGameIndex];
+    const updatedGame = {
+      ...game,
+      level,
+      status: editStatus,
+    };
+
+    addGame(updatedGame);
+    addXP(15);
+    setShowEditGameModal(false);
+    Alert.alert('Success!', 'Game updated successfully!');
+  };
+
+  const handleRemoveGame = () => {
+    if (selectedGameIndex === null) return;
+
+    const game = userGames[selectedGameIndex];
+    Alert.alert(
+      'Remove Game',
+      `Are you sure you want to remove ${game.name} from your list?`,
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Salvar',
-          onPress: (newLevel) => {
-            if (newLevel && parseInt(newLevel) > 0) {
-              updateGameLevel(gameIndex, parseInt(newLevel));
-              addXP(15);
-              Alert.alert('Sucesso!', 'Nível atualizado!');
-            }
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => {
+            removeGame(selectedGameIndex);
+            setShowEditGameModal(false);
+            Alert.alert('Success!', 'Game removed from your list.');
           },
         },
-      ],
-      'plain-text',
-      game.level.toString()
+      ]
     );
   };
 
@@ -181,7 +226,11 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.gamesList}>
               {userGames.map((game, index) => (
-                <View key={index} style={styles.gameCard}>
+                <TouchableOpacity 
+                  key={index} 
+                  style={styles.gameCard}
+                  onPress={() => handleGameClick(index)}
+                >
                   <View style={styles.gameInfo}>
                     <Text style={styles.gameName}>{game.name}</Text>
                     <View style={styles.gameDetails}>
@@ -212,7 +261,7 @@ export default function HomeScreen() {
                       <Text style={styles.levelUpText}>Level Up</Text>
                     </TouchableOpacity>
                   </View>
-                </View>
+                </TouchableOpacity>
               ))}
             </View>
           )}
@@ -288,6 +337,83 @@ export default function HomeScreen() {
             >
               <Text style={styles.closeButtonText}>Close</Text>
             </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Edit Game Modal */}
+      <Modal
+        visible={showEditGameModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowEditGameModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.editModalContent}>
+            <View style={styles.editModalHeader}>
+              <Text style={styles.editModalTitle}>
+                Edit {selectedGameIndex !== null ? userGames[selectedGameIndex]?.name : ''}
+              </Text>
+              <TouchableOpacity
+                style={styles.closeModalButton}
+                onPress={() => setShowEditGameModal(false)}
+              >
+                <X size={24} color="#6b7280" />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.editForm}>
+              <View style={styles.editFormGroup}>
+                <Text style={styles.editLabel}>Level</Text>
+                <TextInput
+                  style={styles.editInput}
+                  value={editLevel}
+                  onChangeText={setEditLevel}
+                  placeholder="Enter level"
+                  keyboardType="numeric"
+                />
+              </View>
+
+              <View style={styles.editFormGroup}>
+                <Text style={styles.editLabel}>Status</Text>
+                <View style={styles.editStatusOptions}>
+                  {statusOptions.map((status) => (
+                    <TouchableOpacity
+                      key={status}
+                      style={[
+                        styles.editStatusOption,
+                        editStatus === status && styles.editStatusOptionSelected
+                      ]}
+                      onPress={() => setEditStatus(status)}
+                    >
+                      <Text style={[
+                        styles.editStatusOptionText,
+                        editStatus === status && styles.editStatusOptionTextSelected
+                      ]}>
+                        {status}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.editModalActions}>
+              <TouchableOpacity
+                style={styles.saveEditButton}
+                onPress={handleSaveGameEdit}
+              >
+                <Text style={styles.saveEditButtonText}>Save Changes</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.removeGameButton}
+                onPress={handleRemoveGame}
+              >
+                <Trash2 size={16} color="#ef4444" />
+                <Text style={styles.removeGameButtonText}>Remove Game</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -635,5 +761,107 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: 'white',
+  },
+  // Edit Game Modal Styles
+  editModalContent: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 24,
+    width: '100%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  editModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  editModalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    flex: 1,
+  },
+  closeModalButton: {
+    padding: 4,
+  },
+  editForm: {
+    marginBottom: 24,
+  },
+  editFormGroup: {
+    marginBottom: 20,
+  },
+  editLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 8,
+  },
+  editInput: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    backgroundColor: '#f9fafb',
+    color: '#1f2937',
+  },
+  editStatusOptions: {
+    gap: 8,
+  },
+  editStatusOption: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 12,
+    padding: 16,
+    backgroundColor: '#f9fafb',
+  },
+  editStatusOptionSelected: {
+    borderColor: '#8b5cf6',
+    backgroundColor: '#f3f4f6',
+  },
+  editStatusOptionText: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+  },
+  editStatusOptionTextSelected: {
+    color: '#8b5cf6',
+    fontWeight: '600',
+  },
+  editModalActions: {
+    gap: 12,
+  },
+  saveEditButton: {
+    backgroundColor: '#8b5cf6',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+  },
+  saveEditButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'white',
+  },
+  removeGameButton: {
+    backgroundColor: '#fef2f2',
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#fecaca',
+  },
+  removeGameButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#ef4444',
   },
 });
