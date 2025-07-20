@@ -86,6 +86,8 @@ export default function AddGameScreen() {
                 addedDate: new Date(),
               });
               addXP(25);
+              // Note: Level up rewards will be handled by the addXP function return value
+              // but since we're navigating away, we'll skip the popup here
               Alert.alert('Success!', 'Game updated successfully!');
               router.push('/(tabs)');
             },
@@ -101,6 +103,8 @@ export default function AddGameScreen() {
         addedDate: new Date(),
       });
       addXP(50);
+      // Note: Level up rewards will be handled by the addXP function return value
+      // but since we're navigating away, we'll skip the popup here
       Alert.alert('Success!', 'Game added successfully!');
       router.push('/(tabs)');
     }

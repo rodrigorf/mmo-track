@@ -26,6 +26,11 @@ export default function HomeScreen() {
   const [editStatus, setEditStatus] = useState('');
   const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
   const [showCoinReward, setShowCoinReward] = useState(false);
+  const [coinRewardData, setCoinRewardData] = useState<{
+    amount: number;
+    reason: string;
+    title: string;
+  }>({ amount: 1, reason: 'logging in today', title: 'Daily Reward!' });
   const [coinAnimation] = useState(new Animated.Value(0));
 
   const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
@@ -49,6 +54,11 @@ export default function HomeScreen() {
   useEffect(() => {
     const hasNewReward = checkDailyReward();
     if (hasNewReward) {
+      setCoinRewardData({
+        amount: 1,
+        reason: 'logging in today',
+        title: 'Daily Reward!'
+      });
       // Show coin reward popup after a short delay
       setTimeout(() => {
         setShowCoinReward(true);
@@ -70,7 +80,10 @@ export default function HomeScreen() {
   }, []);
 
   const handleBlogClick = (title: string) => {
-    addXP(10);
+    const levelUpInfo = addXP(10);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained);
+    }
     Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
   };
 
@@ -104,7 +117,10 @@ export default function HomeScreen() {
     };
 
     addGame(updatedGame);
-    addXP(15);
+    const levelUpInfo = addXP(15);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained);
+    }
     setShowEditGameModal(false);
     Alert.alert('Success!', 'Game updated successfully!');
   };
@@ -151,7 +167,10 @@ export default function HomeScreen() {
     }
     
     updateGameLevel(gameIndex, game.level + 1);
-    addXP(20);
+    const levelUpInfo = addXP(20);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained);
+    }
     Alert.alert('Level Up!', `${game.name} agora está no nível ${game.level + 1}! +20 XP`);
   };
 
@@ -179,7 +198,10 @@ export default function HomeScreen() {
 
   const handleAvatarPress = () => {
     setShowAvatarModal(true);
-    addXP(5);
+    const levelUpInfo = addXP(5);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained);
+    }
   };
 
   const getLevelTitle = (level: number) => {
@@ -198,6 +220,35 @@ export default function HomeScreen() {
     if (level >= 6) return '#10b981'; // Green
     if (level >= 3) return '#f59e0b'; // Orange
     return '#6b7280'; // Gray
+  };
+
+  const showLevelUpReward = (levelsGained: number) => {
+    const coinsEarned = levelsGained * 5; // 5 coins per level
+    addCoins(coinsEarned);
+    
+    setCoinRewardData({
+      amount: coinsEarned,
+      reason: `reaching level ${user.level}`,
+      title: 'Level Up Reward!'
+    });
+    
+    // Show coin reward popup after a short delay
+    setTimeout(() => {
+      setShowCoinReward(true);
+      // Start coin animation
+      Animated.sequence([
+        Animated.timing(coinAnimation, {
+          toValue: 1,
+          duration: 600,
+          useNativeDriver: false,
+        }),
+        Animated.timing(coinAnimation, {
+          toValue: 0,
+          duration: 400,
+          useNativeDriver: false,
+        }),
+      ]).start();
+    }, 500);
   };
 
   return (
@@ -485,12 +536,14 @@ export default function HomeScreen() {
               </LinearGradient>
             </Animated.View>
             
-            <Text style={styles.rewardTitle}>Daily Reward!</Text>
+            <Text style={styles.rewardTitle}>{coinRewardData.title}</Text>
             <Text style={styles.rewardDescription}>
-              You earned 1 Gold Coin for logging in today!
+              You earned {coinRewardData.amount} Gold Coin{coinRewardData.amount > 1 ? 's' : ''} for {coinRewardData.reason}!
             </Text>
             <Text style={styles.rewardSubtext}>
-              Come back tomorrow for another reward
+              {coinRewardData.title === 'Daily Reward!' 
+                ? 'Come back tomorrow for another reward' 
+                : 'Keep playing to earn more rewards!'}
             </Text>
             
             <TouchableOpacity

@@ -30,6 +30,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
   setUser: (user) => set({ user }),
   addXP: (amount) => {
     const { user } = get();
+    const oldLevel = user.level;
     const newXP = user.xp + amount;
     let newLevel = user.level;
     
@@ -46,6 +47,13 @@ export const useUserStore = create<UserStore>((set, get) => ({
         level: newLevel,
       }
     });
+    
+    // Return level up info for UI handling
+    return {
+      leveledUp: newLevel > oldLevel,
+      newLevel: newLevel,
+      levelsGained: newLevel - oldLevel
+    };
   },
   addCoins: (amount) => {
     const { user } = get();

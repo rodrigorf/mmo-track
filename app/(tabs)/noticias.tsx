@@ -15,7 +15,8 @@ export default function NoticiasScreen() {
   const { addXP } = useUserStore();
 
   const handleBlogClick = (title: string) => {
-    addXP(10);
+    const levelUpInfo = addXP(10);
+    // Note: Level up rewards handled in home screen, not here
     Alert.alert('XP Gained!', `+10 XP for reading: ${title}`);
   };
 
@@ -154,7 +155,8 @@ export default function NoticiasScreen() {
           <TouchableOpacity
             style={styles.ctaButton}
             onPress={() => {
-              addXP(5);
+              const levelUpInfo = addXP(5);
+              // Note: Level up rewards handled in home screen, not here
               Alert.alert('XP Gained!', '+5 XP for visiting the blog!');
             }}
           >
