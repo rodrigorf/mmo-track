@@ -111,12 +111,12 @@ export default function HomeScreen() {
   };
 
   const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'Lenda MMO';
-    if (level >= 12) return 'Mestre dos Mundos';
-    if (level >= 9) return 'Veterano Épico';
-    if (level >= 6) return 'Aventureiro Experiente';
-    if (level >= 3) return 'Explorador';
-    return 'Novato';
+    if (level >= 15) return 'MMO Legend';
+    if (level >= 12) return 'World Master';
+    if (level >= 9) return 'Epic Veteran';
+    if (level >= 6) return 'Experienced Adventurer';
+    if (level >= 3) return 'Explorer';
+    return 'Novice';
   };
 
   const getLevelColor = (level: number) => {
@@ -143,7 +143,7 @@ export default function HomeScreen() {
           </View>
           <View style={styles.levelInfo}>
             <Text style={styles.levelTitle}>{getLevelTitle(user.level)}</Text>
-            <Text style={styles.levelSubtitle}>MMOverse Level {user.level}</Text>
+            <Text style={styles.levelSubtitle}>MMOTrack Level {user.level}</Text>
           </View>
         </View>
 
@@ -152,7 +152,7 @@ export default function HomeScreen() {
           <View style={styles.xpHeader}>
             <View style={styles.xpLabelContainer}>
               <Star size={16} color="#fbbf24" />
-              <Text style={styles.levelText}>Progresso para Level {user.level + 1}</Text>
+              <Text style={styles.levelText}>Progress to Level {user.level + 1}</Text>
             </View>
             <Text style={styles.xpText}>{user.xp} / {getNextLevelXP()} XP</Text>
           </View>
@@ -164,19 +164,19 @@ export default function HomeScreen() {
               end={{ x: 1, y: 0 }}
             />
           </View>
-          <Text style={styles.xpPercentage}>{Math.round(getXPProgress())}% completo</Text>
+          <Text style={styles.xpPercentage}>{Math.round(getXPProgress())}% complete</Text>
         </View>
       </LinearGradient>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* My MMOs Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Meus MMOs</Text>
+          <Text style={styles.sectionTitle}>My MMOs</Text>
           
           {userGames.length === 0 ? (
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>Nenhum jogo adicionado ainda.</Text>
-              <Text style={styles.emptySubtext}>Adicione seu primeiro MMO!</Text>
+              <Text style={styles.emptyText}>No games added yet.</Text>
+              <Text style={styles.emptySubtext}>Add your first MMO!</Text>
             </View>
           ) : (
             <View style={styles.gamesList}>
@@ -185,7 +185,7 @@ export default function HomeScreen() {
                   <View style={styles.gameInfo}>
                     <Text style={styles.gameName}>{game.name}</Text>
                     <View style={styles.gameDetails}>
-                      <Text style={styles.gameLevel}>⭐ Nível {game.level}</Text>
+                      <Text style={styles.gameLevel}>⭐ Level {game.level}</Text>
                       <View style={[styles.statusBadge, { backgroundColor: getStatusColor(game.status) + '20' }]}>
                         <Text style={[styles.statusText, { color: getStatusColor(game.status) }]}>
                           {game.status}
@@ -223,18 +223,18 @@ export default function HomeScreen() {
           colors={['#8b5cf6', '#7c3aed']}
           style={styles.ctaSection}
         >
-          <Text style={styles.ctaTitle}>Visite o MMORPG.blog</Text>
+          <Text style={styles.ctaTitle}>Visit MMORPG.blog</Text>
           <Text style={styles.ctaDescription}>
-            Guias, análises e notícias sobre o mundo dos MMORPGs
+            Guides, reviews and news about the MMORPG world
           </Text>
           <TouchableOpacity
             style={styles.ctaButton}
             onPress={() => {
               addXP(5);
-              Alert.alert('XP Ganho!', '+5 XP por visitar o blog!');
+              Alert.alert('XP Gained!', '+5 XP for visiting the blog!');
             }}
           >
-            <Text style={styles.ctaButtonText}>Visitar Blog</Text>
+            <Text style={styles.ctaButtonText}>Visit Blog</Text>
             <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
         </LinearGradient>
@@ -250,7 +250,7 @@ export default function HomeScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Perfil do Jogador</Text>
+              <Text style={styles.modalTitle}>Player Profile</Text>
             </View>
             
             <View style={styles.profileSection}>
@@ -265,13 +265,13 @@ export default function HomeScreen() {
                 <View style={styles.statItem}>
                   <Trophy size={20} color="#8b5cf6" />
                   <Text style={styles.statNumber}>{user.level}</Text>
-                  <Text style={styles.statLabel}>Nível</Text>
+                  <Text style={styles.statLabel}>Level</Text>
                 </View>
                 
                 <View style={styles.statItem}>
                   <Star size={20} color="#fbbf24" />
                   <Text style={styles.statNumber}>{user.xp}</Text>
-                  <Text style={styles.statLabel}>XP Total</Text>
+                  <Text style={styles.statLabel}>Total XP</Text>
                 </View>
                 
                 <View style={styles.statItem}>
@@ -286,7 +286,7 @@ export default function HomeScreen() {
               style={styles.closeButton}
               onPress={() => setShowAvatarModal(false)}
             >
-              <Text style={styles.closeButtonText}>Fechar</Text>
+              <Text style={styles.closeButtonText}>Close</Text>
             </TouchableOpacity>
           </View>
         </View>

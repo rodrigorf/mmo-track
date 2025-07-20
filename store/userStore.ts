@@ -17,7 +17,7 @@ const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050,
 
 export const useUserStore = create<UserStore>((set, get) => ({
   user: {
-    name: 'Usuário',
+    name: 'User',
     level: 1,
     xp: 0,
   },

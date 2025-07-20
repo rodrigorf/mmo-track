@@ -21,7 +21,7 @@ export default function LoginScreen() {
 
   const handleLogin = () => {
     if (!email || !password) {
-      Alert.alert('Erro', 'Por favor, preencha todos os campos.');
+      Alert.alert('Error', 'Please fill in all fields.');
       return;
     }
 
@@ -37,7 +37,7 @@ export default function LoginScreen() {
 
   const handleRegister = () => {
     if (!email || !password) {
-      Alert.alert('Erro', 'Por favor, preencha todos os campos.');
+      Alert.alert('Error', 'Please fill in all fields.');
       return;
     }
 
@@ -58,18 +58,18 @@ export default function LoginScreen() {
             <View style={styles.logo}>
               <Text style={styles.logoText}>M</Text>
             </View>
-            <Text style={styles.title}>MMOverse</Text>
-            <Text style={styles.subtitle}>Seu diário de progresso MMO</Text>
+            <Text style={styles.title}>MMOTrack</Text>
+            <Text style={styles.subtitle}>Your MMO progress diary</Text>
           </View>
 
           <View style={styles.form}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>E-mail</Text>
+              <Text style={styles.label}>Email</Text>
               <TextInput
                 style={styles.input}
                 value={email}
                 onChangeText={setEmail}
-                placeholder="seu@email.com"
+                placeholder="your@email.com"
                 placeholderTextColor="#9ca3af"
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -78,7 +78,7 @@ export default function LoginScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Senha</Text>
+              <Text style={styles.label}>Password</Text>
               <TextInput
                 style={styles.input}
                 value={password}
@@ -91,11 +91,11 @@ export default function LoginScreen() {
 
             <View style={styles.buttonGroup}>
               <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-                <Text style={styles.loginButtonText}>Entrar</Text>
+                <Text style={styles.loginButtonText}>Login</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.registerButton} onPress={handleRegister}>
-                <Text style={styles.registerButtonText}>Cadastrar</Text>
+                <Text style={styles.registerButtonText}>Register</Text>
               </TouchableOpacity>
             </View>
           </View>

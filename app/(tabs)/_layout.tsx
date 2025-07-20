@@ -33,7 +33,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="add-game"
         options={{
-          title: 'Adicionar',
+          title: 'Add',
           tabBarIcon: ({ size, color }) => (
             <Plus size={size} color={color} />
           ),
@@ -42,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="noticias"
         options={{
-          title: 'Notícias',
+          title: 'News',
           tabBarIcon: ({ size, color }) => (
             <Newspaper size={size} color={color} />
           ),

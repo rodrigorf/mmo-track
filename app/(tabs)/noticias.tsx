@@ -16,7 +16,7 @@ export default function NoticiasScreen() {
 
   const handleBlogClick = (title: string) => {
     addXP(10);
-    Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
+    Alert.alert('XP Gained!', `+10 XP for reading: ${title}`);
   };
 
   return (
@@ -28,28 +28,28 @@ export default function NoticiasScreen() {
       >
         <View style={styles.headerContent}>
           <Newspaper size={24} color="white" />
-          <Text style={styles.headerTitle}>Notícias</Text>
+          <Text style={styles.headerTitle}>News</Text>
         </View>
       </LinearGradient>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Featured Article */}
         <View style={styles.featuredSection}>
-          <Text style={styles.sectionTitle}>Destaque</Text>
+          <Text style={styles.sectionTitle}>Featured</Text>
           <TouchableOpacity
             style={styles.featuredCard}
-            onPress={() => handleBlogClick('Os 10 Melhores MMORPGs de 2025')}
+            onPress={() => handleBlogClick('The 10 Best MMORPGs of 2025')}
           >
             <LinearGradient
               colors={['#8b5cf6', '#7c3aed']}
               style={styles.featuredGradient}
             >
-              <Text style={styles.featuredTitle}>Os 10 Melhores MMORPGs de 2025</Text>
+              <Text style={styles.featuredTitle}>The 10 Best MMORPGs of 2025</Text>
               <Text style={styles.featuredDescription}>
-                Descubra quais são os MMOs que estão dominando este ano e por que você deveria jogá-los...
+                Discover which MMOs are dominating this year and why you should play them...
               </Text>
               <View style={styles.featuredFooter}>
-                <Text style={styles.featuredDate}>15 Jan 2025</Text>
+                <Text style={styles.featuredDate}>Jan 15, 2025</Text>
                 <ExternalLink size={16} color="white" />
               </View>
             </LinearGradient>
@@ -58,53 +58,53 @@ export default function NoticiasScreen() {
 
         {/* Recent Articles */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Artigos Recentes</Text>
+          <Text style={styles.sectionTitle}>Recent Articles</Text>
           <View style={styles.blogList}>
             <TouchableOpacity
               style={[styles.blogCard, { borderLeftColor: '#10b981' }]}
-              onPress={() => handleBlogClick('Guia Completo: Como Escolher sua Classe')}
+              onPress={() => handleBlogClick('Complete Guide: How to Choose Your Class')}
             >
               <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>14 Jan 2025</Text>
+                <Text style={styles.blogDate}>Jan 14, 2025</Text>
                 <View style={[styles.categoryBadge, { backgroundColor: '#10b981' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#10b981' }]}>Guia</Text>
+                  <Text style={[styles.categoryText, { color: '#10b981' }]}>Guide</Text>
                 </View>
               </View>
-              <Text style={styles.blogTitle}>Guia Completo: Como Escolher sua Classe</Text>
+              <Text style={styles.blogTitle}>Complete Guide: How to Choose Your Class</Text>
               <Text style={styles.blogDescription}>
-                Dicas essenciais para escolher a classe perfeita para seu estilo de jogo...
+                Essential tips for choosing the perfect class for your playstyle...
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.blogCard, { borderLeftColor: '#3b82f6' }]}
-              onPress={() => handleBlogClick('Análise: Final Fantasy XIV Dawntrail')}
+              onPress={() => handleBlogClick('Review: Final Fantasy XIV Dawntrail')}
             >
               <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>13 Jan 2025</Text>
+                <Text style={styles.blogDate}>Jan 13, 2025</Text>
                 <View style={[styles.categoryBadge, { backgroundColor: '#3b82f6' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#3b82f6' }]}>Análise</Text>
+                  <Text style={[styles.categoryText, { color: '#3b82f6' }]}>Review</Text>
                 </View>
               </View>
-              <Text style={styles.blogTitle}>Análise: Final Fantasy XIV Dawntrail</Text>
+              <Text style={styles.blogTitle}>Review: Final Fantasy XIV Dawntrail</Text>
               <Text style={styles.blogDescription}>
-                Nossa análise completa da nova expansão que está revolucionando o jogo...
+                Our complete review of the new expansion that's revolutionizing the game...
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.blogCard, { borderLeftColor: '#f59e0b' }]}
-              onPress={() => handleBlogClick('Novidades: Lost Ark Season 2')}
+              onPress={() => handleBlogClick('News: Lost Ark Season 2')}
             >
               <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>12 Jan 2025</Text>
+                <Text style={styles.blogDate}>Jan 12, 2025</Text>
                 <View style={[styles.categoryBadge, { backgroundColor: '#f59e0b' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#f59e0b' }]}>Novidades</Text>
+                  <Text style={[styles.categoryText, { color: '#f59e0b' }]}>News</Text>
                 </View>
               </View>
-              <Text style={styles.blogTitle}>Novidades: Lost Ark Season 2</Text>
+              <Text style={styles.blogTitle}>News: Lost Ark Season 2</Text>
               <Text style={styles.blogDescription}>
-                Tudo sobre a nova temporada que promete grandes mudanças no gameplay...
+                Everything about the new season that promises major gameplay changes...
               </Text>
             </TouchableOpacity>
 
@@ -113,30 +113,30 @@ export default function NoticiasScreen() {
               onPress={() => handleBlogClick('Review: New World Aeternum')}
             >
               <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>11 Jan 2025</Text>
+                <Text style={styles.blogDate}>Jan 11, 2025</Text>
                 <View style={[styles.categoryBadge, { backgroundColor: '#ef4444' + '20' }]}>
                   <Text style={[styles.categoryText, { color: '#ef4444' }]}>Review</Text>
                 </View>
               </View>
               <Text style={styles.blogTitle}>Review: New World Aeternum</Text>
               <Text style={styles.blogDescription}>
-                Nossa avaliação completa da versão renovada do MMO da Amazon...
+                Our complete evaluation of Amazon's renewed MMO version...
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={[styles.blogCard, { borderLeftColor: '#8b5cf6' }]}
-              onPress={() => handleBlogClick('Dicas: Maximizando XP em Guild Wars 2')}
+              onPress={() => handleBlogClick('Tips: Maximizing XP in Guild Wars 2')}
             >
               <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>10 Jan 2025</Text>
+                <Text style={styles.blogDate}>Jan 10, 2025</Text>
                 <View style={[styles.categoryBadge, { backgroundColor: '#8b5cf6' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#8b5cf6' }]}>Dicas</Text>
+                  <Text style={[styles.categoryText, { color: '#8b5cf6' }]}>Tips</Text>
                 </View>
               </View>
-              <Text style={styles.blogTitle}>Dicas: Maximizando XP em Guild Wars 2</Text>
+              <Text style={styles.blogTitle}>Tips: Maximizing XP in Guild Wars 2</Text>
               <Text style={styles.blogDescription}>
-                Estratégias eficientes para acelerar seu progresso no jogo...
+                Efficient strategies to accelerate your progress in the game...
               </Text>
             </TouchableOpacity>
           </View>
@@ -147,18 +147,18 @@ export default function NoticiasScreen() {
           colors={['#8b5cf6', '#7c3aed']}
           style={styles.ctaSection}
         >
-          <Text style={styles.ctaTitle}>Visite o MMORPG.blog</Text>
+          <Text style={styles.ctaTitle}>Visit MMORPG.blog</Text>
           <Text style={styles.ctaDescription}>
-            Guias, análises e notícias sobre o mundo dos MMORPGs
+            Guides, reviews and news about the MMORPG world
           </Text>
           <TouchableOpacity
             style={styles.ctaButton}
             onPress={() => {
               addXP(5);
-              Alert.alert('XP Ganho!', '+5 XP por visitar o blog!');
+              Alert.alert('XP Gained!', '+5 XP for visiting the blog!');
             }}
           >
-            <Text style={styles.ctaButtonText}>Visitar Blog Completo</Text>
+            <Text style={styles.ctaButtonText}>Visit Full Blog</Text>
             <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
         </LinearGradient>

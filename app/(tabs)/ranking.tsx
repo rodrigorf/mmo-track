@@ -65,14 +65,14 @@ const countryFlags: { [key: string]: string } = {
 };
 
 const countryNames: { [key: string]: string } = {
-  'US': 'Estados Unidos',
-  'BR': 'Brasil',
-  'JP': 'Japão',
-  'DE': 'Alemanha',
-  'FR': 'França',
-  'UK': 'Reino Unido',
-  'CA': 'Canadá',
-  'AU': 'Austrália'
+  'US': 'United States',
+  'BR': 'Brazil',
+  'JP': 'Japan',
+  'DE': 'Germany',
+  'FR': 'France',
+  'UK': 'United Kingdom',
+  'CA': 'Canada',
+  'AU': 'Australia'
 };
 
 export default function RankingScreen() {
@@ -86,7 +86,7 @@ export default function RankingScreen() {
   const allUsers = useMemo(() => {
     const currentUser = {
       id: 0,
-      userName: user?.name || 'Usuário',
+      userName: user?.name || 'User',
       mmorpgLevel: user?.level || 1,
       totalGamesAdded: userGames.length,
       lastCheckin: new Date(),
@@ -135,7 +135,7 @@ export default function RankingScreen() {
   }, [allUsers, sortBy, filterCountry]);
 
   const formatLastCheckin = (date: Date) => {
-    return date.toLocaleDateString('pt-BR', {
+    return date.toLocaleDateString('en-US', {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',
@@ -156,7 +156,7 @@ export default function RankingScreen() {
       <View style={styles.header}>
         <View style={styles.headerContent}>
           <Trophy size={24} color="#FFD700" />
-          <Text style={styles.headerTitle}>Ranking MMOverse</Text>
+          <Text style={styles.headerTitle}>MMOTrack Ranking</Text>
         </View>
       </View>
 
@@ -164,14 +164,14 @@ export default function RankingScreen() {
       <View style={styles.filtersContainer}>
         {/* Sort Options - Compact */}
         <View style={styles.sortContainer}>
-          <Text style={styles.filterLabel}>Ordenar por:</Text>
+          <Text style={styles.filterLabel}>Sort by:</Text>
           <View style={styles.sortButtons}>
             <TouchableOpacity
               style={[styles.sortButton, sortBy === 'level' && styles.sortButtonActive]}
               onPress={() => setSortBy('level')}
             >
               <Text style={[styles.sortButtonText, sortBy === 'level' && styles.sortButtonTextActive]}>
-                Nível
+                Level
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -179,7 +179,7 @@ export default function RankingScreen() {
               onPress={() => setSortBy('games')}
             >
               <Text style={[styles.sortButtonText, sortBy === 'games' && styles.sortButtonTextActive]}>
-                Jogos
+                Games
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -187,7 +187,7 @@ export default function RankingScreen() {
               onPress={() => setSortBy('country')}
             >
               <Text style={[styles.sortButtonText, sortBy === 'country' && styles.sortButtonTextActive]}>
-                País
+                Country
               </Text>
             </TouchableOpacity>
           </View>
@@ -195,13 +195,13 @@ export default function RankingScreen() {
 
         {/* Country Filter - Dropdown */}
         <View style={styles.countryFilterContainer}>
-          <Text style={styles.filterLabel}>Filtrar por país:</Text>
+          <Text style={styles.filterLabel}>Filter by country:</Text>
           <TouchableOpacity
             style={styles.dropdown}
             onPress={() => setShowCountryDropdown(!showCountryDropdown)}
           >
             <Text style={styles.dropdownText}>
-              {filterCountry === 'all' ? 'Todos os países' : countryNames[filterCountry] || filterCountry}
+              {filterCountry === 'all' ? 'All countries' : countryNames[filterCountry] || filterCountry}
             </Text>
             <ChevronDown 
               size={20} 
@@ -232,7 +232,7 @@ export default function RankingScreen() {
                     }}
                   >
                     <Text style={[styles.dropdownItemText, filterCountry === 'all' && styles.dropdownItemTextSelected]}>
-                      🌍 Todos os países
+                      🌍 All countries
                     </Text>
                   </TouchableOpacity>
                   {availableCountries.map((country) => (
@@ -287,16 +287,16 @@ export default function RankingScreen() {
               <View style={styles.userStats}>
                 <View style={styles.statItem}>
                   <Trophy size={14} color="#FFD700" />
-                  <Text style={styles.statText}>Nível {rankUser.mmorpgLevel}</Text>
+                  <Text style={styles.statText}>Level {rankUser.mmorpgLevel}</Text>
                 </View>
                 <View style={styles.statItem}>
                   <Gamepad2 size={14} color="#8B5CF6" />
-                  <Text style={styles.statText}>{rankUser.totalGamesAdded} jogos</Text>
+                  <Text style={styles.statText}>{rankUser.totalGamesAdded} games</Text>
                 </View>
               </View>
 
               <Text style={styles.lastCheckin}>
-                Último acesso: {formatLastCheckin(rankUser.lastCheckin)}
+                Last login: {formatLastCheckin(rankUser.lastCheckin)}
               </Text>
             </View>
           </View>

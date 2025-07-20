@@ -28,9 +28,9 @@ const availableGames = [
   { name: 'Path of Exile', image: 'https://images.pexels.com/photos/1591447/pexels-photo-1591447.jpeg?w=300&h=200&fit=crop' },
   { name: 'Albion Online', image: 'https://images.pexels.com/photos/1293269/pexels-photo-1293269.jpeg?w=300&h=200&fit=crop' },
   { name: 'RuneScape', image: 'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?w=300&h=200&fit=crop' },
-  { name: 'EVE Online', image: 'https://images.pexels.com/photos/1293261/pexels-photo-1293261.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Ragnarok Online', image: 'https://images.pexels.com/photos/442576/pexels-photo-442576.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Lineage 2', image: 'https://images.pexels.com/photos/1293268/pexels-photo-1293268.jpeg?w=300&h=200&fit=crop' },
+  'Currently Playing',
+  'Already Played',
+  'Want to Play'
 ];
 
 export default function AddGameScreen() {
@@ -56,13 +56,13 @@ export default function AddGameScreen() {
 
   const handleSaveGame = () => {
     if (!selectedGame || !characterLevel || !gameStatus) {
-      Alert.alert('Erro', 'Por favor, preencha todos os campos.');
+      Alert.alert('Error', 'Please fill in all fields.');
       return;
     }
 
     const level = parseInt(characterLevel);
     if (level < 1) {
-      Alert.alert('Erro', 'O nível deve ser maior que 0.');
+      Alert.alert('Error', 'Level must be greater than 0.');
       return;
     }
 
@@ -71,12 +71,12 @@ export default function AddGameScreen() {
     
     if (existingGameIndex !== -1) {
       Alert.alert(
-        'Jogo já existe',
-        'Este jogo já está na sua lista. Deseja atualizar as informações?',
+        'Game already exists',
+        'This game is already in your list. Do you want to update the information?',
         [
-          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Cancel', style: 'cancel' },
           {
-            text: 'Atualizar',
+            text: 'Update',
             onPress: () => {
               addGame({
                 name: selectedGame.name,
@@ -86,7 +86,7 @@ export default function AddGameScreen() {
                 addedDate: new Date(),
               });
               addXP(25);
-              Alert.alert('Sucesso!', 'Jogo atualizado com sucesso!');
+              Alert.alert('Success!', 'Game updated successfully!');
               router.push('/(tabs)');
             },
           },
@@ -101,7 +101,7 @@ export default function AddGameScreen() {
         addedDate: new Date(),
       });
       addXP(50);
-      Alert.alert('Sucesso!', 'Jogo adicionado com sucesso!');
+      Alert.alert('Success!', 'Game added successfully!');
       router.push('/(tabs)');
     }
   };
@@ -121,13 +121,14 @@ export default function AddGameScreen() {
             <ArrowLeft size={24} color="white" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Adicionar MMO</Text>
+          <Text style={styles.headerTitle}>Add MMO</Text>
         </View>
       </LinearGradient>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {!selectedGame ? (
           <View style={styles.gameSelection}>
-            <Text style={styles.sectionTitle}>Escolha um jogo:</Text>
+            <Text style={styles.sectionTitle}>Choose a game:</Text>
             {availableGames.map((game, index) => (
               <TouchableOpacity
                 key={index}
@@ -137,7 +138,7 @@ export default function AddGameScreen() {
                 <Image source={{ uri: game.image }} style={styles.gameImage} />
                 <View style={styles.gameInfo}>
                   <Text style={styles.gameName}>{game.name}</Text>
-                  <Text style={styles.gameSubtext}>Clique para adicionar</Text>
+                  <Text style={styles.gameSubtext}>Click to add</Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -145,11 +146,11 @@ export default function AddGameScreen() {
         ) : (
           <View style={styles.gameForm}>
             <Text style={styles.selectedGameText}>
-              Você selecionou: {selectedGame.name}
+              You selected: {selectedGame.name}
             </Text>
 
             <View style={styles.formGroup}>
-              <Text style={styles.label}>Nível do Personagem</Text>
+              <Text style={styles.label}>Character Level</Text>
               <TextInput
                 style={styles.input}
                 value={characterLevel}
@@ -160,7 +161,7 @@ export default function AddGameScreen() {
             </View>
 
             <View style={styles.formGroup}>
-              <Text style={styles.label}>Status do Jogo</Text>
+              <Text style={styles.label}>Game Status</Text>
               <View style={styles.statusOptions}>
                 {statusOptions.map((status) => (
                   <TouchableOpacity
@@ -187,14 +188,14 @@ export default function AddGameScreen() {
                 style={styles.saveButton}
                 onPress={handleSaveGame}
               >
-                <Text style={styles.saveButtonText}>Salvar Jogo</Text>
+                <Text style={styles.saveButtonText}>Save Game</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.cancelButton}
                 onPress={() => setSelectedGame(null)}
               >
-                <Text style={styles.cancelButtonText}>Escolher Outro Jogo</Text>
+                <Text style={styles.cancelButtonText}>Choose Another Game</Text>
               </TouchableOpacity>
             </View>
           </View>
