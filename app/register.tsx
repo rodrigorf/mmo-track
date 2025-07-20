@@ -52,6 +52,8 @@ export default function RegisterScreen() {
       name: userName,
       level: 1,
       xp: 0,
+      coins: 0,
+      lastLoginDate: null,
     });
 
     Alert.alert('Success!', 'Account created successfully!', [

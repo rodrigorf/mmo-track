@@ -31,6 +31,8 @@ export default function LoginScreen() {
       name: userName,
       level: 1,
       xp: 0,
+      coins: 0,
+      lastLoginDate: null,
     });
 
     router.replace('/(tabs)');
@@ -42,6 +44,8 @@ export default function LoginScreen() {
       name: `${provider}User`,
       level: 1,
       xp: 0,
+      coins: 0,
+      lastLoginDate: null,
     });
     Alert.alert('Success!', `Logged in with ${provider}!`, [
       { text: 'OK', onPress: () => router.replace('/(tabs)') }

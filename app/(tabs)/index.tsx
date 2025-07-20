@@ -12,12 +12,12 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2 } from 'lucide-react-native';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 
 export default function HomeScreen() {
-  const { user, addXP, updateLevel } = useUserStore();
+  const { user, addXP, updateLevel, checkDailyReward } = useUserStore();
   const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showEditGameModal, setShowEditGameModal] = useState(false);
@@ -25,6 +25,8 @@ export default function HomeScreen() {
   const [editLevel, setEditLevel] = useState('');
   const [editStatus, setEditStatus] = useState('');
   const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
+  const [showCoinReward, setShowCoinReward] = useState(false);
+  const [coinAnimation] = useState(new Animated.Value(0));
 
   const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
 
@@ -42,6 +44,36 @@ export default function HomeScreen() {
     });
     setLevelUpAnimations(animations);
   }, [userGames.length]);
+
+  // Check for daily reward on component mount
+  useEffect(() => {
+    const hasNewReward = checkDailyReward();
+    if (hasNewReward) {
+      // Show coin reward popup after a short delay
+      setTimeout(() => {
+        setShowCoinReward(true);
+        // Start coin animation
+        Animated.sequence([
+          Animated.timing(coinAnimation, {
+            toValue: 1,
+            duration: 600,
+            useNativeDriver: false,
+          }),
+          Animated.timing(coinAnimation, {
+            toValue: 0,
+            duration: 400,
+            useNativeDriver: false,
+          }),
+        ]).start();
+        
+        // Auto close after 3 seconds
+        setTimeout(() => {
+          setShowCoinReward(false);
+        }, 3000);
+      }, 1000);
+    }
+  }, []);
+
   const handleBlogClick = (title: string) => {
     addXP(10);
     Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
@@ -193,6 +225,14 @@ export default function HomeScreen() {
         </View>
 
         {/* XP Progress */}
+        <View style={styles.coinsSection}>
+          <View style={styles.coinsContainer}>
+            <Coins size={20} color="#fbbf24" />
+            <Text style={styles.coinsText}>{user.coins}</Text>
+            <Text style={styles.coinsLabel}>Gold Coins</Text>
+          </View>
+        </View>
+
         <View style={styles.xpSection}>
           <View style={styles.xpHeader}>
             <View style={styles.xpLabelContainer}>
@@ -417,6 +457,56 @@ export default function HomeScreen() {
           </View>
         </View>
       </Modal>
+
+      {/* Daily Coin Reward Modal */}
+      <Modal
+        visible={showCoinReward}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowCoinReward(false)}
+      >
+        <View style={styles.rewardModalOverlay}>
+          <View style={styles.rewardModalContent}>
+            <Animated.View style={[
+              styles.coinRewardContainer,
+              {
+                transform: [{
+                  scale: coinAnimation.interpolate({
+                    inputRange: [0, 0.5, 1],
+                    outputRange: [0.5, 1.2, 1]
+                  })
+                }],
+                opacity: coinAnimation.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.3, 1]
+                })
+              }
+            ]}>
+              <LinearGradient
+                colors={['#fbbf24', '#f59e0b']}
+                style={styles.coinIcon}
+              >
+                <Coins size={40} color="white" />
+              </LinearGradient>
+            </Animated.View>
+            
+            <Text style={styles.rewardTitle}>Daily Reward!</Text>
+            <Text style={styles.rewardDescription}>
+              You earned 1 Gold Coin for logging in today!
+            </Text>
+            <Text style={styles.rewardSubtext}>
+              Come back tomorrow for another reward
+            </Text>
+            
+            <TouchableOpacity
+              style={styles.rewardCloseButton}
+              onPress={() => setShowCoinReward(false)}
+            >
+              <Text style={styles.rewardCloseText}>Awesome!</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -546,6 +636,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.7)',
     textAlign: 'center',
+  },
+  coinsSection: {
+    marginBottom: 16,
+  },
+  coinsContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignSelf: 'center',
+  },
+  coinsText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'white',
+    marginLeft: 8,
+    marginRight: 4,
+  },
+  coinsLabel: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginLeft: 4,
   },
   content: {
     flex: 1,
@@ -863,5 +978,70 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#ef4444',
+  },
+  // Daily Reward Modal Styles
+  rewardModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  rewardModalContent: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 32,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 320,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  coinRewardContainer: {
+    marginBottom: 24,
+  },
+  coinIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#fbbf24',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  rewardTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 8,
+  },
+  rewardDescription: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  rewardSubtext: {
+    fontSize: 14,
+    color: '#9ca3af',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  rewardCloseButton: {
+    backgroundColor: '#8b5cf6',
+    borderRadius: 20,
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+  },
+  rewardCloseText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'white',
   },
 });

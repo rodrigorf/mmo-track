@@ -4,6 +4,8 @@ interface User {
   name: string;
   level: number;
   xp: number;
+  coins: number;
+  lastLoginDate: string | null;
 }
 
 interface UserStore {
@@ -11,6 +13,8 @@ interface UserStore {
   setUser: (user: User) => void;
   addXP: (amount: number) => void;
   updateLevel: () => void;
+  addCoins: (amount: number) => void;
+  checkDailyReward: () => boolean;
 }
 
 const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
@@ -20,6 +24,8 @@ export const useUserStore = create<UserStore>((set, get) => ({
     name: 'User',
     level: 1,
     xp: 0,
+    coins: 0,
+    lastLoginDate: null,
   },
   setUser: (user) => set({ user }),
   addXP: (amount) => {
@@ -40,6 +46,32 @@ export const useUserStore = create<UserStore>((set, get) => ({
         level: newLevel,
       }
     });
+  },
+  addCoins: (amount) => {
+    const { user } = get();
+    set({
+      user: {
+        ...user,
+        coins: user.coins + amount,
+      }
+    });
+  },
+  checkDailyReward: () => {
+    const { user, addCoins } = get();
+    const today = new Date().toDateString();
+    
+    if (user.lastLoginDate !== today) {
+      // Give daily reward
+      addCoins(1);
+      set({
+        user: {
+          ...user,
+          lastLoginDate: today,
+        }
+      });
+      return true; // New reward given
+    }
+    return false; // Already claimed today
   },
   updateLevel: () => {
     const { user } = get();
