@@ -12,15 +12,15 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2, LogOut } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, addXP, updateLevel, checkDailyReward, addCoins } = useUserStore();
-  const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
+  const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
+  const { userGames, updateGameLevel, removeGame, addGame, clearAllGames } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showEditGameModal, setShowEditGameModal] = useState(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
@@ -253,6 +253,25 @@ export default function HomeScreen() {
     }, 500);
   };
 
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout? All your progress will be lost.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: () => {
+            logout();
+            clearAllGames();
+            router.replace('/');
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -262,6 +281,12 @@ export default function HomeScreen() {
       >
         {/* Level Showcase */}
         <View style={styles.levelShowcase}>
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={handleLogout}
+          >
+            <LogOut size={20} color="white" />
+          </TouchableOpacity>
           <View style={styles.levelBadge}>
             <Trophy size={24} color="#fbbf24" />
             <Text style={styles.levelNumber}>{user.level}</Text>
@@ -583,9 +608,19 @@ const styles = StyleSheet.create({
   levelShowcase: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     marginBottom: 24,
     paddingVertical: 16,
+    position: 'relative',
+  },
+  logoutButton: {
+    position: 'absolute',
+    left: 0,
+    padding: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   levelBadge: {
     width: 80,
@@ -619,6 +654,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   shareProfileButton: {
+    position: 'absolute',
+    right: 0,
     padding: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,

@@ -11,6 +11,7 @@ interface User {
 interface UserStore {
   user: User;
   setUser: (user: User) => void;
+  logout: () => void;
   addXP: (amount: number) => void;
   updateLevel: () => void;
   addCoins: (amount: number) => void;
@@ -28,6 +29,15 @@ export const useUserStore = create<UserStore>((set, get) => ({
     lastLoginDate: null,
   },
   setUser: (user) => set({ user }),
+  logout: () => set({
+    user: {
+      name: 'User',
+      level: 1,
+      xp: 0,
+      coins: 0,
+      lastLoginDate: null,
+    }
+  }),
   addXP: (amount) => {
     const { user } = get();
     const oldLevel = user.level;
