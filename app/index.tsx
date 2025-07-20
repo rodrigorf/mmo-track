@@ -66,12 +66,6 @@ export default function LoginScreen() {
             <View style={styles.logo}>
               <Text style={styles.logoText}>M</Text>
             </View>
-            <TouchableOpacity
-              style={styles.editProfileHint}
-              onPress={() => router.push('/edit-profile')}
-            >
-              <Text style={styles.editProfileText}>Customize your profile</Text>
-            </TouchableOpacity>
             <Text style={styles.title}>MMOTrack</Text>
             <Text style={styles.subtitle}>Your MMO progress diary</Text>
           </View>
@@ -286,13 +280,4 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 4,
-    backgroundColor: '#9146ff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  twitchIconText: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: 'white',
-  },
 });

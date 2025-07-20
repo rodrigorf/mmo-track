@@ -85,12 +85,6 @@ export default function RegisterScreen() {
               <View style={styles.logo}>
                 <Text style={styles.logoText}>M</Text>
               </View>
-              <TouchableOpacity
-                style={styles.editProfileHint}
-                onPress={() => router.push('/edit-profile')}
-              >
-                <Text style={styles.editProfileText}>Customize your profile</Text>
-              </TouchableOpacity>
               <Text style={styles.title}>Create Account</Text>
               <Text style={styles.subtitle}>Join the MMOTrack community</Text>
             </View>
@@ -314,14 +308,5 @@ const styles = StyleSheet.create({
   loginLinkBold: {
     fontWeight: '600',
     color: '#8b5cf6',
-  },
-  editProfileHint: {
-    marginTop: 8,
-    marginBottom: 8,
-  },
-  editProfileText: {
-    fontSize: 12,
-    color: '#8b5cf6',
-    textDecorationLine: 'underline',
   },
 });
