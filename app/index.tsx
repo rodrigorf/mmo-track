@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
 import { Chrome, Twitter } from 'lucide-react-native';
 
@@ -19,28 +19,6 @@ export default function LoginScreen() {
   const { setUser, user } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showSplash, setShowSplash] = useState(true);
-
-  // Check if user is already logged in and show splash
-  useFocusEffect(
-    React.useCallback(() => {
-      if (user.name && user.name !== 'User') {
-        // User is already logged in, go to tabs
-        router.replace('/(tabs)');
-      } else {
-        // Show splash screen first
-        setTimeout(() => {
-          setShowSplash(false);
-        }, 2500);
-      }
-    }, [user.name])
-  );
-
-  // Show splash screen
-  if (showSplash) {
-    const SplashScreen = require('@/components/SplashScreen').default;
-    return <SplashScreen onFinish={() => setShowSplash(false)} />;
-  }
 
   const handleLogin = () => {
     if (!email || !password) {
