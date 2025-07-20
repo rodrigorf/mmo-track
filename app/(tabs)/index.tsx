@@ -604,6 +604,7 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
+    position: 'relative',
   },
   levelShowcase: {
     flexDirection: 'row',
@@ -611,12 +612,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 24,
     paddingVertical: 16,
-    position: 'relative',
   },
   logoutButton: {
     position: 'absolute',
-    top: -40,
-    right: 0,
+    top: 16,
+    right: 16,
     padding: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,
