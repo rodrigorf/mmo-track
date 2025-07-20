@@ -65,11 +65,6 @@ export default function HomeScreen() {
             useNativeDriver: false,
           }),
         ]).start();
-        
-        // Auto close after 3 seconds
-        setTimeout(() => {
-          setShowCoinReward(false);
-        }, 3000);
       }, 1000);
     }
   }, []);
