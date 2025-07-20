@@ -207,11 +207,7 @@ export default function HomeScreen() {
   };
 
   const handleAvatarPress = () => {
-    setShowAvatarModal(true);
-    const levelUpInfo = addXP(5);
-    if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
-    }
+    router.push('/edit-profile');
   };
 
   const getLevelTitle = (level: number) => {

@@ -88,6 +88,12 @@ export default function LoginScreen() {
             <View style={styles.logo}>
               <Text style={styles.logoText}>M</Text>
             </View>
+            <TouchableOpacity
+              style={styles.editProfileHint}
+              onPress={() => router.push('/edit-profile')}
+            >
+              <Text style={styles.editProfileText}>Customize your profile</Text>
+            </TouchableOpacity>
             <Text style={styles.title}>MMOTrack</Text>
             <Text style={styles.subtitle}>Your MMO progress diary</Text>
           </View>
@@ -263,6 +269,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#374151',
+  },
+  editProfileHint: {
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  editProfileText: {
+    fontSize: 12,
+    color: '#8b5cf6',
+    textDecorationLine: 'underline',
   },
   divider: {
     flexDirection: 'row',
