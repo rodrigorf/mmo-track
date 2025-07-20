@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   levelShowcase: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     marginBottom: 24,
     paddingVertical: 16,
   },
@@ -605,7 +605,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   levelInfo: {
-    alignItems: 'flex-start',
+    flex: 1,
+    alignItems: 'center',
   },
   levelTitle: {
     fontSize: 24,
