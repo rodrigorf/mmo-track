@@ -12,7 +12,7 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins } from 'lucide-react-native';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { useRouter } from 'expo-router';
@@ -270,6 +270,12 @@ export default function HomeScreen() {
             <Text style={styles.levelTitle}>{getLevelTitle(user.level)}</Text>
             <Text style={styles.levelSubtitle}>MMOTrack Level {user.level}</Text>
           </View>
+          <TouchableOpacity
+            style={styles.shareProfileButton}
+            onPress={() => router.push(`/profile/${user.name}`)}
+          >
+            <Share2 size={20} color="white" />
+          </TouchableOpacity>
         </View>
 
         {/* XP Progress */}
@@ -610,6 +616,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: 'rgba(255, 255, 255, 0.8)',
     marginTop: 4,
+  },
+  shareProfileButton: {
+    padding: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   userInfo: {
     flexDirection: 'row',
