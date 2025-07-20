@@ -1,0 +1,319 @@
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Newspaper, ExternalLink } from 'lucide-react-native';
+import { useUserStore } from '@/store/userStore';
+
+export default function NoticiasScreen() {
+  const { addXP } = useUserStore();
+
+  const handleBlogClick = (title: string) => {
+    addXP(10);
+    Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <LinearGradient
+        colors={['#8b5cf6', '#7c3aed']}
+        style={styles.header}
+      >
+        <View style={styles.headerContent}>
+          <Newspaper size={24} color="white" />
+          <Text style={styles.headerTitle}>Notícias</Text>
+        </View>
+      </LinearGradient>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Featured Article */}
+        <View style={styles.featuredSection}>
+          <Text style={styles.sectionTitle}>Destaque</Text>
+          <TouchableOpacity
+            style={styles.featuredCard}
+            onPress={() => handleBlogClick('Os 10 Melhores MMORPGs de 2025')}
+          >
+            <LinearGradient
+              colors={['#8b5cf6', '#7c3aed']}
+              style={styles.featuredGradient}
+            >
+              <Text style={styles.featuredTitle}>Os 10 Melhores MMORPGs de 2025</Text>
+              <Text style={styles.featuredDescription}>
+                Descubra quais são os MMOs que estão dominando este ano e por que você deveria jogá-los...
+              </Text>
+              <View style={styles.featuredFooter}>
+                <Text style={styles.featuredDate}>15 Jan 2025</Text>
+                <ExternalLink size={16} color="white" />
+              </View>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+
+        {/* Recent Articles */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Artigos Recentes</Text>
+          <View style={styles.blogList}>
+            <TouchableOpacity
+              style={[styles.blogCard, { borderLeftColor: '#10b981' }]}
+              onPress={() => handleBlogClick('Guia Completo: Como Escolher sua Classe')}
+            >
+              <View style={styles.blogHeader}>
+                <Text style={styles.blogDate}>14 Jan 2025</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: '#10b981' + '20' }]}>
+                  <Text style={[styles.categoryText, { color: '#10b981' }]}>Guia</Text>
+                </View>
+              </View>
+              <Text style={styles.blogTitle}>Guia Completo: Como Escolher sua Classe</Text>
+              <Text style={styles.blogDescription}>
+                Dicas essenciais para escolher a classe perfeita para seu estilo de jogo...
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.blogCard, { borderLeftColor: '#3b82f6' }]}
+              onPress={() => handleBlogClick('Análise: Final Fantasy XIV Dawntrail')}
+            >
+              <View style={styles.blogHeader}>
+                <Text style={styles.blogDate}>13 Jan 2025</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: '#3b82f6' + '20' }]}>
+                  <Text style={[styles.categoryText, { color: '#3b82f6' }]}>Análise</Text>
+                </View>
+              </View>
+              <Text style={styles.blogTitle}>Análise: Final Fantasy XIV Dawntrail</Text>
+              <Text style={styles.blogDescription}>
+                Nossa análise completa da nova expansão que está revolucionando o jogo...
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.blogCard, { borderLeftColor: '#f59e0b' }]}
+              onPress={() => handleBlogClick('Novidades: Lost Ark Season 2')}
+            >
+              <View style={styles.blogHeader}>
+                <Text style={styles.blogDate}>12 Jan 2025</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: '#f59e0b' + '20' }]}>
+                  <Text style={[styles.categoryText, { color: '#f59e0b' }]}>Novidades</Text>
+                </View>
+              </View>
+              <Text style={styles.blogTitle}>Novidades: Lost Ark Season 2</Text>
+              <Text style={styles.blogDescription}>
+                Tudo sobre a nova temporada que promete grandes mudanças no gameplay...
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.blogCard, { borderLeftColor: '#ef4444' }]}
+              onPress={() => handleBlogClick('Review: New World Aeternum')}
+            >
+              <View style={styles.blogHeader}>
+                <Text style={styles.blogDate}>11 Jan 2025</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: '#ef4444' + '20' }]}>
+                  <Text style={[styles.categoryText, { color: '#ef4444' }]}>Review</Text>
+                </View>
+              </View>
+              <Text style={styles.blogTitle}>Review: New World Aeternum</Text>
+              <Text style={styles.blogDescription}>
+                Nossa avaliação completa da versão renovada do MMO da Amazon...
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.blogCard, { borderLeftColor: '#8b5cf6' }]}
+              onPress={() => handleBlogClick('Dicas: Maximizando XP em Guild Wars 2')}
+            >
+              <View style={styles.blogHeader}>
+                <Text style={styles.blogDate}>10 Jan 2025</Text>
+                <View style={[styles.categoryBadge, { backgroundColor: '#8b5cf6' + '20' }]}>
+                  <Text style={[styles.categoryText, { color: '#8b5cf6' }]}>Dicas</Text>
+                </View>
+              </View>
+              <Text style={styles.blogTitle}>Dicas: Maximizando XP em Guild Wars 2</Text>
+              <Text style={styles.blogDescription}>
+                Estratégias eficientes para acelerar seu progresso no jogo...
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* CTA Section */}
+        <LinearGradient
+          colors={['#8b5cf6', '#7c3aed']}
+          style={styles.ctaSection}
+        >
+          <Text style={styles.ctaTitle}>Visite o MMORPG.blog</Text>
+          <Text style={styles.ctaDescription}>
+            Guias, análises e notícias sobre o mundo dos MMORPGs
+          </Text>
+          <TouchableOpacity
+            style={styles.ctaButton}
+            onPress={() => {
+              addXP(5);
+              Alert.alert('XP Ganho!', '+5 XP por visitar o blog!');
+            }}
+          >
+            <Text style={styles.ctaButtonText}>Visitar Blog Completo</Text>
+            <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
+          </TouchableOpacity>
+        </LinearGradient>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  header: {
+    paddingTop: 60,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+    marginLeft: 12,
+  },
+  content: {
+    flex: 1,
+    padding: 24,
+  },
+  featuredSection: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 16,
+  },
+  featuredCard: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  featuredGradient: {
+    padding: 24,
+  },
+  featuredTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 12,
+  },
+  featuredDescription: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.9)',
+    lineHeight: 24,
+    marginBottom: 16,
+  },
+  featuredFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  featuredDate: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  section: {
+    marginBottom: 32,
+  },
+  blogList: {
+    gap: 16,
+  },
+  blogCard: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  blogHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  blogDate: {
+    fontSize: 12,
+    color: '#9ca3af',
+  },
+  categoryBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  categoryText: {
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  blogTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 8,
+    lineHeight: 24,
+  },
+  blogDescription: {
+    fontSize: 14,
+    color: '#6b7280',
+    lineHeight: 20,
+  },
+  ctaSection: {
+    padding: 24,
+    borderRadius: 16,
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  ctaTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 8,
+  },
+  ctaDescription: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.9)',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  ctaButton: {
+    backgroundColor: 'white',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ctaButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#8b5cf6',
+  },
+});

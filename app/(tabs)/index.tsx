@@ -1,0 +1,639 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  Alert,
+  Modal,
+  Animated,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp } from 'lucide-react-native';
+import { useUserStore } from '@/store/userStore';
+import { useGameStore } from '@/store/gameStore';
+
+export default function HomeScreen() {
+  const { user, addXP, updateLevel } = useUserStore();
+  const { userGames, updateGameLevel } = useGameStore();
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
+
+  const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
+
+  // Initialize animations for each game
+  useEffect(() => {
+    const animations: { [key: number]: Animated.Value } = {};
+    userGames.forEach((_, index) => {
+      animations[index] = new Animated.Value(0);
+    });
+    setLevelUpAnimations(animations);
+  }, [userGames.length]);
+  const handleBlogClick = (title: string) => {
+    addXP(10);
+    Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
+  };
+
+  const handleEditGame = (gameIndex: number) => {
+    const game = userGames[gameIndex];
+    Alert.prompt(
+      'Atualizar Nível',
+      `Novo nível para ${game.name}:`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Salvar',
+          onPress: (newLevel) => {
+            if (newLevel && parseInt(newLevel) > 0) {
+              updateGameLevel(gameIndex, parseInt(newLevel));
+              addXP(15);
+              Alert.alert('Sucesso!', 'Nível atualizado!');
+            }
+          },
+        },
+      ],
+      'plain-text',
+      game.level.toString()
+    );
+  };
+
+  const handleLevelUp = (gameIndex: number) => {
+    const game = userGames[gameIndex];
+    
+    // Trigger animation
+    if (levelUpAnimations[gameIndex]) {
+      Animated.sequence([
+        Animated.timing(levelUpAnimations[gameIndex], {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: false,
+        }),
+        Animated.timing(levelUpAnimations[gameIndex], {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: false,
+        }),
+      ]).start();
+    }
+    
+    updateGameLevel(gameIndex, game.level + 1);
+    addXP(20);
+    Alert.alert('Level Up!', `${game.name} agora está no nível ${game.level + 1}! +20 XP`);
+  };
+
+  const getNextLevelXP = () => {
+    return levelThresholds[user.level - 1] || levelThresholds[levelThresholds.length - 1];
+  };
+
+  const getXPProgress = () => {
+    const nextLevelXP = getNextLevelXP();
+    return (user.xp / nextLevelXP) * 100;
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'Jogando Atualmente':
+        return '#10b981';
+      case 'Já Joguei':
+        return '#3b82f6';
+      case 'Quero Jogar':
+        return '#f59e0b';
+      default:
+        return '#6b7280';
+    }
+  };
+
+  const handleAvatarPress = () => {
+    setShowAvatarModal(true);
+    addXP(5);
+  };
+
+  const getLevelTitle = (level: number) => {
+    if (level >= 15) return 'Lenda MMO';
+    if (level >= 12) return 'Mestre dos Mundos';
+    if (level >= 9) return 'Veterano Épico';
+    if (level >= 6) return 'Aventureiro Experiente';
+    if (level >= 3) return 'Explorador';
+    return 'Novato';
+  };
+
+  const getLevelColor = (level: number) => {
+    if (level >= 15) return '#fbbf24'; // Gold
+    if (level >= 12) return '#a855f7'; // Purple
+    if (level >= 9) return '#3b82f6'; // Blue
+    if (level >= 6) return '#10b981'; // Green
+    if (level >= 3) return '#f59e0b'; // Orange
+    return '#6b7280'; // Gray
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <LinearGradient
+        colors={['#8b5cf6', '#7c3aed']}
+        style={styles.header}
+      >
+        {/* Level Showcase */}
+        <View style={styles.levelShowcase}>
+          <View style={styles.levelBadge}>
+            <Trophy size={24} color="#fbbf24" />
+            <Text style={styles.levelNumber}>{user.level}</Text>
+          </View>
+          <View style={styles.levelInfo}>
+            <Text style={styles.levelTitle}>{getLevelTitle(user.level)}</Text>
+            <Text style={styles.levelSubtitle}>MMOverse Level {user.level}</Text>
+          </View>
+        </View>
+
+        {/* XP Progress */}
+        <View style={styles.xpSection}>
+          <View style={styles.xpHeader}>
+            <View style={styles.xpLabelContainer}>
+              <Star size={16} color="#fbbf24" />
+              <Text style={styles.levelText}>Progresso para Level {user.level + 1}</Text>
+            </View>
+            <Text style={styles.xpText}>{user.xp} / {getNextLevelXP()} XP</Text>
+          </View>
+          <View style={styles.xpBarContainer}>
+            <LinearGradient
+              colors={['#10b981', '#34d399']}
+              style={[styles.xpBar, { width: `${Math.min(getXPProgress(), 100)}%` }]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            />
+          </View>
+          <Text style={styles.xpPercentage}>{Math.round(getXPProgress())}% completo</Text>
+        </View>
+      </LinearGradient>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* My MMOs Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Meus MMOs</Text>
+          
+          {userGames.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>Nenhum jogo adicionado ainda.</Text>
+              <Text style={styles.emptySubtext}>Adicione seu primeiro MMO!</Text>
+            </View>
+          ) : (
+            <View style={styles.gamesList}>
+              {userGames.map((game, index) => (
+                <View key={index} style={styles.gameCard}>
+                  <View style={styles.gameInfo}>
+                    <Text style={styles.gameName}>{game.name}</Text>
+                    <View style={styles.gameDetails}>
+                      <Text style={styles.gameLevel}>⭐ Nível {game.level}</Text>
+                      <View style={[styles.statusBadge, { backgroundColor: getStatusColor(game.status) + '20' }]}>
+                        <Text style={[styles.statusText, { color: getStatusColor(game.status) }]}>
+                          {game.status}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View style={styles.gameActions}>
+                    <TouchableOpacity
+                      style={styles.levelUpButton}
+                      onPress={() => handleLevelUp(index)}
+                    >
+                      <Animated.View style={[
+                        styles.levelUpArrow,
+                        {
+                          backgroundColor: levelUpAnimations[index] ? levelUpAnimations[index].interpolate({
+                            inputRange: [0, 1],
+                            outputRange: ['transparent', '#8b5cf6']
+                          }) : 'transparent'
+                        }
+                      ]}>
+                        <ChevronUp size={16} color="#8b5cf6" />
+                      </Animated.View>
+                      <Text style={styles.levelUpText}>Level Up</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        {/* CTA Section */}
+        <LinearGradient
+          colors={['#8b5cf6', '#7c3aed']}
+          style={styles.ctaSection}
+        >
+          <Text style={styles.ctaTitle}>Visite o MMORPG.blog</Text>
+          <Text style={styles.ctaDescription}>
+            Guias, análises e notícias sobre o mundo dos MMORPGs
+          </Text>
+          <TouchableOpacity
+            style={styles.ctaButton}
+            onPress={() => {
+              addXP(5);
+              Alert.alert('XP Ganho!', '+5 XP por visitar o blog!');
+            }}
+          >
+            <Text style={styles.ctaButtonText}>Visitar Blog</Text>
+            <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
+          </TouchableOpacity>
+        </LinearGradient>
+      </ScrollView>
+
+      {/* Avatar Modal */}
+      <Modal
+        visible={showAvatarModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowAvatarModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Perfil do Jogador</Text>
+            </View>
+            
+            <View style={styles.profileSection}>
+              <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user.level) }]}>
+                <Text style={styles.largeAvatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+              </View>
+              
+              <Text style={styles.profileName}>{user.name}</Text>
+              <Text style={styles.profileTitle}>{getLevelTitle(user.level)}</Text>
+              
+              <View style={styles.statsGrid}>
+                <View style={styles.statItem}>
+                  <Trophy size={20} color="#8b5cf6" />
+                  <Text style={styles.statNumber}>{user.level}</Text>
+                  <Text style={styles.statLabel}>Nível</Text>
+                </View>
+                
+                <View style={styles.statItem}>
+                  <Star size={20} color="#fbbf24" />
+                  <Text style={styles.statNumber}>{user.xp}</Text>
+                  <Text style={styles.statLabel}>XP Total</Text>
+                </View>
+                
+                <View style={styles.statItem}>
+                  <Target size={20} color="#10b981" />
+                  <Text style={styles.statNumber}>{userGames.length}</Text>
+                  <Text style={styles.statLabel}>MMOs</Text>
+                </View>
+              </View>
+            </View>
+            
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowAvatarModal(false)}
+            >
+              <Text style={styles.closeButtonText}>Fechar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  header: {
+    padding: 24,
+    paddingTop: 60,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  levelShowcase: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 24,
+    paddingVertical: 16,
+  },
+  levelBadge: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    borderWidth: 3,
+    borderColor: '#fbbf24',
+  },
+  levelNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+    marginTop: 4,
+  },
+  levelInfo: {
+    alignItems: 'flex-start',
+  },
+  levelTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  levelSubtitle: {
+    fontSize: 16,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: 4,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    position: 'relative',
+  },
+  avatarBorder: {
+    position: 'absolute',
+    top: -2,
+    left: -2,
+    right: -2,
+    bottom: -2,
+    borderRadius: 34,
+    borderWidth: 2,
+    borderColor: '#fbbf24',
+  },
+  avatarText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  userName: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  userTitle: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  xpSection: {
+    marginTop: 12,
+  },
+  xpHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  xpLabelContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  levelText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: 'white',
+  },
+  xpText: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  xpBarContainer: {
+    height: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 6,
+  },
+  xpBar: {
+    height: '100%',
+    borderRadius: 8,
+  },
+  xpPercentage: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'center',
+  },
+  content: {
+    flex: 1,
+    padding: 24,
+  },
+  section: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 16,
+  },
+  emptyState: {
+    alignItems: 'center',
+    padding: 32,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#6b7280',
+    marginBottom: 4,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#9ca3af',
+  },
+  gamesList: {
+    gap: 12,
+  },
+  gameCard: {
+    backgroundColor: 'white',
+    padding: 16,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#8b5cf6',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  gameInfo: {
+    flex: 1,
+  },
+  gameName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1f2937',
+    marginBottom: 8,
+  },
+  gameDetails: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  gameLevel: {
+    fontSize: 14,
+    color: '#6b7280',
+  },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  gameActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  levelUpButton: {
+    alignItems: 'center',
+    gap: 4,
+    gap: 4,
+  },
+  levelUpArrow: {
+    padding: 4,
+  },
+  levelUpText: {
+    fontSize: 10,
+    color: '#8b5cf6',
+    fontWeight: '600',
+  },
+  levelUpText: {
+    fontSize: 10,
+    color: '#8b5cf6',
+    fontWeight: '600',
+  },
+  ctaSection: {
+    padding: 24,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+  ctaTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+    marginBottom: 8,
+  },
+  ctaDescription: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.9)',
+    textAlign: 'center',
+    marginBottom: 16,
+  },
+  ctaButton: {
+    backgroundColor: 'white',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  ctaButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#8b5cf6',
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 24,
+    width: '100%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  modalHeader: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+  },
+  profileSection: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  largeAvatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  largeAvatarText: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  profileName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 4,
+  },
+  profileTitle: {
+    fontSize: 16,
+    color: '#6b7280',
+    marginBottom: 24,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+  },
+  statItem: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6b7280',
+  },
+  closeButton: {
+    backgroundColor: '#8b5cf6',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+  },
+  closeButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'white',
+  },
+});
