@@ -15,8 +15,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
+import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { user, addXP, updateLevel, checkDailyReward, addCoins } = useUserStore();
   const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -307,7 +309,9 @@ export default function HomeScreen() {
           {userGames.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyText}>No games added yet.</Text>
-              <Text style={styles.emptySubtext}>Add your first MMO!</Text>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/add-game')}>
+                <Text style={styles.emptySubtext}>Add your first MMO!</Text>
+              </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.gamesList}>
@@ -734,7 +738,9 @@ const styles = StyleSheet.create({
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: '#8b5cf6',
+    textDecorationLine: 'underline',
+    fontWeight: '600',
   },
   gamesList: {
     gap: 12,
