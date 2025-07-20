@@ -13,7 +13,7 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2, LogOut } from 'lucide-react-native';
+import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { useRouter } from 'expo-router';
@@ -21,7 +21,7 @@ import { useRouter } from 'expo-router';
 export default function HomeScreen() {
   const router = useRouter();
   const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
-  const { userGames, updateGameLevel, removeGame, addGame, clearAllGames } = useGameStore();
+  const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showEditGameModal, setShowEditGameModal] = useState(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
@@ -267,25 +267,6 @@ export default function HomeScreen() {
     }, 500);
   };
 
-  const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout? All your progress will be lost.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Logout',
-          style: 'destructive',
-          onPress: () => {
-            logout();
-            clearAllGames();
-            router.replace('/');
-          },
-        },
-      ]
-    );
-  };
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -293,14 +274,6 @@ export default function HomeScreen() {
         colors={['#8b5cf6', '#7c3aed']}
         style={styles.header}
       >
-        {/* Logout Button */}
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleLogout}
-        >
-          <LogOut size={20} color="white" />
-        </TouchableOpacity>
-
         {/* Level Showcase */}
         <View style={styles.levelShowcase}>
           <View style={styles.levelBadge}>
@@ -768,16 +741,6 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     position: 'relative',
-  },
-  logoutButton: {
-    position: 'absolute',
-    top: 10,
-    right: 16,
-    padding: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   levelShowcase: {
     flexDirection: 'row',
