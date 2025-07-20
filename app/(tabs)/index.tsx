@@ -34,6 +34,14 @@ export default function HomeScreen() {
     title: string;
   }>({ amount: 1, reason: 'logging in today', title: 'Daily Reward!' });
   const [coinAnimation] = useState(new Animated.Value(0));
+  const [showLevelUpModal, setShowLevelUpModal] = useState(false);
+  const [levelUpData, setLevelUpData] = useState<{
+    newLevel: number;
+    levelsGained: number;
+    coinsEarned: number;
+  }>({ newLevel: 1, levelsGained: 1, coinsEarned: 5 });
+  const [levelUpAnimation] = useState(new Animated.Value(0));
+  const [sparkleAnimation] = useState(new Animated.Value(0));
 
   const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
 
@@ -228,28 +236,33 @@ export default function HomeScreen() {
     const coinsEarned = levelsGained * 5; // 5 coins per level
     addCoins(coinsEarned);
     
-    setCoinRewardData({
-      amount: coinsEarned,
-      reason: `reaching level ${user.level}`,
-      title: 'Level Up Reward!'
+    setLevelUpData({
+      newLevel: user.level,
+      levelsGained: levelsGained,
+      coinsEarned: coinsEarned
     });
     
-    // Show coin reward popup after a short delay
+    // Show level up modal with animations
     setTimeout(() => {
-      setShowCoinReward(true);
-      // Start coin animation
+      setShowLevelUpModal(true);
+      
+      // Start celebration animations
       Animated.sequence([
-        Animated.timing(coinAnimation, {
+        Animated.timing(levelUpAnimation, {
           toValue: 1,
-          duration: 600,
-          useNativeDriver: false,
-        }),
-        Animated.timing(coinAnimation, {
-          toValue: 0,
-          duration: 400,
+          duration: 800,
           useNativeDriver: false,
         }),
       ]).start();
+      
+      // Sparkle animation loop
+      Animated.loop(
+        Animated.timing(sparkleAnimation, {
+          toValue: 1,
+          duration: 2000,
+          useNativeDriver: false,
+        })
+      ).start();
     }, 500);
   };
 
@@ -538,6 +551,136 @@ export default function HomeScreen() {
               </TouchableOpacity>
             </View>
           </View>
+        </View>
+      </Modal>
+
+      {/* Level Up Celebration Modal */}
+      <Modal
+        visible={showLevelUpModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowLevelUpModal(false)}
+      >
+        <View style={styles.levelUpModalOverlay}>
+          <Animated.View style={[
+            styles.levelUpModalContent,
+            {
+              transform: [{
+                scale: levelUpAnimation.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0.3, 1.1, 1]
+                })
+              }],
+              opacity: levelUpAnimation
+            }
+          ]}>
+            {/* Sparkle Effects */}
+            <Animated.View style={[
+              styles.sparkleEffect,
+              styles.sparkle1,
+              {
+                transform: [{
+                  rotate: sparkleAnimation.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '360deg']
+                  })
+                }],
+                opacity: sparkleAnimation.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0.3, 1, 0.3]
+                })
+              }
+            ]}>
+              <Text style={styles.sparkleText}>✨</Text>
+            </Animated.View>
+            
+            <Animated.View style={[
+              styles.sparkleEffect,
+              styles.sparkle2,
+              {
+                transform: [{
+                  rotate: sparkleAnimation.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['360deg', '0deg']
+                  })
+                }],
+                opacity: sparkleAnimation.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0.5, 1, 0.5]
+                })
+              }
+            ]}>
+              <Text style={styles.sparkleText}>⭐</Text>
+            </Animated.View>
+            
+            <Animated.View style={[
+              styles.sparkleEffect,
+              styles.sparkle3,
+              {
+                transform: [{
+                  rotate: sparkleAnimation.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0deg', '360deg']
+                  })
+                }],
+                opacity: sparkleAnimation.interpolate({
+                  inputRange: [0, 0.5, 1],
+                  outputRange: [0.4, 1, 0.4]
+                })
+              }
+            ]}>
+              <Text style={styles.sparkleText}>🌟</Text>
+            </Animated.View>
+            
+            {/* Main Content */}
+            <LinearGradient
+              colors={['#fbbf24', '#f59e0b', '#d97706']}
+              style={styles.levelUpBadge}
+            >
+              <Trophy size={48} color="white" />
+            </LinearGradient>
+            
+            <Text style={styles.levelUpTitle}>🎉 LEVEL UP! 🎉</Text>
+            <Text style={styles.levelUpLevel}>Level {levelUpData.newLevel}</Text>
+            <Text style={styles.levelUpSubtitle}>{getLevelTitle(levelUpData.newLevel)}</Text>
+            
+            {/* Rewards Section */}
+            <View style={styles.rewardsSection}>
+              <Text style={styles.rewardsTitle}>Rewards Earned:</Text>
+              <View style={styles.rewardItem}>
+                <Coins size={20} color="#fbbf24" />
+                <Text style={styles.rewardText}>+{levelUpData.coinsEarned} Gold Coins</Text>
+              </View>
+              {levelUpData.levelsGained > 1 && (
+                <Text style={styles.multiLevelText}>
+                  Amazing! You gained {levelUpData.levelsGained} levels!
+                </Text>
+              )}
+            </View>
+            
+            {/* Achievement Message */}
+            <View style={styles.achievementSection}>
+              <Text style={styles.achievementText}>
+                🏆 You're becoming a true MMO master! Keep tracking your progress to unlock more rewards!
+              </Text>
+            </View>
+            
+            <TouchableOpacity
+              style={styles.levelUpCloseButton}
+              onPress={() => {
+                setShowLevelUpModal(false);
+                sparkleAnimation.setValue(0);
+                levelUpAnimation.setValue(0);
+              }}
+            >
+              <LinearGradient
+                colors={['#8b5cf6', '#7c3aed']}
+                style={styles.levelUpCloseGradient}
+              >
+                <Text style={styles.levelUpCloseText}>Continue Adventure!</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </Animated.View>
         </View>
       </Modal>
 
@@ -1150,6 +1293,151 @@ const styles = StyleSheet.create({
   rewardCloseText: {
     fontSize: 16,
     fontWeight: '600',
+    color: 'white',
+  },
+  // Level Up Modal Styles
+  levelUpModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  levelUpModalContent: {
+    backgroundColor: 'white',
+    borderRadius: 32,
+    padding: 32,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 360,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.4,
+    shadowRadius: 30,
+    elevation: 15,
+    position: 'relative',
+    overflow: 'visible',
+  },
+  sparkleEffect: {
+    position: 'absolute',
+    zIndex: 10,
+  },
+  sparkle1: {
+    top: -20,
+    left: 20,
+  },
+  sparkle2: {
+    top: 40,
+    right: -10,
+  },
+  sparkle3: {
+    bottom: 60,
+    left: -15,
+  },
+  sparkleText: {
+    fontSize: 24,
+  },
+  levelUpBadge: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+    shadowColor: '#fbbf24',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    elevation: 10,
+    borderWidth: 4,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+  },
+  levelUpTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  levelUpLevel: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: '#8b5cf6',
+    marginBottom: 4,
+  },
+  levelUpSubtitle: {
+    fontSize: 18,
+    color: '#6b7280',
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  rewardsSection: {
+    backgroundColor: '#f9fafb',
+    borderRadius: 16,
+    padding: 20,
+    width: '100%',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+  },
+  rewardsTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  rewardItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  rewardText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1f2937',
+  },
+  multiLevelText: {
+    fontSize: 14,
+    color: '#8b5cf6',
+    textAlign: 'center',
+    fontWeight: '600',
+    marginTop: 8,
+  },
+  achievementSection: {
+    backgroundColor: '#f0f9ff',
+    borderRadius: 12,
+    padding: 16,
+    width: '100%',
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: '#bae6fd',
+  },
+  achievementText: {
+    fontSize: 14,
+    color: '#0369a1',
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  levelUpCloseButton: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    shadowColor: '#8b5cf6',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  levelUpCloseGradient: {
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  levelUpCloseText: {
+    fontSize: 18,
+    fontWeight: 'bold',
     color: 'white',
   },
 });
