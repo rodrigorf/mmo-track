@@ -46,6 +46,18 @@ export default function NoticiasScreen() {
     }
   };
 
+  const handleOpenURL = async (url: string) => {
+    // Verifica se a URL pode ser aberta
+    const supported = await Linking.canOpenURL(url);
+
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      console.error(`Não foi possível abrir a URL: ${url}`);
+      Alert.alert('Erro', `Não foi possível abrir: ${url}`);
+    }
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -123,10 +135,24 @@ export default function NoticiasScreen() {
             onPress={() => {
               const levelUpInfo = addXP(5);
               // Note: Level up rewards handled in home screen, not here
-              Alert.alert('XP Gained!', '+5 XP for visiting the blog!');
+              Alert.alert('XP Gained!', '+5 XP for visiting the blog!',
+                [
+                  {
+                    text: 'Cancelar',
+                    onPress: () => console.log('Redirecionamento cancelado'),
+                    style: 'cancel',
+                  },
+                  {
+                    text: 'Go to blog',
+                    // O redirecionamento acontece SOMENTE após o usuário clicar em 'Continuar'
+                    onPress: () => handleOpenURL("https://mmorpg.blog"),
+                  },
+                ],
+                { cancelable: false }
+              );
             }}
           >
-            <Text style={styles.ctaButtonText}>Visit Full Blog</Text>
+            <Text style={styles.ctaButtonText}>Visit Blog</Text>
             <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
         </LinearGradient>
