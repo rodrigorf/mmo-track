@@ -34,12 +34,18 @@ export default function RegisterScreen() {
   const { setUser } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [selectedCountry, setSelectedCountry] = useState(countries[0]);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
 
   const handleRegister = async () => {
-    if (!email || !password) {
+    if (!email || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match.');
       return;
     }
 
@@ -48,25 +54,59 @@ export default function RegisterScreen() {
       return;
     }
 
-    // Cria o usuário no Supabase
-    const { data, error } = await supabase.auth.signUp({
+    // 1. Tenta criar o usuário no Supabase Auth
+    const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: {
-          country: selectedCountry.code,
-        },
-      },
     });
 
-    if (error) {
-      Alert.alert('Error', error.message);
+    if (authError) {
+      // Supabase Auth já trata email duplicado aqui (ex: "User already registered")
+      Alert.alert('Registration Error', authError.message);
       return;
     }
 
-    const userName = email.split('@')[0];
+    // Verifica se o usuário foi realmente criado no auth
+    if (!authData.user) {
+      Alert.alert('Registration Error', 'User could not be created. Please try again.');
+      return;
+    }
+
+    const userId = authData.user.id;
+    const userEmail = authData.user.email;
+    const userTag = userEmail.split('@')[0]; // Deriva a tag do email
+
+    // 2. Insere os dados do usuário na tabela public.users
+    const { error: insertError } = await supabase
+      .from('users')
+      .insert([
+        {
+          id: userId,
+          email: userEmail,
+          tag: userTag,
+          country_code: selectedCountry.code,
+          level: 1,
+          total_xp: 0,
+          total_coins: 0,
+          total_gems: 0,
+          is_admin: false,
+          is_active: true,
+        },
+      ]);
+
+    if (insertError) {
+      // Se houver um erro na inserção na tabela 'users',
+      // é um cenário mais complexo, pois o usuário já foi criado no auth.
+      // Idealmente, você deveria deletar o usuário do auth aqui ou ter um webhook.
+      // Por simplicidade, vamos apenas alertar o erro.
+      Alert.alert('Database Error', 'Could not save user profile. Please contact support.');
+      console.error('Error inserting user into public.users:', insertError);
+      return;
+    }
+
+    // 3. Atualiza o estado local do usuário
     setUser({
-      name: userName,
+      name: userTag,
       level: 1,
       xp: 0,
       coins: 0,
@@ -128,6 +168,18 @@ export default function RegisterScreen() {
                   value={password}
                   onChangeText={setPassword}
                   placeholder="At least 6 characters"
+                  placeholderTextColor="#9ca3af"
+                  secureTextEntry
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.label}>Confirm Password</Text>
+                <TextInput
+                  style={styles.input}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Re-enter your password"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry
                 />

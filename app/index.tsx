@@ -16,7 +16,7 @@ import { Chrome, Twitter } from 'lucide-react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { setUser, user } = useUserStore();
+  const { setUser } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -100,6 +100,10 @@ export default function LoginScreen() {
             <View style={styles.buttonGroup}>
               <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
                 <Text style={styles.loginButtonText}>Login</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.registerButton} onPress={() => router.push('register')}>
+                <Text style={styles.registerButtonText}>Create Account</Text>
               </TouchableOpacity>
 
               <View style={styles.divider}>
@@ -288,13 +292,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
     color: 'white',
-    backgroundColor: '#9146ff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  twitchIconText: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: 'white',
   },
 });
+

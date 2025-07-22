@@ -393,27 +393,6 @@ export default function HomeScreen() {
             </View>
           )}
         </View>
-
-        {/* CTA Section */}
-        <LinearGradient
-          colors={['#8b5cf6', '#7c3aed']}
-          style={styles.ctaSection}
-        >
-          <Text style={styles.ctaTitle}>Visit MMORPG.blog</Text>
-          <Text style={styles.ctaDescription}>
-            Guides, reviews and news about the MMORPG world
-          </Text>
-          <TouchableOpacity
-            style={styles.ctaButton}
-            onPress={() => {
-              addXP(5);
-              Alert.alert('XP Gained!', '+5 XP for visiting the blog!');
-            }}
-          >
-            <Text style={styles.ctaButtonText}>Visit Blog</Text>
-            <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
-          </TouchableOpacity>
-        </LinearGradient>
       </ScrollView>
 
       {/* Avatar Modal */}
