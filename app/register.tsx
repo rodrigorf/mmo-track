@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
 import { ArrowLeft, ChevronDown } from 'lucide-react-native';
+import { supabase } from '@/lib/supabase';
 
 const countries = [
   { code: 'US', name: 'United States', flag: '🇺🇸' },
@@ -36,7 +37,7 @@ export default function RegisterScreen() {
   const [selectedCountry, setSelectedCountry] = useState(countries[0]);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields.');
       return;
@@ -44,6 +45,22 @@ export default function RegisterScreen() {
 
     if (password.length < 6) {
       Alert.alert('Error', 'Password must be at least 6 characters long.');
+      return;
+    }
+
+    // Cria o usuário no Supabase
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          country: selectedCountry.code,
+        },
+      },
+    });
+
+    if (error) {
+      Alert.alert('Error', error.message);
       return;
     }
 

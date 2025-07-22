@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,18 +6,44 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Newspaper, ExternalLink } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 
+type Article = {
+  title: string;
+  link: string;
+  pubDate: string;
+  categories: string[];
+  description: string;
+};
+
 export default function NoticiasScreen() {
   const { addXP } = useUserStore();
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleBlogClick = (title: string) => {
-    const levelUpInfo = addXP(10);
-    // Note: Level up rewards handled in home screen, not here
-    Alert.alert('XP Gained!', `+10 XP for reading: ${title}`);
+  useEffect(() => {
+    // Usando rss2json.io para converter o feed RSS para JSON
+    fetch('https://api.rss2json.com/v1/api.json?rss_url=https://mmorpg.blog/feed')
+      .then(res => res.json())
+      .then(data => {
+        setArticles(data.items || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const handleBlogClick = (title: string, url?: string) => {
+    addXP(10);
+    if (url) {
+      Linking.openURL(url);
+    } else {
+      Alert.alert('XP Gained!', `+10 XP for reading: ${title}`);
+    }
   };
 
   return (
@@ -34,112 +60,52 @@ export default function NoticiasScreen() {
       </LinearGradient>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Featured Article */}
-        <View style={styles.featuredSection}>
-          <Text style={styles.sectionTitle}>Featured</Text>
-          <TouchableOpacity
-            style={styles.featuredCard}
-            onPress={() => handleBlogClick('The 10 Best MMORPGs of 2025')}
-          >
-            <LinearGradient
-              colors={['#8b5cf6', '#7c3aed']}
-              style={styles.featuredGradient}
-            >
-              <Text style={styles.featuredTitle}>The 10 Best MMORPGs of 2025</Text>
-              <Text style={styles.featuredDescription}>
-                Discover which MMOs are dominating this year and why you should play them...
-              </Text>
-              <View style={styles.featuredFooter}>
-                <Text style={styles.featuredDate}>Jan 15, 2025</Text>
-                <ExternalLink size={16} color="white" />
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
+
 
         {/* Recent Articles */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Articles</Text>
           <View style={styles.blogList}>
-            <TouchableOpacity
-              style={[styles.blogCard, { borderLeftColor: '#10b981' }]}
-              onPress={() => handleBlogClick('Complete Guide: How to Choose Your Class')}
-            >
-              <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>Jan 14, 2025</Text>
-                <View style={[styles.categoryBadge, { backgroundColor: '#10b981' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#10b981' }]}>Guide</Text>
-                </View>
-              </View>
-              <Text style={styles.blogTitle}>Complete Guide: How to Choose Your Class</Text>
-              <Text style={styles.blogDescription}>
-                Essential tips for choosing the perfect class for your playstyle...
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.blogCard, { borderLeftColor: '#3b82f6' }]}
-              onPress={() => handleBlogClick('Review: Final Fantasy XIV Dawntrail')}
-            >
-              <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>Jan 13, 2025</Text>
-                <View style={[styles.categoryBadge, { backgroundColor: '#3b82f6' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#3b82f6' }]}>Review</Text>
-                </View>
-              </View>
-              <Text style={styles.blogTitle}>Review: Final Fantasy XIV Dawntrail</Text>
-              <Text style={styles.blogDescription}>
-                Our complete review of the new expansion that's revolutionizing the game...
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.blogCard, { borderLeftColor: '#f59e0b' }]}
-              onPress={() => handleBlogClick('News: Lost Ark Season 2')}
-            >
-              <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>Jan 12, 2025</Text>
-                <View style={[styles.categoryBadge, { backgroundColor: '#f59e0b' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#f59e0b' }]}>News</Text>
-                </View>
-              </View>
-              <Text style={styles.blogTitle}>News: Lost Ark Season 2</Text>
-              <Text style={styles.blogDescription}>
-                Everything about the new season that promises major gameplay changes...
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.blogCard, { borderLeftColor: '#ef4444' }]}
-              onPress={() => handleBlogClick('Review: New World Aeternum')}
-            >
-              <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>Jan 11, 2025</Text>
-                <View style={[styles.categoryBadge, { backgroundColor: '#ef4444' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#ef4444' }]}>Review</Text>
-                </View>
-              </View>
-              <Text style={styles.blogTitle}>Review: New World Aeternum</Text>
-              <Text style={styles.blogDescription}>
-                Our complete evaluation of Amazon's renewed MMO version...
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.blogCard, { borderLeftColor: '#8b5cf6' }]}
-              onPress={() => handleBlogClick('Tips: Maximizing XP in Guild Wars 2')}
-            >
-              <View style={styles.blogHeader}>
-                <Text style={styles.blogDate}>Jan 10, 2025</Text>
-                <View style={[styles.categoryBadge, { backgroundColor: '#8b5cf6' + '20' }]}>
-                  <Text style={[styles.categoryText, { color: '#8b5cf6' }]}>Tips</Text>
-                </View>
-              </View>
-              <Text style={styles.blogTitle}>Tips: Maximizing XP in Guild Wars 2</Text>
-              <Text style={styles.blogDescription}>
-                Efficient strategies to accelerate your progress in the game...
-              </Text>
-            </TouchableOpacity>
+            {loading ? (
+              <ActivityIndicator size="large" color="#8b5cf6" />
+            ) : (
+              articles.slice(0, 5).map((item, idx) => {
+                // Escolhe cor por categoria
+                const category = item.categories[0]?.toUpperCase() || 'NEWS';
+                const colorMap: Record<string, string> = {
+                  GUIDE: '#10b981',
+                  REVIEW: '#3b82f6',
+                  NEWS: '#f59e0b',
+                  TIPS: '#8b5cf6',
+                  DEFAULT: '#8b5cf6',
+                };
+                const color = colorMap[category] || colorMap.DEFAULT;
+                return (
+                  <TouchableOpacity
+                    key={item.link}
+                    style={[styles.blogCard, { borderLeftColor: color }]}
+                    onPress={() => handleBlogClick(item.title, item.link)}
+                  >
+                    <View style={styles.blogHeader}>
+                      <Text style={styles.blogDate}>
+                        {new Date(item.pubDate).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
+                      </Text>
+                      <View style={[styles.categoryBadge, { backgroundColor: color + '20' }]}>
+                        <Text style={[styles.categoryText, { color }]}>{category}</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.blogTitle}>{item.title}</Text>
+                    <Text style={styles.blogDescription}>
+                      {item.description.replace(/<[^>]+>/g, '').slice(0, 100)}...
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })
+            )}
           </View>
         </View>
 
