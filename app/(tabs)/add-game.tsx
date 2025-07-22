@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,26 +14,15 @@ import { ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
 import { useUserStore } from '@/store/userStore';
-
-const availableGames = [
-  { name: 'World of Warcraft', image: 'https://images.pexels.com/photos/442576/pexels-photo-442576.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Final Fantasy XIV', image: 'https://images.pexels.com/photos/1293269/pexels-photo-1293269.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Guild Wars 2', image: 'https://images.pexels.com/photos/1591447/pexels-photo-1591447.jpeg?w=300&h=200&fit=crop' },
-  { name: 'The Elder Scrolls Online', image: 'https://images.pexels.com/photos/1293261/pexels-photo-1293261.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Lost Ark', image: 'https://images.pexels.com/photos/1174746/pexels-photo-1174746.jpeg?w=300&h=200&fit=crop' },
-  { name: 'New World', image: 'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Star Wars: The Old Republic', image: 'https://images.pexels.com/photos/1293268/pexels-photo-1293268.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Black Desert Online', image: 'https://images.pexels.com/photos/442576/pexels-photo-442576.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Destiny 2', image: 'https://images.pexels.com/photos/1174746/pexels-photo-1174746.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Path of Exile', image: 'https://images.pexels.com/photos/1591447/pexels-photo-1591447.jpeg?w=300&h=200&fit=crop' },
-  { name: 'Albion Online', image: 'https://images.pexels.com/photos/1293269/pexels-photo-1293269.jpeg?w=300&h=200&fit=crop' },
-  { name: 'RuneScape', image: 'https://images.pexels.com/photos/1181396/pexels-photo-1181396.jpeg?w=300&h=200&fit=crop' },
-];
+import { supabase } from '@/lib/supabase';
 
 export default function AddGameScreen() {
   const router = useRouter();
   const { addGame, userGames } = useGameStore();
   const { addXP } = useUserStore();
+
+  const [availableGames, setAvailableGames] = useState<any[]>([]);
+  const [loadingGames, setLoadingGames] = useState(true);
   
   const [selectedGame, setSelectedGame] = useState<typeof availableGames[0] | null>(null);
   const [characterLevel, setCharacterLevel] = useState('');
@@ -44,6 +33,20 @@ export default function AddGameScreen() {
     'Já Joguei',
     'Quero Jogar'
   ];
+
+  useEffect(() => {
+    async function fetchGames() {
+      setLoadingGames(true);
+      const { data, error } = await supabase
+        .from('games')
+        .select('id, name, thumbnail, release_year, summary, category');
+      if (!error && data) {
+        setAvailableGames(data);
+      }
+      setLoadingGames(false);
+    }
+    fetchGames();
+  }, []);
 
   const handleSelectGame = (game: typeof availableGames[0]) => {
     setSelectedGame(game);
@@ -129,19 +132,28 @@ export default function AddGameScreen() {
         {!selectedGame ? (
           <View style={styles.gameSelection}>
             <Text style={styles.sectionTitle}>Choose a game:</Text>
-            {availableGames.map((game, index) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.gameCard}
-                onPress={() => handleSelectGame(game)}
-              >
-                <Image source={{ uri: game.image }} style={styles.gameImage} />
-                <View style={styles.gameInfo}>
-                  <Text style={styles.gameName}>{game.name}</Text>
-                  <Text style={styles.gameSubtext}>Click to add</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+            {loadingGames ? (
+              <Text>Loading games...</Text>
+            ) : (
+              availableGames.map((game, index) => (
+                <TouchableOpacity
+                  key={game.id}
+                  style={styles.gameCard}
+                  onPress={() => handleSelectGame(game)}
+                >
+                  <Image source={{ uri: game.thumbnail }} style={styles.gameImage} />
+                  <View style={styles.gameInfo}>
+                    <Text style={styles.gameName}>{game.name}</Text>
+                    <Text style={styles.gameSubtext}>
+                      {game.release_year} • {game.category}
+                    </Text>
+                    <Text style={styles.gameSubtext} numberOfLines={2}>
+                      {game.summary}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
             <View style={styles.bottomSpacing} />
           </View>
         ) : (
