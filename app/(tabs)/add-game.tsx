@@ -144,9 +144,6 @@ export default function AddGameScreen() {
                   <Image source={{ uri: game.thumbnail }} style={styles.gameImage} />
                   <View style={styles.gameInfo}>
                     <Text style={styles.gameName}>{game.name}</Text>
-                    <Text style={styles.gameSubtext}>
-                      {game.release_year} • {game.category}
-                    </Text>
                     <Text style={styles.gameSubtext} numberOfLines={2}>
                       {game.summary}
                     </Text>
