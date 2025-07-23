@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Chrome as Home, Plus, Trophy, Newspaper } from 'lucide-react-native';
+import Toast from 'react-native-toast-message';
 
 export default function TabLayout() {
   return (

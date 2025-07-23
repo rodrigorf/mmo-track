@@ -4,6 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import useFrameworkReady from '@/hooks/useFrameworkReady';
 import CustomSplashScreen from '@/components/SplashScreen'; // Renamed to avoid conflict
 import { View } from 'react-native';
+import Toast from 'react-native-toast-message';
+import { CustomToast } from '@/components/CustomToast';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 ExpoSplashScreen.preventAutoHideAsync();
@@ -44,6 +46,13 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="auto" />
+      
+      <Toast
+        config={{
+          success: (props) => <CustomToast {...props} />,
+          error: (props) => <CustomToast {...props} />,
+        }}
+      />
     </View>
   );
 }

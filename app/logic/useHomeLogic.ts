@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
+import Toast from 'react-native-toast-message';
 
 export function useHomeLogic() {
   const router = useRouter();
@@ -256,7 +257,13 @@ export function useHomeLogic() {
     if (levelUpInfo.leveledUp) {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
-    Alert.alert('Level Up!', `${game.name} agora está no nível ${game.level + 1}! +20 XP`);
+
+    Toast.show({
+      type: 'success',
+      text1: 'Level Up!',
+      text2: `${game.name} agora está no nível ${game.level}! +20 XP`,
+      position: 'bottom',
+    });
   };
 
   // Utilitários
