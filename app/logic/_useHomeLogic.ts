@@ -102,7 +102,8 @@ export function useHomeLogic() {
         .from('user_games')
         .select(`
           *,
-          game:games (id, name, thumbnail)
+          game:games (id, name, thumbnail),
+          user:users!inner (avatar_id, avatars:avatar_id (url))
         `)
         .eq('user_id', user.id);
 
