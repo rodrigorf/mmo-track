@@ -36,7 +36,13 @@ export default function HomeScreen() {
           <TouchableOpacity onPress={handleAvatarPress} style={styles.avatarContainer}>
             <View style={styles.avatarBorder} />
             {user?.avatar_url ? (
-              <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
+              <Image 
+                source={{ uri: user.avatar_url }} 
+              <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
+                <Text style={styles.largeAvatarText}>
+                  {user?.tag ? user.tag.charAt(0).toUpperCase() : 'U'}
+                </Text>
+              />
             ) : (
               <View style={styles.avatar}>
                 <Text style={styles.avatarText}>
@@ -45,12 +51,12 @@ export default function HomeScreen() {
               </View>
             )}
           </TouchableOpacity>
-          <View>
-            <Text style={styles.userName}>
-              {user?.tag ? `@${user.tag}` : ''}
+            <Text style={styles.profileName}>{user?.tag || 'Usuário'}</Text>
+            <Text style={styles.profileTitle}>{getLevelTitle(user?.level || 1)}</Text>
+              {user?.tag ? `@${user.tag}` : 'Usuário'}
             </Text>
             <Text style={styles.userTitle}>
-              {user ? `${getLevelTitle(user.level)} - Level:${user.level}` : ''}
+              {user ? `${getLevelTitle(user.level)} - Level: ${user.level}` : 'Carregando...'}
             </Text>
           </View>
 
@@ -68,7 +74,7 @@ export default function HomeScreen() {
         <View style={styles.coinsSection}>
           <View style={styles.coinsContainer}>
             <Coins size={20} color="#fbbf24" />
-            <Text style={styles.coinsText}>{user.total_coins}</Text>
+            <Text style={styles.coinsText}>{user?.total_coins || 0}</Text>
             <Text style={styles.coinsLabel}>Gold Coins</Text>
           </View>
         </View>
@@ -82,6 +88,7 @@ export default function HomeScreen() {
             <Text style={styles.xpText}>{user.total_xp} / {getNextLevelXP()} XP</Text>
           </View>
           <View style={styles.xpBarContainer}>
+            <View style={styles.xpBarBackground} />
             <LinearGradient
               colors={['#10b981', '#34d399']}
               style={[styles.xpBar, { width: `${Math.min(getXPProgress(), 100)}%` }]}
@@ -282,13 +289,13 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.editModalActions}>
+                <Text style={styles.statNumber}>{user?.level || 1}</Text>
               <TouchableOpacity
                 style={styles.saveEditButton}
                 onPress={handleSaveGameEdit}
               >
                 <Text style={styles.saveEditButtonText}>Save Changes</Text>
-              </TouchableOpacity>
+                <Text style={styles.statNumber}>{user?.total_xp || 0}</Text>
 
               <TouchableOpacity
                 style={styles.removeGameButton}
