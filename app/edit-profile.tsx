@@ -142,7 +142,9 @@ export default function EditProfileScreen() {
                 <View style={styles.previewCard}>
                   <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
                     <Text style={styles.previewAvatarText}>
-                      {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
+                      {(username && username.length > 0)
+                        ? username.charAt(0).toUpperCase()
+                        : (user?.tag ? user.tag.charAt(0).toUpperCase() : '')}
                     </Text>
                   </View>
                   <View style={styles.previewInfo}>

@@ -53,6 +53,12 @@ export default function HomeScreen() {
     'Want to Play'
   ];
 
+  useEffect(() => {
+    if (!user) {
+      router.replace('/');
+    }
+  }, [user]);
+
   // Initialize animations for each game
   useEffect(() => {
     const animations: { [key: number]: Animated.Value } = {};
@@ -277,19 +283,33 @@ export default function HomeScreen() {
         <View style={styles.userInfo}>
           <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
             <View style={styles.avatarBorder} />
-            <Text style={styles.avatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
+            <Text style={styles.avatarText}>
+              {user?.tag ? user.tag.charAt(0).toUpperCase() : ''}
+            </Text>
           </TouchableOpacity>
           <View>
-            <Text style={styles.userName}>@{user.tag}</Text>
-            <Text style={styles.userTitle}>{getLevelTitle(user.level)} - Level:{user.level}</Text>
+            <Text style={styles.userName}>
+              {user?.tag ? `@${user.tag}` : ''}
+            </Text>
+            <Text style={styles.userTitle}>
+              {user ? `${getLevelTitle(user.level)} - Level:${user.level}` : ''}
+            </Text>
           </View>
 
-          <TouchableOpacity
-            style={styles.shareProfileButton}
-            onPress={() => router.push(`/profile/${user.tag}`)}
-          >
-            <Share2 size={20} color="white" />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
+            <TouchableOpacity
+              style={styles.shareProfileButton}
+              onPress={() => router.push(`/profile/${user.tag}`)}
+            >
+              <Share2 size={20} color="white" />
+            </TouchableOpacity>
+            {/* <TouchableOpacity
+              style={[styles.shareProfileButton, { marginLeft: 8 }]}
+              onPress={logout}
+            >
+              <X size={20} color="white" />
+            </TouchableOpacity> */}
+          </View>
         </View>
 
         {/* XP Progress */}
@@ -799,8 +819,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   shareProfileButton: {
-    position: 'absolute',
-    right: 0,
     padding: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 12,
