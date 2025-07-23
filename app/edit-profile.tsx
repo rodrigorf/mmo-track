@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save } from 'lucide-react-native';
+import { ArrowLeft, User, Save, Camera } from 'lucide-react-native';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -103,11 +103,23 @@ export default function EditProfileScreen() {
 
             <View style={styles.profileContainer}>
               {/* Current Avatar Display */}
-              <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
-                <Text style={styles.avatarPreviewText}>
-                  {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
-                </Text>
-              </View>
+              <TouchableOpacity 
+                style={styles.avatarContainer}
+                onPress={() => router.push('/select-avatar')}
+              >
+                {user.avatar_url ? (
+                  <Image source={{ uri: user.avatar_url }} style={styles.avatarPreview} />
+                ) : (
+                  <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
+                    <Text style={styles.avatarPreviewText}>
+                      {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.cameraButton}>
+                  <Camera size={16} color="white" />
+                </View>
+              </TouchableOpacity>
               
               <Text style={styles.currentLevel}>Level {user.level}</Text>
               <Text style={styles.currentTitle}>{getLevelTitle(user.level)}</Text>
@@ -140,13 +152,17 @@ export default function EditProfileScreen() {
               <View style={styles.previewSection}>
                 <Text style={styles.previewLabel}>Preview:</Text>
                 <View style={styles.previewCard}>
-                  <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
-                    <Text style={styles.previewAvatarText}>
-                      {(username && username.length > 0)
-                        ? username.charAt(0).toUpperCase()
-                        : (user?.tag ? user.tag.charAt(0).toUpperCase() : '')}
-                    </Text>
-                  </View>
+                  {user.avatar_url ? (
+                    <Image source={{ uri: user.avatar_url }} style={styles.previewAvatar} />
+                  ) : (
+                    <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
+                      <Text style={styles.previewAvatarText}>
+                        {(username && username.length > 0)
+                          ? username.charAt(0).toUpperCase()
+                          : (user?.tag ? user.tag.charAt(0).toUpperCase() : '')}
+                      </Text>
+                    </View>
+                  )}
                   <View style={styles.previewInfo}>
                     <Text style={styles.previewName}>
                       {username.trim() || 'Username'}
@@ -217,13 +233,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 16,
+  },
   avatarPreview: {
     width: 100,
     height: 100,
     borderRadius: 50,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
     borderWidth: 4,
     borderColor: 'rgba(255, 255, 255, 0.3)',
     shadowColor: '#000',
@@ -231,6 +250,19 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 5,
+  },
+  cameraButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#8b5cf6',
+    borderRadius: 16,
+    width: 32,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'white',
   },
   avatarPreviewText: {
     fontSize: 36,
@@ -314,8 +346,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginRight: 12,
   },
   previewAvatarText: {

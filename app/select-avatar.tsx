@@ -1,0 +1,597 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  Image,
+  Modal,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Crown, Coins, Check, Lock } from 'lucide-react-native';
+import { supabase } from '@/lib/supabase';
+import { useUserStore } from '@/store/userStore';
+
+interface Avatar {
+  id: string;
+  url: string;
+  is_premium: boolean;
+  coin_price: number;
+}
+
+export default function SelectAvatarScreen() {
+  const router = useRouter();
+  const { user, setUser } = useUserStore();
+  const [avatars, setAvatars] = useState<Avatar[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedAvatar, setSelectedAvatar] = useState<Avatar | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
+
+  // Mock avatars data - em produção, isso viria do Supabase
+  const mockAvatars: Avatar[] = [
+    {
+      id: '1',
+      url: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: false,
+      coin_price: 0,
+    },
+    {
+      id: '2', 
+      url: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: false,
+      coin_price: 0,
+    },
+    {
+      id: '3',
+      url: 'https://images.pexels.com/photos/1040880/pexels-photo-1040880.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: false,
+      coin_price: 0,
+    },
+    {
+      id: '4',
+      url: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: true,
+      coin_price: 50,
+    },
+    {
+      id: '5',
+      url: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: true,
+      coin_price: 75,
+    },
+    {
+      id: '6',
+      url: 'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: true,
+      coin_price: 100,
+    },
+    {
+      id: '7',
+      url: 'https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: true,
+      coin_price: 125,
+    },
+    {
+      id: '8',
+      url: 'https://images.pexels.com/photos/1300402/pexels-photo-1300402.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
+      is_premium: true,
+      coin_price: 150,
+    },
+  ];
+
+  useEffect(() => {
+    loadAvatars();
+  }, []);
+
+  const loadAvatars = async () => {
+    setLoading(true);
+    try {
+      // Primeiro, tenta buscar do Supabase
+      const { data, error } = await supabase
+        .from('avatars')
+        .select('*')
+        .order('coin_price', { ascending: true });
+
+      if (error) {
+        console.log('Erro ao buscar avatares do Supabase, usando mock data:', error);
+        setAvatars(mockAvatars);
+      } else if (data && data.length > 0) {
+        setAvatars(data);
+      } else {
+        // Se não há dados no Supabase, usa mock data
+        setAvatars(mockAvatars);
+      }
+    } catch (error) {
+      console.log('Erro na conexão, usando mock data:', error);
+      setAvatars(mockAvatars);
+    }
+    setLoading(false);
+  };
+
+  const handleAvatarSelect = (avatar: Avatar) => {
+    if (avatar.is_premium && user.total_coins < avatar.coin_price) {
+      Alert.alert(
+        'Insufficient Coins',
+        `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
+        [{ text: 'OK' }]
+      );
+      return;
+    }
+
+    setSelectedAvatar(avatar);
+    setShowConfirmModal(true);
+  };
+
+  const handleConfirmSelection = async () => {
+    if (!selectedAvatar) return;
+
+    setPurchasing(true);
+
+    try {
+      let newCoinBalance = user.total_coins;
+
+      // Se é premium e o usuário não possui, deduz as moedas
+      if (selectedAvatar.is_premium && user.total_coins >= selectedAvatar.coin_price) {
+        newCoinBalance = user.total_coins - selectedAvatar.coin_price;
+      }
+
+      // Atualiza o usuário no Supabase
+      const { error } = await supabase
+        .from('users')
+        .update({
+          avatar_id: selectedAvatar.id,
+          total_coins: newCoinBalance,
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        Alert.alert('Error', 'Failed to update avatar. Please try again.');
+        setPurchasing(false);
+        return;
+      }
+
+      // Atualiza o estado local
+      setUser({
+        ...user,
+        avatar_id: selectedAvatar.id,
+        avatar_url: selectedAvatar.url,
+        total_coins: newCoinBalance,
+      });
+
+      setShowConfirmModal(false);
+      setPurchasing(false);
+
+      Alert.alert(
+        'Success!',
+        selectedAvatar.is_premium 
+          ? `Avatar purchased and equipped! You spent ${selectedAvatar.coin_price} coins.`
+          : 'Avatar equipped successfully!',
+        [{ text: 'OK', onPress: () => router.back() }]
+      );
+
+    } catch (error) {
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+      setPurchasing(false);
+    }
+  };
+
+  const isAvatarOwned = (avatar: Avatar) => {
+    return !avatar.is_premium || user.total_coins >= avatar.coin_price;
+  };
+
+  const isCurrentAvatar = (avatar: Avatar) => {
+    return user.avatar_id === avatar.id;
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={styles.header}>
+          <View style={styles.headerContent}>
+            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+              <ArrowLeft size={24} color="white" />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Select Avatar</Text>
+          </View>
+        </LinearGradient>
+        <View style={styles.loadingContainer}>
+          <Text style={styles.loadingText}>Loading avatars...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={styles.header}>
+        <View style={styles.headerContent}>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <ArrowLeft size={24} color="white" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Select Avatar</Text>
+        </View>
+        
+        {/* Coins Display */}
+        <View style={styles.coinsDisplay}>
+          <Coins size={20} color="#fbbf24" />
+          <Text style={styles.coinsText}>{user.total_coins} Coins</Text>
+        </View>
+      </LinearGradient>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Free Avatars Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Free Avatars</Text>
+          <View style={styles.avatarsGrid}>
+            {avatars.filter(avatar => !avatar.is_premium).map((avatar) => (
+              <TouchableOpacity
+                key={avatar.id}
+                style={[
+                  styles.avatarCard,
+                  isCurrentAvatar(avatar) && styles.avatarCardSelected
+                ]}
+                onPress={() => handleAvatarSelect(avatar)}
+              >
+                <Image source={{ uri: avatar.url }} style={styles.avatarImage} />
+                {isCurrentAvatar(avatar) && (
+                  <View style={styles.selectedBadge}>
+                    <Check size={16} color="white" />
+                  </View>
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Premium Avatars Section */}
+        <View style={styles.section}>
+          <View style={styles.premiumHeader}>
+            <Crown size={20} color="#fbbf24" />
+            <Text style={styles.sectionTitle}>Premium Avatars</Text>
+          </View>
+          <View style={styles.avatarsGrid}>
+            {avatars.filter(avatar => avatar.is_premium).map((avatar) => (
+              <TouchableOpacity
+                key={avatar.id}
+                style={[
+                  styles.avatarCard,
+                  styles.premiumAvatarCard,
+                  isCurrentAvatar(avatar) && styles.avatarCardSelected,
+                  !isAvatarOwned(avatar) && styles.avatarCardLocked
+                ]}
+                onPress={() => handleAvatarSelect(avatar)}
+              >
+                <Image 
+                  source={{ uri: avatar.url }} 
+                  style={[
+                    styles.avatarImage,
+                    !isAvatarOwned(avatar) && styles.avatarImageLocked
+                  ]} 
+                />
+                
+                {/* Price Badge */}
+                <View style={styles.priceBadge}>
+                  <Coins size={12} color="#fbbf24" />
+                  <Text style={styles.priceText}>{avatar.coin_price}</Text>
+                </View>
+
+                {/* Lock Overlay */}
+                {!isAvatarOwned(avatar) && (
+                  <View style={styles.lockOverlay}>
+                    <Lock size={20} color="white" />
+                  </View>
+                )}
+
+                {/* Selected Badge */}
+                {isCurrentAvatar(avatar) && (
+                  <View style={styles.selectedBadge}>
+                    <Check size={16} color="white" />
+                  </View>
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.bottomSpacing} />
+      </ScrollView>
+
+      {/* Confirmation Modal */}
+      <Modal
+        visible={showConfirmModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowConfirmModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Confirm Avatar Selection</Text>
+            
+            {selectedAvatar && (
+              <View style={styles.modalAvatarPreview}>
+                <Image source={{ uri: selectedAvatar.url }} style={styles.modalAvatarImage} />
+                
+                {selectedAvatar.is_premium && (
+                  <View style={styles.modalPriceInfo}>
+                    <Coins size={16} color="#fbbf24" />
+                    <Text style={styles.modalPriceText}>
+                      Cost: {selectedAvatar.coin_price} coins
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
+
+            <Text style={styles.modalDescription}>
+              {selectedAvatar?.is_premium 
+                ? `This will cost ${selectedAvatar.coin_price} coins and set this as your new avatar.`
+                : 'This will set this as your new avatar.'}
+            </Text>
+
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={handleConfirmSelection}
+                disabled={purchasing}
+              >
+                <Text style={styles.confirmButtonText}>
+                  {purchasing ? 'Processing...' : 'Confirm'}
+                </Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => setShowConfirmModal(false)}
+                disabled={purchasing}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f9fafb',
+  },
+  header: {
+    paddingTop: 60,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  backButton: {
+    padding: 8,
+    marginRight: 16,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  coinsDisplay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    alignSelf: 'center',
+  },
+  coinsText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'white',
+    marginLeft: 8,
+  },
+  content: {
+    flex: 1,
+    padding: 24,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#6b7280',
+  },
+  section: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 16,
+  },
+  premiumHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
+  avatarsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 16,
+    justifyContent: 'space-between',
+  },
+  avatarCard: {
+    width: '30%',
+    aspectRatio: 1,
+    borderRadius: 16,
+    backgroundColor: 'white',
+    padding: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    position: 'relative',
+  },
+  premiumAvatarCard: {
+    borderWidth: 2,
+    borderColor: '#fbbf24',
+  },
+  avatarCardSelected: {
+    borderWidth: 3,
+    borderColor: '#8b5cf6',
+  },
+  avatarCardLocked: {
+    opacity: 0.7,
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 12,
+  },
+  avatarImageLocked: {
+    opacity: 0.5,
+  },
+  priceBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    borderRadius: 12,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  priceText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  lockOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  selectedBadge: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    backgroundColor: '#8b5cf6',
+    borderRadius: 12,
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bottomSpacing: {
+    height: 32,
+  },
+  // Modal Styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 24,
+    width: '100%',
+    maxWidth: 320,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  modalAvatarPreview: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalAvatarImage: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    marginBottom: 12,
+  },
+  modalPriceInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  modalPriceText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1f2937',
+  },
+  modalDescription: {
+    fontSize: 14,
+    color: '#6b7280',
+    textAlign: 'center',
+    marginBottom: 24,
+    lineHeight: 20,
+  },
+  modalActions: {
+    width: '100%',
+    gap: 12,
+  },
+  confirmButton: {
+    backgroundColor: '#8b5cf6',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+  },
+  confirmButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'white',
+  },
+  cancelButton: {
+    backgroundColor: '#f3f4f6',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#6b7280',
+  },
+});

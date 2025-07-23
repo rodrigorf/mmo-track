@@ -42,6 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="register" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="select-avatar" />
         <Stack.Screen name="profile/[userId]" />
         <Stack.Screen name="+not-found" />
       </Stack>

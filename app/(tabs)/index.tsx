@@ -33,11 +33,17 @@ export default function HomeScreen() {
         style={styles.header}
       >
         <View style={styles.userInfo}>
-          <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
+          <TouchableOpacity onPress={handleAvatarPress} style={styles.avatarContainer}>
             <View style={styles.avatarBorder} />
-            <Text style={styles.avatarText}>
-              {user?.tag ? user.tag.charAt(0).toUpperCase() : ''}
-            </Text>
+            {user?.avatar_url ? (
+              <Image source={{ uri: user.avatar_url }} style={styles.avatar} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {user?.tag ? user.tag.charAt(0).toUpperCase() : ''}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
           <View>
             <Text style={styles.userName}>
@@ -177,9 +183,13 @@ export default function HomeScreen() {
             </View>
             
             <View style={styles.profileSection}>
-              <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user.level) }]}>
-                <Text style={styles.largeAvatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
-              </View>
+              {user?.avatar_url ? (
+                <Image source={{ uri: user.avatar_url }} style={styles.largeAvatar} />
+              ) : (
+                <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user.level) }]}>
+                  <Text style={styles.largeAvatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
+                </View>
+              )}
               
               <Text style={styles.profileName}>{user.tag}</Text>
               <Text style={styles.profileTitle}>{getLevelTitle(user.level)}</Text>

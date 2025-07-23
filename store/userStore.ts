@@ -6,6 +6,12 @@ interface User {
   xp: number;
   coins: number;
   lastLoginDate: string | null;
+  id?: string;
+  tag?: string;
+  total_xp?: number;
+  total_coins?: number;
+  avatar_id?: string;
+  avatar_url?: string;
 }
 
 interface UserStore {
