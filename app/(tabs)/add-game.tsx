@@ -13,13 +13,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
-import { useUserStore } from '@/store/userStore';
 import { supabase } from '@/lib/supabase';
+import { useUserStore } from '@/store/userStore';
 
 export default function AddGameScreen() {
   const router = useRouter();
   const { addGame, userGames } = useGameStore();
-  const { addXP } = useUserStore();
+  const { user } = useUserStore();
 
   const [availableGames, setAvailableGames] = useState<any[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
@@ -29,10 +29,16 @@ export default function AddGameScreen() {
   const [gameStatus, setGameStatus] = useState('');
 
   const statusOptions = [
-    'Jogando Atualmente',
-    'Já Joguei',
-    'Quero Jogar'
+    'Currently Playing',
+    'Already Played',
+    'Want to Play'
   ];
+
+  const statusMap = {
+    'Currently Playing': 'Playing',
+    'Already Played': 'AlreadyPlayed',
+    'Want to Play': 'WantToPlay',
+  };
 
   useEffect(() => {
     async function fetchGames() {
@@ -54,7 +60,7 @@ export default function AddGameScreen() {
     setGameStatus('');
   };
 
-  const handleSaveGame = () => {
+  const handleSaveGame = async () => {
     if (!selectedGame || !characterLevel || !gameStatus) {
       Alert.alert('Error', 'Please fill in all fields.');
       return;
@@ -85,11 +91,17 @@ export default function AddGameScreen() {
                 image: selectedGame.image,
                 addedDate: new Date(),
               });
-              addXP(25);
-              // Note: Level up rewards will be handled by the addXP function return value
-              // but since we're navigating away, we'll skip the popup here
-              Alert.alert('Success!', 'Game updated successfully!');
-              router.push('/(tabs)');
+              // Update in UserGames table
+              supabase
+                .from('user_games')
+                .update({ level, status: statusMap[gameStatus] })
+                .eq('user_id', user.id)
+                .eq('game_id', selectedGame.id)
+                .then(() => {
+                  Alert.alert('Success!', 'Game updated successfully!');
+                  router.push('/(tabs)');
+                })
+                .catch(() => Alert.alert('Error', 'Failed to update game.'));
             },
           },
         ]
@@ -102,9 +114,31 @@ export default function AddGameScreen() {
         image: selectedGame.image,
         addedDate: new Date(),
       });
-      addXP(50);
-      // Note: Level up rewards will be handled by the addXP function return value
-      // but since we're navigating away, we'll skip the popup here
+
+      console.log({
+        user_id: user.id,
+        game_id: selectedGame.id,
+        level,
+        status: gameStatus,
+      });
+      // Insert into UserGames table
+      const { error } = await supabase
+        .from('user_games')
+        .insert([
+          {
+            user_id: user.id,
+            game_id: selectedGame.id,
+            game_level: level,
+            status: statusMap[gameStatus],
+          },
+        ]);
+
+      if (error) {
+        console.log('Erro ao inserir em UserGames:', error); 
+        Alert.alert('Error', 'Failed to add game to your list.');
+        return;
+      }
+
       Alert.alert('Success!', 'Game added successfully!');
       router.push('/(tabs)');
     }
