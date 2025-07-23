@@ -274,16 +274,16 @@ export default function HomeScreen() {
         colors={['#8b5cf6', '#7c3aed']}
         style={styles.header}
       >
-        {/* Level Showcase */}
-        <View style={styles.levelShowcase}>
-          <View style={styles.levelBadge}>
-            <Trophy size={24} color="#fbbf24" />
-            <Text style={styles.levelNumber}>{user.level}</Text>
+        <View style={styles.userInfo}>
+          <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
+            <View style={styles.avatarBorder} />
+            <Text style={styles.avatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+          </TouchableOpacity>
+          <View>
+            <Text style={styles.userName}>@{user.name}</Text>
+            <Text style={styles.userTitle}>{getLevelTitle(user.level)} - Level:{user.level}</Text>
           </View>
-          <View style={styles.levelInfo}>
-            <Text style={styles.levelTitle}>{getLevelTitle(user.level)}</Text>
-            <Text style={styles.levelSubtitle}>MMOTrack Level {user.level}</Text>
-          </View>
+
           <TouchableOpacity
             style={styles.shareProfileButton}
             onPress={() => router.push(`/profile/${user.name}`)}
@@ -721,6 +721,45 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 24,
     position: 'relative',
   },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 16,
+    position: 'relative',
+  },
+  avatarBorder: {
+    position: 'absolute',
+    top: -2,
+    left: -2,
+    right: -2,
+    bottom: -2,
+    borderRadius: 34,
+    borderWidth: 2,
+    borderColor: '#fbbf24',
+  },
+  avatarText: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  userName: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: 'white',
+  },
+  userTitle: {
+    fontSize: 14,
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
   levelShowcase: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -767,45 +806,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.3)',
-  },
-  userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-    position: 'relative',
-  },
-  avatarBorder: {
-    position: 'absolute',
-    top: -2,
-    left: -2,
-    right: -2,
-    bottom: -2,
-    borderRadius: 34,
-    borderWidth: 2,
-    borderColor: '#fbbf24',
-  },
-  avatarText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  userName: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  userTitle: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
   },
   xpSection: {
     marginTop: 8,
