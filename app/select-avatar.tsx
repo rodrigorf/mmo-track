@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Crown, Coins, Check, Lock } from 'lucide-react-native';
+import { ArrowLeft, Crown, Coins, Check, Lock, RefreshCw } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 
@@ -30,58 +30,8 @@ export default function SelectAvatarScreen() {
   const [selectedAvatar, setSelectedAvatar] = useState<Avatar | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Mock avatars data - em produção, isso viria do Supabase
-  const mockAvatars: Avatar[] = [
-    {
-      id: '1',
-      url: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: false,
-      coin_price: 0,
-    },
-    {
-      id: '2', 
-      url: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: false,
-      coin_price: 0,
-    },
-    {
-      id: '3',
-      url: 'https://images.pexels.com/photos/1040880/pexels-photo-1040880.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: false,
-      coin_price: 0,
-    },
-    {
-      id: '4',
-      url: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: true,
-      coin_price: 50,
-    },
-    {
-      id: '5',
-      url: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: true,
-      coin_price: 75,
-    },
-    {
-      id: '6',
-      url: 'https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: true,
-      coin_price: 100,
-    },
-    {
-      id: '7',
-      url: 'https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: true,
-      coin_price: 125,
-    },
-    {
-      id: '8',
-      url: 'https://images.pexels.com/photos/1300402/pexels-photo-1300402.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
-      is_premium: true,
-      coin_price: 150,
-    },
-  ];
 
   useEffect(() => {
     loadAvatars();
@@ -90,26 +40,30 @@ export default function SelectAvatarScreen() {
   const loadAvatars = async () => {
     setLoading(true);
     try {
-      // Primeiro, tenta buscar do Supabase
       const { data, error } = await supabase
         .from('avatars')
         .select('*')
         .order('coin_price', { ascending: true });
 
       if (error) {
-        console.log('Erro ao buscar avatares do Supabase, usando mock data:', error);
-        setAvatars(mockAvatars);
-      } else if (data && data.length > 0) {
-        setAvatars(data);
+        console.error('Error loading avatars:', error);
+        Alert.alert('Error', 'Failed to load avatars. Please try again.');
+        setAvatars([]);
       } else {
-        // Se não há dados no Supabase, usa mock data
-        setAvatars(mockAvatars);
+        setAvatars(data);
       }
     } catch (error) {
-      console.log('Erro na conexão, usando mock data:', error);
-      setAvatars(mockAvatars);
+      console.error('Connection error:', error);
+      Alert.alert('Error', 'Connection failed. Please check your internet.');
+      setAvatars([]);
     }
     setLoading(false);
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadAvatars();
+    setRefreshing(false);
   };
 
   const handleAvatarSelect = (avatar: Avatar) => {
@@ -214,6 +168,13 @@ export default function SelectAvatarScreen() {
             <ArrowLeft size={24} color="white" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Select Avatar</Text>
+          <TouchableOpacity 
+            style={styles.refreshButton} 
+            onPress={handleRefresh}
+            disabled={refreshing}
+          >
+            <RefreshCw size={20} color={refreshing ? "#9ca3af" : "white"} />
+          </TouchableOpacity>
         </View>
         
         {/* Coins Display */}
@@ -225,78 +186,96 @@ export default function SelectAvatarScreen() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Free Avatars Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Free Avatars</Text>
-          <View style={styles.avatarsGrid}>
-            {avatars.filter(avatar => !avatar.is_premium).map((avatar) => (
-              <TouchableOpacity
-                key={avatar.id}
-                style={[
-                  styles.avatarCard,
-                  isCurrentAvatar(avatar) && styles.avatarCardSelected
-                ]}
-                onPress={() => handleAvatarSelect(avatar)}
-              >
-                <Image source={{ uri: avatar.url }} style={styles.avatarImage} />
-                {isCurrentAvatar(avatar) && (
-                  <View style={styles.selectedBadge}>
-                    <Check size={16} color="white" />
-                  </View>
-                )}
-              </TouchableOpacity>
-            ))}
+        {avatars.filter(avatar => !avatar.is_premium).length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Free Avatars</Text>
+            <View style={styles.avatarsGrid}>
+              {avatars.filter(avatar => !avatar.is_premium).map((avatar) => (
+                <TouchableOpacity
+                  key={avatar.id}
+                  style={[
+                    styles.avatarCard,
+                    isCurrentAvatar(avatar) && styles.avatarCardSelected
+                  ]}
+                  onPress={() => handleAvatarSelect(avatar)}
+                >
+                  <Image source={{ uri: avatar.url }} style={styles.avatarImage} />
+                  {isCurrentAvatar(avatar) && (
+                    <View style={styles.selectedBadge}>
+                      <Check size={16} color="white" />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
+        )}
 
         {/* Premium Avatars Section */}
-        <View style={styles.section}>
-          <View style={styles.premiumHeader}>
-            <Crown size={20} color="#fbbf24" />
-            <Text style={styles.sectionTitle}>Premium Avatars</Text>
-          </View>
-          <View style={styles.avatarsGrid}>
-            {avatars.filter(avatar => avatar.is_premium).map((avatar) => (
-              <TouchableOpacity
-                key={avatar.id}
-                style={[
-                  styles.avatarCard,
-                  styles.premiumAvatarCard,
-                  isCurrentAvatar(avatar) && styles.avatarCardSelected,
-                  !isAvatarOwned(avatar) && styles.avatarCardLocked
-                ]}
-                onPress={() => handleAvatarSelect(avatar)}
-              >
-                <Image 
-                  source={{ uri: avatar.url }} 
+        {avatars.filter(avatar => avatar.is_premium).length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.premiumHeader}>
+              <Crown size={20} color="#fbbf24" />
+              <Text style={styles.sectionTitle}>Premium Avatars</Text>
+            </View>
+            <View style={styles.avatarsGrid}>
+              {avatars.filter(avatar => avatar.is_premium).map((avatar) => (
+                <TouchableOpacity
+                  key={avatar.id}
                   style={[
-                    styles.avatarImage,
-                    !isAvatarOwned(avatar) && styles.avatarImageLocked
-                  ]} 
-                />
-                
-                {/* Price Badge */}
-                <View style={styles.priceBadge}>
-                  <Coins size={12} color="#fbbf24" />
-                  <Text style={styles.priceText}>{avatar.coin_price}</Text>
-                </View>
-
-                {/* Lock Overlay */}
-                {!isAvatarOwned(avatar) && (
-                  <View style={styles.lockOverlay}>
-                    <Lock size={20} color="white" />
+                    styles.avatarCard,
+                    styles.premiumAvatarCard,
+                    isCurrentAvatar(avatar) && styles.avatarCardSelected,
+                    !isAvatarOwned(avatar) && styles.avatarCardLocked
+                  ]}
+                  onPress={() => handleAvatarSelect(avatar)}
+                >
+                  <Image 
+                    source={{ uri: avatar.url }} 
+                    style={[
+                      styles.avatarImage,
+                      !isAvatarOwned(avatar) && styles.avatarImageLocked
+                    ]} 
+                  />
+                  
+                  {/* Price Badge */}
+                  <View style={styles.priceBadge}>
+                    <Coins size={12} color="#fbbf24" />
+                    <Text style={styles.priceText}>{avatar.coin_price}</Text>
                   </View>
-                )}
 
-                {/* Selected Badge */}
-                {isCurrentAvatar(avatar) && (
-                  <View style={styles.selectedBadge}>
-                    <Check size={16} color="white" />
-                  </View>
-                )}
-              </TouchableOpacity>
-            ))}
+                  {/* Lock Overlay */}
+                  {!isAvatarOwned(avatar) && (
+                    <View style={styles.lockOverlay}>
+                      <Lock size={20} color="white" />
+                    </View>
+                  )}
+
+                  {/* Selected Badge */}
+                  {isCurrentAvatar(avatar) && (
+                    <View style={styles.selectedBadge}>
+                      <Check size={16} color="white" />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
+        )}
+
+        {/* Empty State */}
+        {avatars.length === 0 && !loading && (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>No Avatars Available</Text>
+            <Text style={styles.emptyDescription}>
+              No avatars found in the database. Please contact support or try refreshing.
+            </Text>
+            <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
+              <RefreshCw size={16} color="#8b5cf6" />
+              <Text style={styles.retryButtonText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View style={styles.bottomSpacing} />
       </ScrollView>
@@ -374,16 +353,22 @@ const styles = StyleSheet.create({
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 16,
   },
   backButton: {
     padding: 8,
-    marginRight: 16,
   },
   headerTitle: {
     fontSize: 20,
     fontWeight: 'bold',
     color: 'white',
+    flex: 1,
+    textAlign: 'center',
+    marginHorizontal: 16,
+  },
+  refreshButton: {
+    padding: 8,
   },
   coinsDisplay: {
     flexDirection: 'row',
@@ -593,5 +578,39 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#6b7280',
+  },
+  // Empty State Styles
+  emptyState: {
+    alignItems: 'center',
+    padding: 48,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 8,
+  },
+  emptyDescription: {
+    fontSize: 14,
+    color: '#6b7280',
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 24,
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#f3f4f6',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#8b5cf6',
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#8b5cf6',
   },
 });

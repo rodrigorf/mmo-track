@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save, Camera } from 'lucide-react-native';
+import { ArrowLeft, User, Save, Camera, Image as ImageIcon } from 'lucide-react-native';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -106,9 +106,17 @@ export default function EditProfileScreen() {
               <TouchableOpacity 
                 style={styles.avatarContainer}
                 onPress={() => router.push('/select-avatar')}
+                activeOpacity={0.8}
               >
                 {user.avatar_url ? (
-                  <Image source={{ uri: user.avatar_url }} style={styles.avatarPreview} />
+                  <Image 
+                    source={{ uri: user.avatar_url }} 
+                    style={styles.avatarPreview}
+                    onError={() => {
+                      // Fallback to initials if image fails to load
+                      console.log('Avatar image failed to load');
+                    }}
+                  />
                 ) : (
                   <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
                     <Text style={styles.avatarPreviewText}>
@@ -117,7 +125,10 @@ export default function EditProfileScreen() {
                   </View>
                 )}
                 <View style={styles.cameraButton}>
-                  <Camera size={16} color="white" />
+                  <ImageIcon size={16} color="white" />
+                </View>
+                <View style={styles.avatarHint}>
+                  <Text style={styles.avatarHintText}>Tap to change</Text>
                 </View>
               </TouchableOpacity>
               
@@ -236,6 +247,7 @@ const styles = StyleSheet.create({
   avatarContainer: {
     position: 'relative',
     marginBottom: 16,
+    alignItems: 'center',
   },
   avatarPreview: {
     width: 100,
@@ -264,6 +276,19 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'white',
   },
+  avatarHint: {
+    position: 'absolute',
+    bottom: -24,
+    backgroundColor: 'rgba(139, 92, 246, 0.9)',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  avatarHintText: {
+    fontSize: 10,
+    color: 'white',
+    fontWeight: '600',
+  },
   avatarPreviewText: {
     fontSize: 36,
     fontWeight: 'bold',
@@ -274,6 +299,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#8b5cf6',
     marginBottom: 4,
+    marginTop: 8,
   },
   currentTitle: {
     fontSize: 14,
