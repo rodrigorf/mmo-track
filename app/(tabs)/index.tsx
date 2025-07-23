@@ -18,7 +18,7 @@ import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
-import styles from './homeStyles';
+import styles from '../styles/homeStyles';
 
 export default function HomeScreen() {
   const router = useRouter();
