@@ -34,7 +34,9 @@ export default function SelectAvatarScreen() {
 
 
   useEffect(() => {
-    loadAvatars();
+    if (user?.id) {
+      loadAvatars();
+    }
   }, []);
 
   const loadAvatars = async () => {
@@ -42,7 +44,7 @@ export default function SelectAvatarScreen() {
     try {
       const { data, error } = await supabase
         .from('avatars')
-        .select('*')
+        .select('id, url, is_premium, coin_price')
         .order('coin_price', { ascending: true });
 
       if (error) {
@@ -53,7 +55,7 @@ export default function SelectAvatarScreen() {
         setAvatars(data);
       }
     } catch (error) {
-      console.error('Connection error:', error);
+      console.error('Erro de conexão:', error);
       Alert.alert('Error', 'Connection failed. Please check your internet.');
       setAvatars([]);
     }
@@ -69,7 +71,7 @@ export default function SelectAvatarScreen() {
   const handleAvatarSelect = (avatar: Avatar) => {
     if (avatar.is_premium && user.total_coins < avatar.coin_price) {
       Alert.alert(
-        'Insufficient Coins',
+        'Moedas Insuficientes',
         `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
         [{ text: 'OK' }]
       );
@@ -83,6 +85,10 @@ export default function SelectAvatarScreen() {
   const handleConfirmSelection = async () => {
     if (!selectedAvatar) return;
 
+    if (!user?.id) {
+      Alert.alert('Error', 'User not found. Please login again.');
+      return;
+    }
     setPurchasing(true);
 
     try {
@@ -91,6 +97,10 @@ export default function SelectAvatarScreen() {
       // Se é premium e o usuário não possui, deduz as moedas
       if (selectedAvatar.is_premium && user.total_coins >= selectedAvatar.coin_price) {
         newCoinBalance = user.total_coins - selectedAvatar.coin_price;
+      } else if (selectedAvatar.is_premium) {
+        Alert.alert('Error', 'Insufficient coins for this avatar.');
+        setPurchasing(false);
+        return;
       }
 
       // Atualiza o usuário no Supabase
@@ -104,6 +114,7 @@ export default function SelectAvatarScreen() {
 
       if (error) {
         Alert.alert('Error', 'Failed to update avatar. Please try again.');
+        console.error('Erro ao atualizar avatar:', error);
         setPurchasing(false);
         return;
       }
@@ -122,23 +133,24 @@ export default function SelectAvatarScreen() {
       Alert.alert(
         'Success!',
         selectedAvatar.is_premium 
-          ? `Avatar purchased and equipped! You spent ${selectedAvatar.coin_price} coins.`
-          : 'Avatar equipped successfully!',
+          ? `Avatar comprado e equipado! Você gastou ${selectedAvatar.coin_price} moedas.`
+          : 'Avatar equipado com sucesso!',
         [{ text: 'OK', onPress: () => router.back() }]
       );
 
     } catch (error) {
+      console.error('Erro inesperado:', error);
       Alert.alert('Error', 'Something went wrong. Please try again.');
       setPurchasing(false);
     }
   };
 
   const isAvatarOwned = (avatar: Avatar) => {
-    return !avatar.is_premium || user.total_coins >= avatar.coin_price;
+    return !avatar.is_premium || (user?.total_coins || 0) >= avatar.coin_price;
   };
 
   const isCurrentAvatar = (avatar: Avatar) => {
-    return user.avatar_id === avatar.id;
+    return user?.avatar_id === avatar.id;
   };
 
   if (loading) {
