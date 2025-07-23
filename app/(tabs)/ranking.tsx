@@ -157,7 +157,7 @@ export default function RankingScreen() {
     // For other users, we'll pass their data as params
     if (rankUser.id === 0) {
       // Current user
-      router.push(`/profile/${user.name}`);
+      router.push(`/profile/${user.tag}`);
     } else {
       // Other users - we'll create a mock profile route
       router.push(`/profile/${rankUser.userName}`);

@@ -30,19 +30,25 @@ export default function LoginScreen() {
     });
     setLoading(false);
 
-    if (error) {
+    if (error || !data.user) {
       Alert.alert('Erro', 'Email ou senha inválidos.');
       return;
     }
 
-    const userName = email.split('@')[0];
-    setUser({
-      name: userName,
-      level: 1,
-      xp: 0,
-      coins: 0,
-      lastLoginDate: null,
-    });
+    const { data: userData, error: userError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('auth_id', data.user.id) 
+      .single();
+
+    console.log('userData:', userData);
+    if (userError || !userData) {
+      Alert.alert('Erro', 'Usuário não encontrado na tabela users.');
+      return;
+    }
+
+    // 3. Salvar no seu store/contexto
+    useUserStore.getState().setUser(userData);
 
     router.replace('/(tabs)');
   };

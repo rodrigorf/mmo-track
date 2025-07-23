@@ -277,16 +277,16 @@ export default function HomeScreen() {
         <View style={styles.userInfo}>
           <TouchableOpacity onPress={handleAvatarPress} style={styles.avatar}>
             <View style={styles.avatarBorder} />
-            <Text style={styles.avatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+            <Text style={styles.avatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
           </TouchableOpacity>
           <View>
-            <Text style={styles.userName}>@{user.name}</Text>
+            <Text style={styles.userName}>@{user.tag}</Text>
             <Text style={styles.userTitle}>{getLevelTitle(user.level)} - Level:{user.level}</Text>
           </View>
 
           <TouchableOpacity
             style={styles.shareProfileButton}
-            onPress={() => router.push(`/profile/${user.name}`)}
+            onPress={() => router.push(`/profile/${user.tag}`)}
           >
             <Share2 size={20} color="white" />
           </TouchableOpacity>
@@ -410,10 +410,10 @@ export default function HomeScreen() {
             
             <View style={styles.profileSection}>
               <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user.level) }]}>
-                <Text style={styles.largeAvatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+                <Text style={styles.largeAvatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
               </View>
               
-              <Text style={styles.profileName}>{user.name}</Text>
+              <Text style={styles.profileName}>{user.tag}</Text>
               <Text style={styles.profileTitle}>{getLevelTitle(user.level)}</Text>
               
               <View style={styles.statsGrid}>

@@ -12,13 +12,14 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { ArrowLeft, User, Save } from 'lucide-react-native';
 
 export default function EditProfileScreen() {
   const router = useRouter();
   const { user, setUser } = useUserStore();
-  const [username, setUsername] = useState(user.name);
+  const [username, setUsername] = useState(user.tag);
   const [isLoading, setIsLoading] = useState(false);
 
   const getLevelColor = (level: number) => {
@@ -39,7 +40,7 @@ export default function EditProfileScreen() {
     return 'Novice';
   };
 
-  const handleSaveProfile = () => {
+  const handleSaveProfile = async () => {
     if (!username.trim()) {
       Alert.alert('Error', 'Username cannot be empty.');
       return;
@@ -57,18 +58,27 @@ export default function EditProfileScreen() {
 
     setIsLoading(true);
 
-    // Simulate saving delay
-    setTimeout(() => {
-      setUser({
-        ...user,
-        name: username.trim(),
-      });
+    // Update in Supabase
+    const { error } = await supabase
+      .from('users')
+      .update({ tag: username.trim() })
+      .eq('auth_id', user.auth_id);
 
+    if (error) {
       setIsLoading(false);
-      Alert.alert('Success!', 'Profile updated successfully!', [
-        { text: 'OK', onPress: () => router.back() }
-      ]);
-    }, 500);
+      Alert.alert('Error', 'Could not update the username. Please try again.');
+      return;
+    }
+
+    setUser({
+      ...user,
+      name: username.trim(),
+    });
+
+    setIsLoading(false);
+    Alert.alert('Success!', 'Profile updated successfully!', [
+      { text: 'OK', onPress: () => router.back() }
+    ]);
   };
 
   return (
@@ -95,7 +105,7 @@ export default function EditProfileScreen() {
               {/* Current Avatar Display */}
               <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
                 <Text style={styles.avatarPreviewText}>
-                  {username.charAt(0).toUpperCase() || user.name.charAt(0).toUpperCase()}
+                  {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
                 </Text>
               </View>
               
@@ -132,7 +142,7 @@ export default function EditProfileScreen() {
                 <View style={styles.previewCard}>
                   <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
                     <Text style={styles.previewAvatarText}>
-                      {username.charAt(0).toUpperCase() || user.name.charAt(0).toUpperCase()}
+                      {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
                     </Text>
                   </View>
                   <View style={styles.previewInfo}>

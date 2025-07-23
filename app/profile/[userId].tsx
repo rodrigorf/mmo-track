@@ -62,7 +62,7 @@ export default function ProfileScreen() {
 
       await Share.share({
         message: shareMessage,
-        title: `${user.name}'s MMOTrack Profile`,
+        title: `${user.tag}'s MMOTrack Profile`,
       });
     } catch (error) {
       Alert.alert('Error', 'Could not share profile');
@@ -101,9 +101,9 @@ export default function ProfileScreen() {
             style={styles.profileHeader}
           >
             <View style={[styles.avatar, { backgroundColor: getLevelColor(user.level) }]}>
-              <Text style={styles.avatarText}>{user.name.charAt(0).toUpperCase()}</Text>
+              <Text style={styles.avatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
             </View>
-            <Text style={styles.userName}>{user.name}</Text>
+            <Text style={styles.userName}>{user.tag}</Text>
             <Text style={styles.userTitle}>{getLevelTitle(user.level)}</Text>
           </LinearGradient>
 

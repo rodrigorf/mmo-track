@@ -74,14 +74,19 @@ export default function RegisterScreen() {
 
     const userId = authData.user.id;
     const userEmail = authData.user.email;
-    const userTag = userEmail.split('@')[0]; // Deriva a tag do email
+    const userTag = userEmail.split('@')[0];
+
+    if (!userId) {
+      Alert.alert('Registration Error', 'Could not get user ID from auth service.');
+      return;
+    }
 
     // 2. Insere os dados do usuário na tabela public.users
     const { error: insertError } = await supabase
       .from('users')
       .insert([
         {
-          id: userId,
+          auth_id: userId,
           email: userEmail,
           tag: userTag,
           country_code: selectedCountry.code,
