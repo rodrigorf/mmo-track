@@ -38,21 +38,20 @@ export default function HomeScreen() {
             {user?.avatar_url ? (
               <Image 
                 source={{ uri: user.avatar_url }} 
+                style={styles.avatar}
+              />
+            ) : (
               <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
                 <Text style={styles.largeAvatarText}>
                   {user?.tag ? user.tag.charAt(0).toUpperCase() : 'U'}
                 </Text>
-              />
-            ) : (
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {user?.tag ? user.tag.charAt(0).toUpperCase() : ''}
-                </Text>
               </View>
             )}
           </TouchableOpacity>
+          <View>
             <Text style={styles.profileName}>{user?.tag || 'Usuário'}</Text>
             <Text style={styles.profileTitle}>{getLevelTitle(user?.level || 1)}</Text>
+            <Text style={styles.userName}>
               {user?.tag ? `@${user.tag}` : 'Usuário'}
             </Text>
             <Text style={styles.userTitle}>
@@ -204,13 +203,13 @@ export default function HomeScreen() {
               <View style={styles.statsGrid}>
                 <View style={styles.statItem}>
                   <Trophy size={20} color="#8b5cf6" />
-                  <Text style={styles.statNumber}>{user.level}</Text>
+                  <Text style={styles.statNumber}>{user?.level || 1}</Text>
                   <Text style={styles.statLabel}>Level</Text>
                 </View>
                 
                 <View style={styles.statItem}>
                   <Star size={20} color="#fbbf24" />
-                  <Text style={styles.statNumber}>{user.total_xp}</Text>
+                  <Text style={styles.statNumber}>{user?.total_xp || 0}</Text>
                   <Text style={styles.statLabel}>Total XP</Text>
                 </View>
                 
@@ -289,13 +288,13 @@ export default function HomeScreen() {
               </View>
             </View>
 
-                <Text style={styles.statNumber}>{user?.level || 1}</Text>
+            <View style={styles.editActions}>
               <TouchableOpacity
                 style={styles.saveEditButton}
                 onPress={handleSaveGameEdit}
               >
                 <Text style={styles.saveEditButtonText}>Save Changes</Text>
-                <Text style={styles.statNumber}>{user?.total_xp || 0}</Text>
+              </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.removeGameButton}
