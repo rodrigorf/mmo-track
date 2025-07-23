@@ -17,11 +17,12 @@ import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, 
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { useRouter } from 'expo-router';
+import { supabase } from '@/lib/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
-  const { userGames, updateGameLevel, removeGame, addGame } = useGameStore();
+  const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showEditGameModal, setShowEditGameModal] = useState(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
@@ -206,14 +207,16 @@ export default function HomeScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Jogando Atualmente':
-        return '#10b981';
-      case 'Já Joguei':
-        return '#3b82f6';
-      case 'Quero Jogar':
-        return '#f59e0b';
+      case 'Playing':
+        return '#10b981';      // Verde
+      case 'AlreadyPlayed':
+        return '#3b82f6';      // Azul
+      case 'WantToPlay':
+        return '#f59e0b';      // Amarelo
+      case 'Dropped':
+        return '#ef4444';      // Vermelho (opcional)
       default:
-        return '#6b7280';
+        return '#6b7280';      // Cinza
     }
   };
 
@@ -272,6 +275,38 @@ export default function HomeScreen() {
       ).start();
     }, 500);
   };
+
+  useEffect(() => {
+    async function fetchUserGames() {
+      if (!user) return;
+      const { data, error } = await supabase
+        .from('user_games')
+        .select(`
+          *,
+          game:games (id, name, thumbnail)
+        `)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.log('Erro ao buscar jogos do usuário:', error);
+        return;
+      }
+
+      // Mapeie os dados para o formato esperado pelo seu store
+      const games = (data || []).map((row) => ({
+        id: row.game_id,
+        name: row.game?.name,
+        image: row.game?.thumbnail,
+        level: row.game_level,
+        status: row.status,
+        // outros campos se necessário
+      }));
+
+      setUserGames(games); // <-- use o método reativo
+    }
+
+    fetchUserGames();
+  }, [user]);
 
   return (
     <View style={styles.container}>

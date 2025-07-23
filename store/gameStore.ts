@@ -14,6 +14,7 @@ interface GameStore {
   updateGameLevel: (index: number, newLevel: number) => void;
   removeGame: (index: number) => void;
   clearAllGames: () => void;
+  setUserGames: (games: Game[]) => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -41,4 +42,5 @@ export const useGameStore = create<GameStore>((set) => ({
     userGames: state.userGames.filter((_, i) => i !== index)
   })),
   clearAllGames: () => set({ userGames: [] }),
+  setUserGames: (games: Game[]) => set({ userGames: games }),
 }));
