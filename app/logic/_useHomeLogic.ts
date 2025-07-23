@@ -50,7 +50,7 @@ export function useHomeLogic() {
 
   // Redireciona se não estiver logado
   useEffect(() => {
-    if (!user) {
+    if (!user?.id) {
       router.replace('/');
     }
   }, [user]);
@@ -97,13 +97,13 @@ export function useHomeLogic() {
   // Busca games do usuário no Supabase
   useEffect(() => {
     async function fetchUserGames() {
-      if (!user) return;
+      if (!user?.id) return;
+      
       const { data, error } = await supabase
         .from('user_games')
         .select(`
           *,
-          game:games (id, name, thumbnail),
-          user:users!inner (avatar_id, avatars:avatar_id (url))
+          game:games (id, name, thumbnail)
         `)
         .eq('user_id', user.id);
 
@@ -269,12 +269,14 @@ export function useHomeLogic() {
 
   // Utilitários
   const getNextLevelXP = () => {
-    return levelThresholds[user.level - 1] || levelThresholds[levelThresholds.length - 1];
+    const currentLevel = user?.level || 1;
+    return levelThresholds[currentLevel - 1] || levelThresholds[levelThresholds.length - 1];
   };
 
   const getXPProgress = () => {
     const nextLevelXP = getNextLevelXP();
-    return nextLevelXP ? (user.total_xp / nextLevelXP) * 100 : 0;
+    const currentXP = user?.total_xp || 0;
+    return nextLevelXP ? (currentXP / nextLevelXP) * 100 : 0;
   };
 
   const getStatusColor = (status: string) => {
@@ -319,7 +321,7 @@ export function useHomeLogic() {
     addCoins(coinsEarned);
 
     setLevelUpData({
-      newLevel: user.level,
+      newLevel: user?.level || 1,
       levelsGained: levelsGained,
       coinsEarned: coinsEarned
     });

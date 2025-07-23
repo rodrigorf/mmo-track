@@ -11,19 +11,23 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
+import { Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
 import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
   const logic = useHomeLogic();
 
-  // Exemplo de agrupamento (tópico 2)
   const { user, userGames } = logic;
-  const { showAvatarModal, setShowAvatarModal, showEditGameModal, setShowEditGameModal, selectedGameIndex, setSelectedGameIndex, editLevel, setEditLevel, editStatus, setEditStatus, levelUpAnimations, showCoinReward, setShowCoinReward, coinRewardData, coinAnimation, showLevelUpModal, setShowLevelUpModal, levelUpData, levelUpAnimation, sparkleAnimation } = logic.modals || logic; // caso você já tenha agrupado no hook
-  const { handleGameClick, handleLevelUp, handleSaveGameEdit, handleRemoveGame, handleAvatarPress } = logic.handlers || logic;
-  const { getNextLevelXP, getXPProgress, getStatusColor, getLevelTitle, getLevelColor } = logic.utils || logic;
-  const statusOptions = logic.statusOptions || [];
+  const { 
+    showAvatarModal, setShowAvatarModal, showEditGameModal, setShowEditGameModal, 
+    selectedGameIndex, editLevel, setEditLevel, editStatus, setEditStatus, 
+    levelUpAnimations, showCoinReward, setShowCoinReward, coinRewardData, coinAnimation, 
+    showLevelUpModal, setShowLevelUpModal, levelUpData, levelUpAnimation, sparkleAnimation,
+    statusOptions
+  } = logic;
+  const { handleGameClick, handleLevelUp, handleSaveGameEdit, handleRemoveGame, handleAvatarPress } = logic;
+  const { getNextLevelXP, getXPProgress, getStatusColor, getLevelTitle, getLevelColor } = logic;
 
   return (
     <View style={styles.container}>
@@ -41,28 +45,26 @@ export default function HomeScreen() {
                 style={styles.avatar}
               />
             ) : (
-              <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
-                <Text style={styles.largeAvatarText}>
+              <View style={[styles.avatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
+                <Text style={styles.avatarText}>
                   {user?.tag ? user.tag.charAt(0).toUpperCase() : 'U'}
                 </Text>
               </View>
             )}
           </TouchableOpacity>
           <View>
-            <Text style={styles.profileName}>{user?.tag || 'Usuário'}</Text>
-            <Text style={styles.profileTitle}>{getLevelTitle(user?.level || 1)}</Text>
             <Text style={styles.userName}>
-              {user?.tag ? `@${user.tag}` : 'Usuário'}
+              {user?.tag || 'Usuário'}
             </Text>
             <Text style={styles.userTitle}>
-              {user ? `${getLevelTitle(user.level)} - Level: ${user.level}` : 'Carregando...'}
+              {user ? `${getLevelTitle(user.level || 1)}` : 'Carregando...'}
             </Text>
           </View>
 
           <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
             <TouchableOpacity
               style={styles.shareProfileButton}
-              onPress={() => logic.router.push(`/profile/${user.tag}`)}
+              onPress={() => logic.router.push(`/profile/${user?.tag || 'user'}`)}
             >
               <Share2 size={20} color="white" />
             </TouchableOpacity>
@@ -82,9 +84,9 @@ export default function HomeScreen() {
           <View style={styles.xpHeader}>
             <View style={styles.xpLabelContainer}>
               <Star size={16} color="#fbbf24" />
-              <Text style={styles.levelText}>Progress to Level {user.level + 1}</Text>
+              <Text style={styles.levelText}>Progress to Level {(user?.level || 1) + 1}</Text>
             </View>
-            <Text style={styles.xpText}>{user.total_xp} / {getNextLevelXP()} XP</Text>
+            <Text style={styles.xpText}>{user?.total_xp || 0} / {getNextLevelXP()} XP</Text>
           </View>
           <View style={styles.xpBarContainer}>
             <View style={styles.xpBarBackground} />
@@ -192,13 +194,13 @@ export default function HomeScreen() {
               {user?.avatar_url ? (
                 <Image source={{ uri: user.avatar_url }} style={styles.largeAvatar} />
               ) : (
-                <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user.level) }]}>
-                  <Text style={styles.largeAvatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
+                <View style={[styles.largeAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
+                  <Text style={styles.largeAvatarText}>{user?.tag ? user.tag.charAt(0).toUpperCase() : 'U'}</Text>
                 </View>
               )}
               
-              <Text style={styles.profileName}>{user.tag}</Text>
-              <Text style={styles.profileTitle}>{getLevelTitle(user.level)}</Text>
+              <Text style={styles.profileName}>{user?.tag || 'Usuário'}</Text>
+              <Text style={styles.profileTitle}>{getLevelTitle(user?.level || 1)}</Text>
               
               <View style={styles.statsGrid}>
                 <View style={styles.statItem}>
@@ -288,7 +290,7 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            <View style={styles.editActions}>
+            <View style={styles.editModalActions}>
               <TouchableOpacity
                 style={styles.saveEditButton}
                 onPress={handleSaveGameEdit}
@@ -396,18 +398,18 @@ export default function HomeScreen() {
             
             <Text style={styles.levelUpTitle}>🎉 LEVEL UP! 🎉</Text>
             <Text style={styles.levelUpLevel}>Level {levelUpData.newLevel}</Text>
-            <Text style={styles.levelUpSubtitle}>{getLevelTitle(levelUpData.newLevel)}</Text>
+            <Text style={styles.levelUpSubtitle}>{getLevelTitle(levelUpData.newLevel || 1)}</Text>
             
             {/* Rewards Section */}
             <View style={styles.rewardsSection}>
               <Text style={styles.rewardsTitle}>Rewards Earned:</Text>
               <View style={styles.rewardItem}>
                 <Coins size={20} color="#fbbf24" />
-                <Text style={styles.rewardText}>+{levelUpData.coinsEarned} Gold Coins</Text>
+                <Text style={styles.rewardText}>+{levelUpData.coinsEarned || 0} Gold Coins</Text>
               </View>
-              {levelUpData.levelsGained > 1 && (
+              {(levelUpData.levelsGained || 0) > 1 && (
                 <Text style={styles.multiLevelText}>
-                  Amazing! You gained {levelUpData.levelsGained} levels!
+                  Amazing! You gained {levelUpData.levelsGained || 0} levels!
                 </Text>
               )}
             </View>
@@ -472,7 +474,7 @@ export default function HomeScreen() {
             
             <Text style={styles.rewardTitle}>{coinRewardData.title}</Text>
             <Text style={styles.rewardDescription}>
-              You earned {coinRewardData.amount} Gold Coin{coinRewardData.amount > 1 ? 's' : ''} for {coinRewardData.reason}!
+              You earned {coinRewardData.amount || 0} Gold Coin{(coinRewardData.amount || 0) > 1 ? 's' : ''} for {coinRewardData.reason}!
             </Text>
             <Text style={styles.rewardSubtext}>
               {coinRewardData.title === 'Daily Reward!' 

@@ -1,17 +1,15 @@
 import { create } from 'zustand';
 
 interface User {
-  name: string;
-  level: number;
-  xp: number;
-  coins: number;
-  lastLoginDate: string | null;
   id?: string;
-  tag?: string;
-  total_xp?: number;
-  total_coins?: number;
+  tag: string;
+  level: number;
+  total_xp: number;
+  total_coins: number;
+  lastLoginDate: string | null;
   avatar_id?: string;
   avatar_url?: string;
+  auth_id?: string;
 }
 
 interface UserStore {
@@ -28,26 +26,26 @@ const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050,
 
 export const useUserStore = create<UserStore>((set, get) => ({
   user: {
-    name: 'User',
+    tag: 'User',
     level: 1,
-    xp: 0,
-    coins: 0,
+    total_xp: 0,
+    total_coins: 0,
     lastLoginDate: null,
   },
   setUser: (user) => set({ user }),
   logout: () => set({
     user: {
-      name: 'User',
+      tag: 'User',
       level: 1,
-      xp: 0,
-      coins: 0,
+      total_xp: 0,
+      total_coins: 0,
       lastLoginDate: null,
     }
   }),
   addXP: (amount) => {
     const { user } = get();
     const oldLevel = user.level;
-    const newXP = user.xp + amount;
+    const newXP = user.total_xp + amount;
     let newLevel = user.level;
     
     // Check for level up
@@ -59,7 +57,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     set({
       user: {
         ...user,
-        xp: newXP,
+        total_xp: newXP,
         level: newLevel,
       }
     });
@@ -76,7 +74,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     set({
       user: {
         ...user,
-        coins: user.coins + amount,
+        total_coins: user.total_coins + amount,
       }
     });
   },
@@ -102,7 +100,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     let newLevel = 1;
     
     for (let i = 0; i < levelThresholds.length; i++) {
-      if (user.xp >= levelThresholds[i]) {
+      if (user.total_xp >= levelThresholds[i]) {
         newLevel = i + 2;
       } else {
         break;

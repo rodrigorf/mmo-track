@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Stack, SplashScreen as ExpoSplashScreen, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import useFrameworkReady from '@/hooks/useFrameworkReady';
 import CustomSplashScreen from '@/components/SplashScreen'; // Renamed to avoid conflict
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';

@@ -57,7 +57,7 @@ export default function EditProfileScreen() {
       return;
     }
 
-    if (!user?.auth_id) {
+    if (!user?.id) {
       Alert.alert('Erro', 'Usuário não encontrado. Faça login novamente.');
       return;
     }
@@ -68,7 +68,7 @@ export default function EditProfileScreen() {
     const { error } = await supabase
       .from('users')
       .update({ tag: username.trim() })
-      .eq('auth_id', user.auth_id);
+      .eq('id', user.id);
 
     if (error) {
       setIsLoading(false);
@@ -79,7 +79,7 @@ export default function EditProfileScreen() {
 
     setUser({
       ...user,
-      name: username.trim(),
+      tag: username.trim(),
     });
 
     setIsLoading(false);
@@ -124,9 +124,9 @@ export default function EditProfileScreen() {
                     }}
                   />
                 ) : (
-                  <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
+                  <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user?.level || 1) }]}>
                     <Text style={styles.avatarPreviewText}>
-                      {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
+                      {username ? username.charAt(0).toUpperCase() : (user?.tag ? user.tag.charAt(0).toUpperCase() : 'U')}
                     </Text>
                   </View>
                 )}
@@ -138,8 +138,8 @@ export default function EditProfileScreen() {
                 </View>
               </TouchableOpacity>
               
-              <Text style={styles.currentLevel}>Level {user.level}</Text>
-              <Text style={styles.currentTitle}>{getLevelTitle(user.level)}</Text>
+              <Text style={styles.currentLevel}>Level {user?.level || 1}</Text>
+              <Text style={styles.currentTitle}>{getLevelTitle(user?.level || 1)}</Text>
             </View>
 
             <View style={styles.form}>
@@ -176,11 +176,11 @@ export default function EditProfileScreen() {
                       onError={() => console.log('Erro no preview do avatar')}
                     />
                   ) : (
-                    <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
+                    <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
                       <Text style={styles.previewAvatarText}>
                         {(username && username.length > 0)
                           ? username.charAt(0).toUpperCase()
-                          : (user?.tag ? user.tag.charAt(0).toUpperCase() : '')}
+                          : (user?.tag ? user.tag.charAt(0).toUpperCase() : 'U')}
                       </Text>
                     </View>
                   )}
@@ -189,7 +189,7 @@ export default function EditProfileScreen() {
                       {username.trim() || 'Username'}
                     </Text>
                     <Text style={styles.previewTitle}>
-                      Level {user.level} • {getLevelTitle(user.level)}
+                      Level {user?.level || 1} • {getLevelTitle(user?.level || 1)}
                     </Text>
                   </View>
                 </View>
