@@ -13,7 +13,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
 import styles from '../styles/homeStyles';
-import { useHomeLogic } from '../logic/useHomeLogic';
+import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
   // Use apenas o objeto logic, sem desestruturar tudo no topo

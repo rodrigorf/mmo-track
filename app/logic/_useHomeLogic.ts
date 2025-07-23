@@ -385,5 +385,6 @@ export function useHomeLogic() {
     getLevelColor,
     showLevelUpReward,
     logout,
+    router,
   };
 }
