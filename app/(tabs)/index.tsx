@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useRef } from 'react';
+import React from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Image,
@@ -14,314 +12,19 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CreditCard as Edit3, ExternalLink, Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
-import { useUserStore } from '@/store/userStore';
-import { useGameStore } from '@/store/gameStore';
-import { useRouter } from 'expo-router';
-import { supabase } from '@/lib/supabase';
 import styles from '../styles/homeStyles';
+import { useHomeLogic } from '../logic/useHomeLogic';
 
 export default function HomeScreen() {
-  const router = useRouter();
-  const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
-  const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
-  const [showAvatarModal, setShowAvatarModal] = useState(false);
-  const [showEditGameModal, setShowEditGameModal] = useState(false);
-  const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
-  const [editLevel, setEditLevel] = useState('');
-  const [editStatus, setEditStatus] = useState('');
-  const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
-  const [showCoinReward, setShowCoinReward] = useState(false);
-  const [coinRewardData, setCoinRewardData] = useState<{
-    amount: number;
-    reason: string;
-    title: string;
-  }>({ amount: 1, reason: 'logging in today', title: 'Daily Reward!' });
-  const [coinAnimation] = useState(new Animated.Value(0));
-  const [showLevelUpModal, setShowLevelUpModal] = useState(false);
-  const [levelUpData, setLevelUpData] = useState<{
-    newLevel: number;
-    levelsGained: number;
-    coinsEarned: number;
-  }>({ newLevel: 1, levelsGained: 1, coinsEarned: 5 });
-  const [levelUpAnimation] = useState(new Animated.Value(0));
-  const [sparkleAnimation] = useState(new Animated.Value(0));
-  const hasCheckedDailyReward = useRef(false);
+  // Use apenas o objeto logic, sem desestruturar tudo no topo
+  const logic = useHomeLogic();
 
-  const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
-
-  const statusOptions = [
-    'Currently Playing',
-    'Already Played',
-    'Want to Play'
-  ];
-
-  useEffect(() => {
-    if (!user) {
-      router.replace('/');
-    }
-  }, [user]);
-
-  // Initialize animations for each game
-  useEffect(() => {
-    const animations: { [key: number]: Animated.Value } = {};
-    userGames.forEach((_, index) => {
-      animations[index] = new Animated.Value(0);
-    });
-    setLevelUpAnimations(animations);
-  }, [userGames.length]);
-
-  // Check for daily reward on component mount
-  useEffect(() => {
-    if (!hasCheckedDailyReward.current) {
-      hasCheckedDailyReward.current = true;
-      const hasNewReward = checkDailyReward();
-      if (hasNewReward) {
-        setCoinRewardData({
-          amount: 1,
-          reason: 'logging in today',
-          title: 'Daily Reward!'
-        });
-        // Show coin reward popup after a short delay
-        setTimeout(() => {
-          setShowCoinReward(true);
-          // Start coin animation
-          Animated.sequence([
-            Animated.timing(coinAnimation, {
-              toValue: 1,
-              duration: 600,
-              useNativeDriver: false,
-            }),
-            Animated.timing(coinAnimation, {
-              toValue: 0,
-              duration: 400,
-              useNativeDriver: false,
-            }),
-          ]).start();
-        }, 1000);
-      }
-    }
-  }, []);
-
-  const handleBlogClick = (title: string) => {
-    const levelUpInfo = addXP(10);
-    if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
-    }
-    Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
-  };
-
-  const handleGameClick = (gameIndex: number) => {
-    const game = userGames[gameIndex];
-    setSelectedGameIndex(gameIndex);
-    setEditLevel(game.level.toString());
-    setEditStatus(game.status);
-    setShowEditGameModal(true);
-  };
-
-  const handleSaveGameEdit = () => {
-    if (selectedGameIndex === null) return;
-
-    const level = parseInt(editLevel);
-    if (!level || level < 1) {
-      Alert.alert('Error', 'Level must be a number greater than 0.');
-      return;
-    }
-
-    if (!editStatus) {
-      Alert.alert('Error', 'Please select a status.');
-      return;
-    }
-
-    const game = userGames[selectedGameIndex];
-    const updatedGame = {
-      ...game,
-      level,
-      status: editStatus,
-    };
-
-    addGame(updatedGame);
-    const levelUpInfo = addXP(15);
-    if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
-    }
-    setShowEditGameModal(false);
-    Alert.alert('Success!', 'Game updated successfully!');
-  };
-
-  const handleRemoveGame = async () => {
-    if (selectedGameIndex === null) return;
-
-    const game = userGames[selectedGameIndex];
-
-    Alert.alert(
-      'Remove Game',
-      `Are you sure you want to remove ${game.name} from your list?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            // Remove do Supabase
-            const { error } = await supabase
-              .from('user_games')
-              .delete()
-              .eq('user_id', user.id)
-              .eq('game_id', game.id);
-
-            if (error) {
-              Alert.alert('Error', 'Failed to remove game from your list.');
-              return;
-            }
-
-            // Remove do estado local
-            removeGame(selectedGameIndex);
-            setShowEditGameModal(false);
-            Alert.alert('Success!', 'Game removed from your list.');
-          },
-        },
-      ]
-    );
-  };
-
-  const handleLevelUp = (gameIndex: number) => {
-    const game = userGames[gameIndex];
-    
-    // Trigger animation
-    if (levelUpAnimations[gameIndex]) {
-      Animated.sequence([
-        Animated.timing(levelUpAnimations[gameIndex], {
-          toValue: 1,
-          duration: 200,
-          useNativeDriver: false,
-        }),
-        Animated.timing(levelUpAnimations[gameIndex], {
-          toValue: 0,
-          duration: 300,
-          useNativeDriver: false,
-        }),
-      ]).start();
-    }
-    
-    updateGameLevel(gameIndex, game.level + 1);
-    const levelUpInfo = addXP(20);
-    if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
-    }
-    Alert.alert('Level Up!', `${game.name} agora está no nível ${game.level + 1}! +20 XP`);
-  };
-
-  const getNextLevelXP = () => {
-    return levelThresholds[user.level - 1] || levelThresholds[levelThresholds.length - 1];
-  };
-
-  const getXPProgress = () => {
-    const nextLevelXP = getNextLevelXP();
-    return nextLevelXP ? (user.total_xp / nextLevelXP) * 100 : 0;
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Playing':
-        return '#10b981';      // Verde
-      case 'AlreadyPlayed':
-        return '#3b82f6';      // Azul
-      case 'WantToPlay':
-        return '#f59e0b';      // Amarelo
-      case 'Dropped':
-        return '#ef4444';      // Vermelho (opcional)
-      default:
-        return '#6b7280';      // Cinza
-    }
-  };
-
-  const handleAvatarPress = () => {
-    router.push('/edit-profile');
-  };
-
-  const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'MMO Legend';
-    if (level >= 12) return 'World Master';
-    if (level >= 9) return 'Epic Veteran';
-    if (level >= 6) return 'Experienced Adventurer';
-    if (level >= 3) return 'Explorer';
-    return 'Novice';
-  };
-
-  const getLevelColor = (level: number) => {
-    if (level >= 15) return '#fbbf24'; // Gold
-    if (level >= 12) return '#a855f7'; // Purple
-    if (level >= 9) return '#3b82f6'; // Blue
-    if (level >= 6) return '#10b981'; // Green
-    if (level >= 3) return '#f59e0b'; // Orange
-    return '#6b7280'; // Gray
-  };
-
-  const showLevelUpReward = (levelsGained: number) => {
-    const coinsEarned = levelsGained * 5; // 5 coins per level
-    addCoins(coinsEarned);
-    
-    setLevelUpData({
-      newLevel: user.level,
-      levelsGained: levelsGained,
-      coinsEarned: coinsEarned
-    });
-    
-    // Show level up modal with animations
-    setTimeout(() => {
-      setShowLevelUpModal(true);
-      
-      // Start celebration animations
-      Animated.sequence([
-        Animated.timing(levelUpAnimation, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: false,
-        }),
-      ]).start();
-      
-      // Sparkle animation loop
-      Animated.loop(
-        Animated.timing(sparkleAnimation, {
-          toValue: 1,
-          duration: 2000,
-          useNativeDriver: false,
-        })
-      ).start();
-    }, 500);
-  };
-
-  useEffect(() => {
-    async function fetchUserGames() {
-      if (!user) return;
-      const { data, error } = await supabase
-        .from('user_games')
-        .select(`
-          *,
-          game:games (id, name, thumbnail)
-        `)
-        .eq('user_id', user.id);
-
-      if (error) {
-        console.log('Erro ao buscar jogos do usuário:', error);
-        return;
-      }
-
-      // Mapeie os dados para o formato esperado pelo seu store
-      const games = (data || []).map((row) => ({
-        id: row.game_id,
-        name: row.game?.name,
-        image: row.game?.thumbnail,
-        level: row.game_level,
-        status: row.status,
-        // outros campos se necessário
-      }));
-
-      setUserGames(games); // <-- use o método reativo
-    }
-
-    fetchUserGames();
-  }, [user]);
+  // Exemplo de agrupamento (tópico 2)
+  const { user, userGames } = logic;
+  const { showAvatarModal, setShowAvatarModal, showEditGameModal, setShowEditGameModal, selectedGameIndex, setSelectedGameIndex, editLevel, setEditLevel, editStatus, setEditStatus, levelUpAnimations, showCoinReward, setShowCoinReward, coinRewardData, coinAnimation, showLevelUpModal, setShowLevelUpModal, levelUpData, levelUpAnimation, sparkleAnimation } = logic.modals || logic; // caso você já tenha agrupado no hook
+  const { handleGameClick, handleLevelUp, handleSaveGameEdit, handleRemoveGame, handleAvatarPress } = logic.handlers || logic;
+  const { getNextLevelXP, getXPProgress, getStatusColor, getLevelTitle, getLevelColor } = logic.utils || logic;
+  const statusOptions = logic.statusOptions || [];
 
   return (
     <View style={styles.container}>
@@ -349,16 +52,10 @@ export default function HomeScreen() {
           <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
             <TouchableOpacity
               style={styles.shareProfileButton}
-              onPress={() => router.push(`/profile/${user.tag}`)}
+              onPress={() => logic.router.push(`/profile/${user.tag}`)}
             >
               <Share2 size={20} color="white" />
             </TouchableOpacity>
-            {/* <TouchableOpacity
-              style={[styles.shareProfileButton, { marginLeft: 8 }]}
-              onPress={logout}
-            >
-              <X size={20} color="white" />
-            </TouchableOpacity> */}
           </View>
         </View>
 
@@ -401,7 +98,7 @@ export default function HomeScreen() {
           {userGames.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyText}>No games added yet.</Text>
-              <TouchableOpacity onPress={() => router.push('/(tabs)/add-game')}>
+              <TouchableOpacity onPress={() => logic.router.push('/(tabs)/add-game')}>
                 <Text style={styles.emptySubtext}>Add your first MMO!</Text>
               </TouchableOpacity>
             </View>
@@ -410,7 +107,7 @@ export default function HomeScreen() {
               {/* Fixed Add New MMO Item */}
               <TouchableOpacity
                 style={styles.addGameCard}
-                onPress={() => router.push('/(tabs)/add-game')}
+                onPress={() => logic.router.push('/(tabs)/add-game')}
                 activeOpacity={0.7}
               >
                 <View style={styles.addGameContent}>
@@ -497,7 +194,7 @@ export default function HomeScreen() {
                 
                 <View style={styles.statItem}>
                   <Star size={20} color="#fbbf24" />
-                  <Text style={styles.statNumber}>{user.xp}</Text>
+                  <Text style={styles.statNumber}>{user.total_xp}</Text>
                   <Text style={styles.statLabel}>Total XP</Text>
                 </View>
                 
