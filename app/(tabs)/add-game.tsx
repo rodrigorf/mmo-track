@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
+import Toast from 'react-native-toast-message';
 
 export default function AddGameScreen() {
   const router = useRouter();
@@ -139,7 +140,13 @@ export default function AddGameScreen() {
         return;
       }
 
-      Alert.alert('Success!', 'Game added successfully!');
+      Toast.show({
+        type: 'success',
+        text1: 'Game added!',
+        text2: 'Você ganhou +15 XP e +10 Gold Coin!',
+        position: 'bottom',
+      });
+
       router.push('/(tabs)');
     }
   };
