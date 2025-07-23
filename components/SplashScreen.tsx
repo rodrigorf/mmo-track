@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gamepad2, Zap } from 'lucide-react-native';
 
-interface SplashScreenProps {
-  onFinish: () => void;
-}
+type SplashScreenProps = {
+  onFinish: () => void | Promise<void>;
+};
 
 export default function SplashScreen({ onFinish }: SplashScreenProps) {
   const logoScale = new Animated.Value(0);
