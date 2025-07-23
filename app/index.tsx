@@ -41,7 +41,6 @@ export default function LoginScreen() {
       .eq('auth_id', data.user.id) 
       .single();
 
-    console.log('userData:', userData);
     if (userError || !userData) {
       Alert.alert('Erro', 'Usuário não encontrado na tabela users.');
       return;

@@ -201,7 +201,7 @@ export default function HomeScreen() {
 
   const getXPProgress = () => {
     const nextLevelXP = getNextLevelXP();
-    return (user.xp / nextLevelXP) * 100;
+    return nextLevelXP ? (user.total_xp / nextLevelXP) * 100 : 0;
   };
 
   const getStatusColor = (status: string) => {
@@ -316,7 +316,7 @@ export default function HomeScreen() {
         <View style={styles.coinsSection}>
           <View style={styles.coinsContainer}>
             <Coins size={20} color="#fbbf24" />
-            <Text style={styles.coinsText}>{user.coins}</Text>
+            <Text style={styles.coinsText}>{user.total_coins}</Text>
             <Text style={styles.coinsLabel}>Gold Coins</Text>
           </View>
         </View>
@@ -327,7 +327,7 @@ export default function HomeScreen() {
               <Star size={16} color="#fbbf24" />
               <Text style={styles.levelText}>Progress to Level {user.level + 1}</Text>
             </View>
-            <Text style={styles.xpText}>{user.xp} / {getNextLevelXP()} XP</Text>
+            <Text style={styles.xpText}>{user.total_xp} / {getNextLevelXP()} XP</Text>
           </View>
           <View style={styles.xpBarContainer}>
             <LinearGradient
@@ -337,7 +337,9 @@ export default function HomeScreen() {
               end={{ x: 1, y: 0 }}
             />
           </View>
-          <Text style={styles.xpPercentage}>{Math.round(getXPProgress())}% complete</Text>
+          <Text style={styles.xpPercentage}>
+            {isNaN(getXPProgress()) ? '0' : Math.round(getXPProgress())}% complete
+          </Text>
         </View>
       </LinearGradient>
 
