@@ -9,32 +9,28 @@ import { View } from 'react-native';
 ExpoSplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const { isReady } = useFrameworkReady();
   const [appIsReady, setAppIsReady] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+
+  useFrameworkReady();
 
   useEffect(() => {
-    if (isReady) {
-      // Simulate any additional loading if needed, then set appIsReady to true
-      // For now, just set it true when framework is ready
+    setTimeout(() => {
       setAppIsReady(true);
-    }
-  }, [isReady]);
-
-  const onLayoutRootView = useCallback(async () => {
-    if (appIsReady) {
-      // This tells the splash screen to hide immediately! If we had a custom splash screen,
-      // we would hide it at the end of the splash screen animation.
-      await ExpoSplashScreen.hideAsync();
-    }
+    }, 3000);
   }, [appIsReady]);
 
-  if (!appIsReady) {
-    return <CustomSplashScreen onFinish={async () => {
-      // Once the custom splash screen animation finishes, hide the Expo splash screen
-      // and navigate to the main app content.
-      await ExpoSplashScreen.hideAsync();
-      //router.replace('/(tabs)'); // Navigate to your main app route
-    }} />;
+  const onSplashFinish = async () => {
+    setShowSplash(false);
+    await ExpoSplashScreen.hideAsync();
+  };
+
+  const onLayoutRootView = useCallback(() => {
+    // Não chame ExpoSplashScreen.hideAsync() aqui!
+  }, [appIsReady]);
+
+  if (!appIsReady || showSplash) {
+    return <CustomSplashScreen onFinish={onSplashFinish} />;
   }
 
   return (

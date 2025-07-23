@@ -1,17 +1,18 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gamepad2, Zap } from 'lucide-react-native';
 
-type SplashScreenProps = {
-  onFinish: () => void | Promise<void>;
-};
+interface SplashScreenProps {
+  onFinish: () => void;
+}
 
 export default function SplashScreen({ onFinish }: SplashScreenProps) {
-  const logoScale = new Animated.Value(0);
-  const logoOpacity = new Animated.Value(0);
-  const textOpacity = new Animated.Value(0);
-  const sparkleRotation = new Animated.Value(0);
+  const logoScale = useRef(new Animated.Value(0)).current;
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+  const textOpacity = useRef(new Animated.Value(0)).current;
+  const sparkleRotation = useRef(new Animated.Value(0)).current;
+  console.log("Renderizando splash");
 
   useEffect(() => {
     // Logo animation sequence
