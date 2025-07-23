@@ -16,7 +16,6 @@ import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
-  // Use apenas o objeto logic, sem desestruturar tudo no topo
   const logic = useHomeLogic();
 
   // Exemplo de agrupamento (tópico 2)
