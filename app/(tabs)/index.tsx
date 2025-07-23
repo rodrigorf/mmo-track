@@ -148,10 +148,11 @@ export default function HomeScreen() {
     Alert.alert('Success!', 'Game updated successfully!');
   };
 
-  const handleRemoveGame = () => {
+  const handleRemoveGame = async () => {
     if (selectedGameIndex === null) return;
 
     const game = userGames[selectedGameIndex];
+
     Alert.alert(
       'Remove Game',
       `Are you sure you want to remove ${game.name} from your list?`,
@@ -160,7 +161,20 @@ export default function HomeScreen() {
         {
           text: 'Remove',
           style: 'destructive',
-          onPress: () => {
+          onPress: async () => {
+            // Remove do Supabase
+            const { error } = await supabase
+              .from('user_games')
+              .delete()
+              .eq('user_id', user.id)
+              .eq('game_id', game.id);
+
+            if (error) {
+              Alert.alert('Error', 'Failed to remove game from your list.');
+              return;
+            }
+
+            // Remove do estado local
             removeGame(selectedGameIndex);
             setShowEditGameModal(false);
             Alert.alert('Success!', 'Game removed from your list.');
