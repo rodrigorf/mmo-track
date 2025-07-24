@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Stack, SplashScreen as ExpoSplashScreen, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import useFrameworkReady from '@/hooks/useFrameworkReady';
 import CustomSplashScreen from '@/components/SplashScreen'; // Renamed to avoid conflict
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { CustomToast } from '@/components/CustomToast';
+import { CustomToast } from '@/components/CustomToast'
+import useFrameworkReady from '@/hooks/useFrameworkReady'
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 ExpoSplashScreen.preventAutoHideAsync();
@@ -14,7 +14,7 @@ export default function RootLayout() {
   const [appIsReady, setAppIsReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
-  useFrameworkReady();
+  const { isReady } = useFrameworkReady();
 
   useEffect(() => {
     setTimeout(() => {
@@ -42,6 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="register" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="select-avatar" />
         <Stack.Screen name="profile/[userId]" />
         <Stack.Screen name="+not-found" />
       </Stack>

@@ -17,15 +17,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+  avatarContainer: {
+    position: 'relative',
+    marginRight: 16,
+  },
   avatar: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
-    position: 'relative',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
   },
   avatarBorder: {
     position: 'absolute',
@@ -121,14 +123,25 @@ const styles = StyleSheet.create({
   },
   xpBarContainer: {
     height: 16,
+    position: 'relative',
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 8,
     overflow: 'hidden',
     marginBottom: 6,
   },
+  xpBarBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
   xpBar: {
     height: '100%',
     borderRadius: 8,
+    position: 'relative',
+    zIndex: 1,
   },
   xpPercentage: {
     fontSize: 12,

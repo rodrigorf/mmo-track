@@ -9,12 +9,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save } from 'lucide-react-native';
+import { ArrowLeft, User, Save, Camera, Image as ImageIcon } from 'lucide-react-native';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -42,17 +43,22 @@ export default function EditProfileScreen() {
 
   const handleSaveProfile = async () => {
     if (!username.trim()) {
-      Alert.alert('Error', 'Username cannot be empty.');
+      Alert.alert('Erro', 'O nome de usuário não pode estar vazio.');
       return;
     }
 
     if (username.trim().length < 3) {
-      Alert.alert('Error', 'Username must be at least 3 characters long.');
+      Alert.alert('Erro', 'O nome de usuário deve ter pelo menos 3 caracteres.');
       return;
     }
 
     if (username.trim().length > 20) {
-      Alert.alert('Error', 'Username cannot be longer than 20 characters.');
+      Alert.alert('Erro', 'O nome de usuário não pode ter mais de 20 caracteres.');
+      return;
+    }
+
+    if (!user?.id) {
+      Alert.alert('Erro', 'Usuário não encontrado. Faça login novamente.');
       return;
     }
 
@@ -62,21 +68,22 @@ export default function EditProfileScreen() {
     const { error } = await supabase
       .from('users')
       .update({ tag: username.trim() })
-      .eq('auth_id', user.auth_id);
+      .eq('id', user.id);
 
     if (error) {
       setIsLoading(false);
-      Alert.alert('Error', 'Could not update the username. Please try again.');
+      Alert.alert('Erro', 'Não foi possível atualizar o nome de usuário. Tente novamente.');
+      console.error('Erro ao atualizar perfil:', error);
       return;
     }
 
     setUser({
       ...user,
-      name: username.trim(),
+      tag: username.trim(),
     });
 
     setIsLoading(false);
-    Alert.alert('Success!', 'Profile updated successfully!', [
+    Alert.alert('Sucesso!', 'Perfil atualizado com sucesso!', [
       { text: 'OK', onPress: () => router.back() }
     ]);
   };
@@ -103,14 +110,36 @@ export default function EditProfileScreen() {
 
             <View style={styles.profileContainer}>
               {/* Current Avatar Display */}
-              <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user.level) }]}>
-                <Text style={styles.avatarPreviewText}>
-                  {username.charAt(0).toUpperCase() || user.tag.charAt(0).toUpperCase()}
-                </Text>
-              </View>
+              <TouchableOpacity 
+                style={styles.avatarContainer}
+                onPress={() => router.push('/select-avatar')}
+                activeOpacity={0.8}
+              >
+                {user.avatar_url ? (
+                  <Image 
+                    source={{ uri: user.avatar_url }} 
+                    style={styles.avatarPreview}
+                    onError={() => {
+                      console.log('Falha ao carregar imagem do avatar');
+                    }}
+                  />
+                ) : (
+                  <View style={[styles.avatarPreview, { backgroundColor: getLevelColor(user?.level || 1) }]}>
+                    <Text style={styles.avatarPreviewText}>
+                      {username ? username.charAt(0).toUpperCase() : (user?.tag ? user.tag.charAt(0).toUpperCase() : 'U')}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.cameraButton}>
+                  <ImageIcon size={16} color="white" />
+                </View>
+                <View style={styles.avatarHint}>
+                  <Text style={styles.avatarHintText}>Tap to change</Text>
+                </View>
+              </TouchableOpacity>
               
-              <Text style={styles.currentLevel}>Level {user.level}</Text>
-              <Text style={styles.currentTitle}>{getLevelTitle(user.level)}</Text>
+              <Text style={styles.currentLevel}>Level {user?.level || 1}</Text>
+              <Text style={styles.currentTitle}>{getLevelTitle(user?.level || 1)}</Text>
             </View>
 
             <View style={styles.form}>
@@ -140,19 +169,27 @@ export default function EditProfileScreen() {
               <View style={styles.previewSection}>
                 <Text style={styles.previewLabel}>Preview:</Text>
                 <View style={styles.previewCard}>
-                  <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user.level) }]}>
-                    <Text style={styles.previewAvatarText}>
-                      {(username && username.length > 0)
-                        ? username.charAt(0).toUpperCase()
-                        : (user?.tag ? user.tag.charAt(0).toUpperCase() : '')}
-                    </Text>
-                  </View>
+                  {user.avatar_url ? (
+                    <Image 
+                      source={{ uri: user.avatar_url }} 
+                      style={styles.previewAvatar}
+                      onError={() => console.log('Erro no preview do avatar')}
+                    />
+                  ) : (
+                    <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>
+                      <Text style={styles.previewAvatarText}>
+                        {(username && username.length > 0)
+                          ? username.charAt(0).toUpperCase()
+                          : (user?.tag ? user.tag.charAt(0).toUpperCase() : 'U')}
+                      </Text>
+                    </View>
+                  )}
                   <View style={styles.previewInfo}>
                     <Text style={styles.previewName}>
                       {username.trim() || 'Username'}
                     </Text>
                     <Text style={styles.previewTitle}>
-                      Level {user.level} • {getLevelTitle(user.level)}
+                      Level {user?.level || 1} • {getLevelTitle(user?.level || 1)}
                     </Text>
                   </View>
                 </View>
@@ -217,13 +254,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: 16,
+    alignItems: 'center',
+  },
   avatarPreview: {
     width: 100,
     height: 100,
     borderRadius: 50,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
     borderWidth: 4,
     borderColor: 'rgba(255, 255, 255, 0.3)',
     shadowColor: '#000',
@@ -231,6 +272,32 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 5,
+  },
+  cameraButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#8b5cf6',
+    borderRadius: 16,
+    width: 32,
+    height: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'white',
+  },
+  avatarHint: {
+    position: 'absolute',
+    bottom: -24,
+    backgroundColor: 'rgba(139, 92, 246, 0.9)',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  avatarHintText: {
+    fontSize: 10,
+    color: 'white',
+    fontWeight: '600',
   },
   avatarPreviewText: {
     fontSize: 36,
@@ -242,6 +309,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#8b5cf6',
     marginBottom: 4,
+    marginTop: 8,
   },
   currentTitle: {
     fontSize: 14,
@@ -314,8 +382,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginRight: 12,
   },
   previewAvatarText: {

@@ -50,7 +50,7 @@ export function useHomeLogic() {
 
   // Redireciona se não estiver logado
   useEffect(() => {
-    if (!user) {
+    if (!user?.id) {
       router.replace('/');
     }
   }, [user]);
@@ -64,40 +64,11 @@ export function useHomeLogic() {
     setLevelUpAnimations(animations);
   }, [userGames.length]);
 
-  // Checa recompensa diária
-  useEffect(() => {
-    if (!hasCheckedDailyReward.current) {
-      hasCheckedDailyReward.current = true;
-      const hasNewReward = checkDailyReward();
-      if (hasNewReward) {
-        setCoinRewardData({
-          amount: 1,
-          reason: 'logging in today',
-          title: 'Daily Reward!'
-        });
-        setTimeout(() => {
-          setShowCoinReward(true);
-          Animated.sequence([
-            Animated.timing(coinAnimation, {
-              toValue: 1,
-              duration: 600,
-              useNativeDriver: false,
-            }),
-            Animated.timing(coinAnimation, {
-              toValue: 0,
-              duration: 400,
-              useNativeDriver: false,
-            }),
-          ]).start();
-        }, 1000);
-      }
-    }
-  }, []);
-
   // Busca games do usuário no Supabase
   useEffect(() => {
     async function fetchUserGames() {
-      if (!user) return;
+      if (!user?.id) return;
+      
       const { data, error } = await supabase
         .from('user_games')
         .select(`
@@ -240,7 +211,7 @@ export function useHomeLogic() {
       ]).start();
     }
 
-    // Atualiza no banco de dados
+    // Atualiza o game no banco
     const { error } = await supabase
       .from('user_games')
       .update({ game_level: game.level + 1 })
@@ -248,32 +219,54 @@ export function useHomeLogic() {
       .eq('game_id', game.id);
 
     if (error) {
-      Alert.alert('Error', 'Failed to update game level in the database.');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro',
+        text2: 'Failed to update game level in the database.',
+        position: 'bottom',
+      });
       return;
     }
 
     updateGameLevel(gameIndex, game.level + 1);
+
+    // Adiciona XP e verifica se subiu de nível
     const levelUpInfo = addXP(20);
+
+    // Atualiza XP no banco
+    await supabase
+      .from('users')
+      .update({ total_xp: user.total_xp + 20 })
+      .eq('id', user.id);
+
+    // Se subiu de nível, atualiza também o level no banco
     if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
+      await supabase
+        .from('users')
+        .update({ level: user.level + levelUpInfo.leveledUp })
+        .eq('id', user.id);
+
+      showLevelUpReward(levelUpInfo.leveledUp);
     }
 
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} agora está no nível ${game.level}! +20 XP`,
+      text2: `${game.name} agora está no nível ${game.level + 1}! +20 XP`,
       position: 'bottom',
     });
   };
 
   // Utilitários
   const getNextLevelXP = () => {
-    return levelThresholds[user.level - 1] || levelThresholds[levelThresholds.length - 1];
+    const currentLevel = user?.level || 1;
+    return levelThresholds[currentLevel - 1] || levelThresholds[levelThresholds.length - 1];
   };
 
   const getXPProgress = () => {
     const nextLevelXP = getNextLevelXP();
-    return nextLevelXP ? (user.total_xp / nextLevelXP) * 100 : 0;
+    const currentXP = user?.total_xp || 0;
+    return nextLevelXP ? (currentXP / nextLevelXP) * 100 : 0;
   };
 
   const getStatusColor = (status: string) => {
@@ -313,12 +306,18 @@ export function useHomeLogic() {
     return '#6b7280'; // Gray
   };
 
-  const showLevelUpReward = (levelsGained: number) => {
+  const showLevelUpReward = async (levelsGained: number) => {
     const coinsEarned = levelsGained * 5;
     addCoins(coinsEarned);
 
+    // Atualize o banco de dados
+    await supabase
+      .from('users')
+      .update({ total_coins: (user.total_coins || 0) + coinsEarned })
+      .eq('id', user.id);
+
     setLevelUpData({
-      newLevel: user.level,
+      newLevel: user?.level || 1,
       levelsGained: levelsGained,
       coinsEarned: coinsEarned
     });
@@ -343,6 +342,62 @@ export function useHomeLogic() {
       ).start();
     }, 500);
   };
+
+  // Check daily reward and first access
+  useEffect(() => {
+    async function checkFirstAccessToday() {
+      if (!user?.id || hasCheckedDailyReward.current) return;
+      hasCheckedDailyReward.current = true;
+
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.log('Erro ao buscar usuário autenticado:', error);
+        return;
+      }
+      const lastSignInAt = data.user?.last_sign_in_at;
+      if (!lastSignInAt) return;
+
+      const lastLoginDate = new Date(lastSignInAt);
+      const today = new Date();
+      const isSameDay =
+        lastLoginDate.getDate() === today.getDate() &&
+        lastLoginDate.getMonth() === today.getMonth() &&
+        lastLoginDate.getFullYear() === today.getFullYear();
+
+      if (!isSameDay) {
+        addXP(10);
+        addCoins(1);
+        await supabase
+          .from('users')
+          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .eq('id', user.id);
+
+        setCoinRewardData({
+          amount: 1,
+          reason: 'primeiro acesso do dia',
+          title: 'Daily Reward!',
+        });
+
+        setTimeout(() => {
+          setShowCoinReward(true);
+          Animated.sequence([
+            Animated.timing(coinAnimation, {
+              toValue: 1,
+              duration: 600,
+              useNativeDriver: false,
+            }),
+            Animated.timing(coinAnimation, {
+              toValue: 0,
+              duration: 400,
+              useNativeDriver: false,
+            }),
+          ]).start();
+        }, 1000);
+      }
+    }
+
+    checkFirstAccessToday();
+  }, [user?.id]);
 
   return {
     // Stores
