@@ -37,8 +37,13 @@ export default function LoginScreen() {
 
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select('*')
-      .eq('auth_id', data.user.id) 
+      .select(`
+          *,
+          avatars (
+            url
+          )
+      `)
+      .eq('auth_id', data.user.id)
       .single();
 
     if (userError || !userData) {
@@ -47,7 +52,10 @@ export default function LoginScreen() {
     }
 
     // 3. Salvar no seu store/contexto
-    useUserStore.getState().setUser(userData);
+    setUser({
+      ...userData,
+      avatar_url: userData.avatars?.url || null,
+    });
 
     router.replace('/(tabs)');
   };

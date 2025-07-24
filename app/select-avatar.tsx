@@ -249,12 +249,6 @@ export default function SelectAvatarScreen() {
                       !isAvatarOwned(avatar) && styles.avatarImageLocked
                     ]} 
                   />
-                  
-                  {/* Price Badge */}
-                  <View style={styles.priceBadge}>
-                    <Coins size={12} color="#fbbf24" />
-                    <Text style={styles.priceText}>{avatar.coin_price}</Text>
-                  </View>
 
                   {/* Lock Overlay */}
                   {!isAvatarOwned(avatar) && (
@@ -262,6 +256,12 @@ export default function SelectAvatarScreen() {
                       <Lock size={20} color="white" />
                     </View>
                   )}
+
+                  {/* Price Badge - Coloque DEPOIS do lockOverlay para ficar por cima */}
+                  <View style={styles.priceBadge}>
+                    <Coins size={12} color="#fbbf24" />
+                    <Text style={styles.priceText}>{avatar.coin_price}</Text>
+                  </View>
 
                   {/* Selected Badge */}
                   {isCurrentAvatar(avatar) && (

@@ -40,6 +40,10 @@ export const useUserStore = create<UserStore>((set, get) => ({
       total_xp: 0,
       total_coins: 0,
       lastLoginDate: null,
+      avatar_id: undefined,
+      avatar_url: undefined,
+      id: undefined,
+      auth_id: undefined,
     }
   }),
   addXP: (amount) => {
