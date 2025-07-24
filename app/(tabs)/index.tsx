@@ -27,7 +27,7 @@ export default function HomeScreen() {
     statusOptions
   } = logic;
   const { handleGameClick, handleLevelUp, handleSaveGameEdit, handleRemoveGame, handleAvatarPress } = logic;
-  const { getNextLevelXP, getXPProgress, getStatusColor, getLevelTitle, getLevelColor } = logic;
+  const { getNextLevelXP, getXPProgress, getStatusColor, getStatusLabel, getLevelTitle, getLevelColor } = logic;
 
   return (
     <View style={styles.container}>
@@ -146,7 +146,7 @@ export default function HomeScreen() {
                       <Text style={styles.gameLevel}>⭐ Level {game.level}</Text>
                       <View style={[styles.statusBadge, { backgroundColor: getStatusColor(game.status) + '20' }]}>
                         <Text style={[styles.statusText, { color: getStatusColor(game.status) }]}>
-                          {game.status}
+                          {getStatusLabel(game.status)}
                         </Text>
                       </View>
                     </View>

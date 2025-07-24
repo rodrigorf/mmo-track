@@ -87,14 +87,14 @@ export default function AddGameScreen() {
               addGame({
                 name: selectedGame.name,
                 level,
-                status: gameStatus,
+                status: statusMap[gameStatus as keyof typeof statusMap],
                 image: selectedGame.image,
                 addedDate: new Date(),
               });
               // Update in UserGames table
               supabase
                 .from('user_games')
-                .update({ level, status: statusMap[gameStatus] })
+                .update({ level, status: statusMap[gameStatus as keyof typeof statusMap]})
                 .eq('user_id', user.id)
                 .eq('game_id', selectedGame.id)
                 .then(() => {

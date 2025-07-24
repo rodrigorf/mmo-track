@@ -283,8 +283,40 @@ export function useHomeLogic() {
     return Math.max(0, Math.min((xpInCurrentLevel / xpNeeded) * 100, 100));
   }
 
+  function normalizeStatus(status: string) {
+    switch (status.trim().toLowerCase()) {
+      case 'want to play':
+      case 'wanttoplay':
+        return 'WantToPlay';
+      case 'playing':
+        return 'Playing';
+      case 'completed':
+        return 'Completed';
+      case 'already played':
+      case 'alreadyplayed':
+        return 'AlreadyPlayed';
+      case 'dropped':
+        return 'Dropped';
+      default:
+        return status;
+    }
+  }
+  
+  function getStatusLabel(status: string) {
+    switch (normalizeStatus(status)) {
+      case 'WantToPlay':
+        return 'Want to Play';
+      case 'Playing':
+        return 'Playing';
+      case 'Completed':
+        return 'Completed';
+      default:
+        return status;
+    }
+  }
+
   const getStatusColor = (status: string) => {
-    switch (status) {
+    switch (normalizeStatus(status)) {
       case 'Playing':
         return '#10b981';      // Verde
       case 'AlreadyPlayed':
@@ -450,6 +482,7 @@ export function useHomeLogic() {
     getNextLevelXP,
     getXPProgress,
     getStatusColor,
+    getStatusLabel,
     getLevelTitle,
     getLevelColor,
     showLevelUpReward,
