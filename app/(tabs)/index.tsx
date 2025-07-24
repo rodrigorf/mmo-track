@@ -57,7 +57,7 @@ export default function HomeScreen() {
               {user?.tag || 'Usuário'}
             </Text>
             <Text style={styles.userTitle}>
-              {user ? `${getLevelTitle(user.level || 1)}` : 'Carregando...'}
+              {user ? `${getLevelTitle(user.level || 1)}` : 'Loading...'}
             </Text>
           </View>
 

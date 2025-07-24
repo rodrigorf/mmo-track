@@ -252,7 +252,7 @@ export function useHomeLogic() {
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} agora está no nível ${game.level + 1}! +20 XP`,
+      text2: `${game.name} is now at level ${game.level + 1}! +20 XP`,
       position: 'bottom',
     });
   };
@@ -263,11 +263,25 @@ export function useHomeLogic() {
     return levelThresholds[currentLevel - 1] || levelThresholds[levelThresholds.length - 1];
   };
 
-  const getXPProgress = () => {
-    const nextLevelXP = getNextLevelXP();
-    const currentXP = user?.total_xp || 0;
-    return nextLevelXP ? (currentXP / nextLevelXP) * 100 : 0;
-  };
+  // const getXPProgress = () => {
+  //   const nextLevelXP = getNextLevelXP();
+  //   const currentXP = user?.total_xp || 0;
+  //   return nextLevelXP ? (currentXP / nextLevelXP) * 100 : 0;
+  // };
+
+  function getXPProgress() {
+    const thresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
+    const currentLevel = user?.level || 1;
+    const prevThreshold = currentLevel > 1 ? thresholds[currentLevel - 2] : 0;
+    const nextThreshold = thresholds[currentLevel - 1];
+
+    // XP relativo ao nível atual
+    const xpInCurrentLevel = (user?.total_xp || 0) - prevThreshold;
+    const xpNeeded = nextThreshold - prevThreshold;
+
+    // Retorna porcentagem correta
+    return Math.max(0, Math.min((xpInCurrentLevel / xpNeeded) * 100, 100));
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {

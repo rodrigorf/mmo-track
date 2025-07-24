@@ -53,8 +53,8 @@ export default function NoticiasScreen() {
     if (supported) {
       await Linking.openURL(url);
     } else {
-      console.error(`Não foi possível abrir a URL: ${url}`);
-      Alert.alert('Erro', `Não foi possível abrir: ${url}`);
+      console.error('Could not open the URL: ' + url);
+      Alert.alert('Error', 'Could not open: ' + url);
     }
   };
 
@@ -138,8 +138,8 @@ export default function NoticiasScreen() {
               Alert.alert('XP Gained!', '+5 XP for visiting the blog!',
                 [
                   {
-                    text: 'Cancelar',
-                    onPress: () => console.log('Redirecionamento cancelado'),
+                    text: 'Cancel',
+                    onPress: () => console.log('Redirect cancelled'),
                     style: 'cancel',
                   },
                   {
