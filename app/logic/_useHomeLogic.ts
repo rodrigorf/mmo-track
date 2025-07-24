@@ -64,36 +64,6 @@ export function useHomeLogic() {
     setLevelUpAnimations(animations);
   }, [userGames.length]);
 
-  // Checa recompensa diária
-  useEffect(() => {
-    if (!hasCheckedDailyReward.current) {
-      hasCheckedDailyReward.current = true;
-      const hasNewReward = checkDailyReward();
-      if (hasNewReward) {
-        setCoinRewardData({
-          amount: 1,
-          reason: 'logging in today',
-          title: 'Daily Reward!'
-        });
-        setTimeout(() => {
-          setShowCoinReward(true);
-          Animated.sequence([
-            Animated.timing(coinAnimation, {
-              toValue: 1,
-              duration: 600,
-              useNativeDriver: false,
-            }),
-            Animated.timing(coinAnimation, {
-              toValue: 0,
-              duration: 400,
-              useNativeDriver: false,
-            }),
-          ]).start();
-        }, 1000);
-      }
-    }
-  }, []);
-
   // Busca games do usuário no Supabase
   useEffect(() => {
     async function fetchUserGames() {
@@ -273,10 +243,10 @@ export function useHomeLogic() {
     if (levelUpInfo.leveledUp) {
       await supabase
         .from('users')
-        .update({ level: user.level + levelUpInfo.levelsGained })
+        .update({ level: user.level + levelUpInfo.leveledUp })
         .eq('id', user.id);
 
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.leveledUp);
     }
 
     Toast.show({
@@ -336,9 +306,15 @@ export function useHomeLogic() {
     return '#6b7280'; // Gray
   };
 
-  const showLevelUpReward = (levelsGained: number) => {
+  const showLevelUpReward = async (levelsGained: number) => {
     const coinsEarned = levelsGained * 5;
     addCoins(coinsEarned);
+
+    // Atualize o banco de dados
+    await supabase
+      .from('users')
+      .update({ total_coins: (user.total_coins || 0) + coinsEarned })
+      .eq('id', user.id);
 
     setLevelUpData({
       newLevel: user?.level || 1,
@@ -366,6 +342,62 @@ export function useHomeLogic() {
       ).start();
     }, 500);
   };
+
+  // Check daily reward and first access
+  useEffect(() => {
+    async function checkFirstAccessToday() {
+      if (!user?.id || hasCheckedDailyReward.current) return;
+      hasCheckedDailyReward.current = true;
+
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.log('Erro ao buscar usuário autenticado:', error);
+        return;
+      }
+      const lastSignInAt = data.user?.last_sign_in_at;
+      if (!lastSignInAt) return;
+
+      const lastLoginDate = new Date(lastSignInAt);
+      const today = new Date();
+      const isSameDay =
+        lastLoginDate.getDate() === today.getDate() &&
+        lastLoginDate.getMonth() === today.getMonth() &&
+        lastLoginDate.getFullYear() === today.getFullYear();
+
+      if (!isSameDay) {
+        addXP(10);
+        addCoins(1);
+        await supabase
+          .from('users')
+          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .eq('id', user.id);
+
+        setCoinRewardData({
+          amount: 1,
+          reason: 'primeiro acesso do dia',
+          title: 'Daily Reward!',
+        });
+
+        setTimeout(() => {
+          setShowCoinReward(true);
+          Animated.sequence([
+            Animated.timing(coinAnimation, {
+              toValue: 1,
+              duration: 600,
+              useNativeDriver: false,
+            }),
+            Animated.timing(coinAnimation, {
+              toValue: 0,
+              duration: 400,
+              useNativeDriver: false,
+            }),
+          ]).start();
+        }, 1000);
+      }
+    }
+
+    checkFirstAccessToday();
+  }, [user?.id]);
 
   return {
     // Stores
