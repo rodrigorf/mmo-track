@@ -241,7 +241,7 @@ export function useHomeLogic() {
       ]).start();
     }
 
-    // Atualiza no banco de dados
+    // Atualiza o game no banco
     const { error } = await supabase
       .from('user_games')
       .update({ game_level: game.level + 1 })
@@ -249,20 +249,40 @@ export function useHomeLogic() {
       .eq('game_id', game.id);
 
     if (error) {
-      Alert.alert('Error', 'Failed to update game level in the database.');
+      Toast.show({
+        type: 'error',
+        text1: 'Erro',
+        text2: 'Failed to update game level in the database.',
+        position: 'bottom',
+      });
       return;
     }
 
     updateGameLevel(gameIndex, game.level + 1);
+
+    // Adiciona XP e verifica se subiu de nível
     const levelUpInfo = addXP(20);
+
+    // Atualiza XP no banco
+    await supabase
+      .from('users')
+      .update({ total_xp: user.total_xp + 20 })
+      .eq('id', user.id);
+
+    // Se subiu de nível, atualiza também o level no banco
     if (levelUpInfo.leveledUp) {
+      await supabase
+        .from('users')
+        .update({ level: user.level + levelUpInfo.levelsGained })
+        .eq('id', user.id);
+
       showLevelUpReward(levelUpInfo.levelsGained);
     }
 
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} agora está no nível ${game.level}! +20 XP`,
+      text2: `${game.name} agora está no nível ${game.level + 1}! +20 XP`,
       position: 'bottom',
     });
   };
