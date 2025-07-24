@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Image, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, 
+         Modal, Image, ActivityIndicator } from 'react-native';
 import { Trophy, Gamepad2, ChevronDown } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
 import { supabase } from '@/lib/supabase';
 
@@ -36,50 +37,48 @@ export default function RankingScreen() {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchUsers() {
-      setLoading(true);
-      let query = supabase
-        .from('users')
-        .select(`
-          id,
-          tag,
-          level,
-          country_code,
-          user_games(count),
-          avatars (
-            url
-          )
-        `);
+  const fetchUsers = async () => {
+    setLoading(true);
+    let query = supabase
+      .from('users')
+      .select(`
+        id,
+        tag,
+        level,
+        country_code,
+        user_games(count),
+        avatars (
+          url
+        )
+      `);
 
-      if (filterCountry !== 'all') {
-        query = query.eq('country_code', filterCountry);
-      }
-
-      const { data, error } = await query;
-      console.log('Ranking Supabase data:', data);
-      console.log('Ranking Supabase error:', error);
-
-      if (error) {
-        setUsers([]);
-        setLoading(false);
-        return;
-      }
-
-      // Map user_games count and avatar url
-      const mapped = data.map((u: any) => ({
-        id: u.id,
-        userName: u.tag,
-        avatarUrl: u.avatars?.url || null,
-        mmorpgLevel: u.level,
-        totalGamesAdded: u.user_games?.[0]?.count || 0,
-        countryCode: u.country_code,
-      }));
-      setUsers(mapped);
-      setLoading(false);
+    if (filterCountry !== 'all') {
+      query = query.eq('country_code', filterCountry);
     }
-    fetchUsers();
-  }, [filterCountry]);
+
+    const { data, error } = await query;
+    if (error) {
+      setUsers([]);
+      setLoading(false);
+      return;
+    }
+    const mapped = data.map((u: any) => ({
+      id: u.id,
+      userName: u.tag,
+      avatarUrl: u.avatars?.url || null,
+      mmorpgLevel: u.level,
+      totalGamesAdded: u.user_games?.[0]?.count || 0,
+      countryCode: u.country_code,
+    }));
+    setUsers(mapped);
+    setLoading(false);
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchUsers();
+    }, [filterCountry])
+  );
 
   // Sorting
   const sortedUsers = useMemo(() => {
