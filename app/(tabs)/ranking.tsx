@@ -1,32 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, 
-         Modal, Image, ActivityIndicator } from 'react-native';
+         Modal, Image, ActivityIndicator, FlatList } from 'react-native';
 import { Trophy, Gamepad2, ChevronDown } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
 import { supabase } from '@/lib/supabase';
-
-const countryFlags: { [key: string]: string } = {
-  'US': '🇺🇸',
-  'BR': '🇧🇷',
-  'JP': '🇯🇵',
-  'DE': '🇩🇪',
-  'FR': '🇫🇷',
-  'UK': '🇬🇧',
-  'CA': '🇨🇦',
-  'AU': '🇦🇺'
-};
-
-const countryNames: { [key: string]: string } = {
-  'US': 'United States',
-  'BR': 'Brazil',
-  'JP': 'Japan',
-  'DE': 'Germany',
-  'FR': 'France',
-  'UK': 'United Kingdom',
-  'CA': 'Canada',
-  'AU': 'Australia'
-};
+import countryFlags from '@/utils/countryFlags';
 
 export default function RankingScreen() {
   const router = useRouter();
@@ -35,10 +14,17 @@ export default function RankingScreen() {
   const [filterCountry, setFilterCountry] = useState<string>('all');
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [countries, setCountries] = useState<{ countrycode: string; countryname: string }[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const PAGE_SIZE = 25;
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (reset = false) => {
     setLoading(true);
+    if (reset) setHasMore(true);
+
+    console.log('Buscando usuários:', { page, filterCountry });
     let query = supabase
       .from('users')
       .select(`
@@ -50,7 +36,8 @@ export default function RankingScreen() {
         avatars (
           url
         )
-      `);
+      `)
+      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
     if (filterCountry !== 'all') {
       query = query.eq('country_code', filterCountry);
@@ -58,25 +45,35 @@ export default function RankingScreen() {
 
     const { data, error } = await query;
     if (error) {
-      setUsers([]);
+      if (reset) setUsers([]);
       setLoading(false);
+      setHasMore(false);
       return;
     }
-    const mapped = data.map((u: any) => ({
+
+    const mapped = (data || []).map((u: any) => ({
       id: u.id,
       userName: u.tag,
       avatarUrl: u.avatars?.url || null,
       mmorpgLevel: u.level,
       totalGamesAdded: u.user_games?.[0]?.count || 0,
-      countryCode: u.country_code,
+      countrycode: u.country_code,
     }));
-    setUsers(mapped);
+
+    if (reset) {
+      setUsers(mapped);
+    } else {
+      setUsers(prev => [...prev, ...mapped]);
+    }
+    setHasMore(mapped.length === PAGE_SIZE);
     setLoading(false);
   };
 
   useFocusEffect(
     React.useCallback(() => {
-      fetchUsers();
+      setPage(0);
+      setUsers([]);
+      setHasMore(true); 
     }, [filterCountry])
   );
 
@@ -92,7 +89,7 @@ export default function RankingScreen() {
           if (b.totalGamesAdded !== a.totalGamesAdded) return b.totalGamesAdded - a.totalGamesAdded;
           return b.mmorpgLevel - a.mmorpgLevel;
         case 'country':
-          const countryCompare = a.countryCode.localeCompare(b.countryCode);
+          const countryCompare = a.countrycode.localeCompare(b.countrycode);
           if (countryCompare !== 0) return countryCompare;
           return b.mmorpgLevel - a.mmorpgLevel;
         default:
@@ -103,13 +100,36 @@ export default function RankingScreen() {
 
   // Get unique countries for filter
   const availableCountries = useMemo(() => {
-    const countries = [...new Set(users.map(u => u.countryCode).filter(Boolean))];
+    const countries = [...new Set(users.map(u => u.countrycode).filter(Boolean))];
     return countries.sort();
   }, [users]);
 
   const handleUserPress = (rankUser: any) => {
     router.push(`/profile/${rankUser.userName}`);
   };
+
+  const handleLoadMore = () => {
+    if (!loading && hasMore) {
+      setPage(prev => prev + 1);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers(page === 0); // reset se for página 0
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, filterCountry]);
+
+  useEffect(() => {
+    const fetchCountries = async () => {
+      const { data, error } = await supabase
+        .from('countries')
+        .select('countrycode, countryname')
+        .order('countryname', { ascending: true });
+      console.log('Países do banco:', data);
+      if (!error && data) setCountries([{ countrycode: 'all', countryname: 'All countries' }, ...data]);
+    };
+    fetchCountries();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -161,7 +181,9 @@ export default function RankingScreen() {
             onPress={() => setShowCountryDropdown(!showCountryDropdown)}
           >
             <Text style={styles.dropdownText}>
-              {filterCountry === 'all' ? 'All countries' : countryNames[filterCountry] || filterCountry}
+              {filterCountry === 'all'
+                ? 'All countries'
+                : countries.find(c => c.countrycode === filterCountry)?.countryname || filterCountry}
             </Text>
             <ChevronDown 
               size={20} 
@@ -184,28 +206,22 @@ export default function RankingScreen() {
             >
               <View style={styles.dropdownModal}>
                 <ScrollView style={styles.dropdownList}>
-                  <TouchableOpacity
-                    style={[styles.dropdownItem, filterCountry === 'all' && styles.dropdownItemSelected]}
-                    onPress={() => {
-                      setFilterCountry('all');
-                      setShowCountryDropdown(false);
-                    }}
-                  >
-                    <Text style={[styles.dropdownItemText, filterCountry === 'all' && styles.dropdownItemTextSelected]}>
-                      🌍 All countries
-                    </Text>
-                  </TouchableOpacity>
-                  {availableCountries.map((country) => (
+                  {countries.map((country) => (
                     <TouchableOpacity
-                      key={country}
-                      style={[styles.dropdownItem, filterCountry === country && styles.dropdownItemSelected]}
+                      key={country.countrycode}
+                      style={[styles.dropdownItem, filterCountry === country.countrycode && styles.dropdownItemSelected]}
                       onPress={() => {
-                        setFilterCountry(country);
+                        setFilterCountry(country.countrycode);
                         setShowCountryDropdown(false);
                       }}
                     >
-                      <Text style={[styles.dropdownItemText, filterCountry === country && styles.dropdownItemTextSelected]}>
-                        {countryFlags[country]} {countryNames[country] || country}
+                      <Text style={[
+                        styles.dropdownItemText,
+                        filterCountry === country.countrycode && styles.dropdownItemTextSelected
+                      ]}>
+                        {country.countrycode === 'all'
+                          ? 'All countries'
+                          : `${countryFlags[country.countrycode] || ''} ${country.countryname}`}
                       </Text>
                     </TouchableOpacity>
                   ))}
@@ -217,64 +233,81 @@ export default function RankingScreen() {
       </View>
 
       {/* Ranking List */}
-      {loading ? (
-        <ActivityIndicator size="large" color="#8B5CF6" style={{ marginTop: 32 }} />
-      ) : (
-        <ScrollView style={styles.rankingList} showsVerticalScrollIndicator={false}>
-          {sortedUsers.map((rankUser, index) => (
-            <View
-              key={rankUser.id}
-              style={styles.rankingItemContainer}
+      <FlatList
+        data={sortedUsers}
+        keyExtractor={item => item.id}
+        renderItem={({ item, index }) => (
+          <View
+            key={item.id}
+            style={styles.rankingItemContainer}
+          >
+            <TouchableOpacity
+              style={[
+                styles.rankingItem,
+                item.id === user?.id && styles.currentUserItem
+              ]}
+              onPress={() => handleUserPress(item)}
+              activeOpacity={0.7}
             >
-              <TouchableOpacity
-                style={[
-                  styles.rankingItem,
-                  rankUser.id === user?.id && styles.currentUserItem
-                ]}
-                onPress={() => handleUserPress(rankUser)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.rankingPosition}>
-                  <Text style={styles.positionNumber}>#{index + 1}</Text>
+              <View style={styles.rankingPosition}>
+                <Text style={styles.positionNumber}>#{index + 1}</Text>
+              </View>
+
+              {item.avatarUrl ? (
+                <Image
+                  source={{ uri: item.avatarUrl }}
+                  style={styles.avatar}
+                />
+              ) : (
+                <View style={[styles.avatar, { backgroundColor: '#8B5CF6' }]}>
+                  <Text style={styles.avatarText}>{item.userName?.charAt(0).toUpperCase() || 'U'}</Text>
+                </View>
+              )}
+
+              <View style={styles.userInfo}>
+                <View style={styles.userHeader}>
+                  <Text style={[styles.userName, item.id === user?.id && styles.currentUserName]}>
+                    {item.userName}
+                  </Text>
+                  <Text style={styles.countryFlag}>
+                    {countryFlags[item.countrycode]}
+                  </Text>
                 </View>
 
-                {rankUser.avatarUrl ? (
-                  <Image
-                    source={{ uri: rankUser.avatarUrl }}
-                    style={styles.avatar}
-                  />
-                ) : (
-                  <View style={[styles.avatar, { backgroundColor: '#8B5CF6' }]}>
-                    <Text style={styles.avatarText}>{rankUser.userName?.charAt(0).toUpperCase() || 'U'}</Text>
+                <View style={styles.userStats}>
+                  <View style={styles.statItem}>
+                    <Trophy size={14} color="#FFD700" />
+                    <Text style={styles.statText}>Level {item.mmorpgLevel}</Text>
                   </View>
-                )}
-
-                <View style={styles.userInfo}>
-                  <View style={styles.userHeader}>
-                    <Text style={[styles.userName, rankUser.id === user?.id && styles.currentUserName]}>
-                      {rankUser.userName}
-                    </Text>
-                    <Text style={styles.countryFlag}>
-                      {countryFlags[rankUser.countryCode]}
-                    </Text>
-                  </View>
-
-                  <View style={styles.userStats}>
-                    <View style={styles.statItem}>
-                      <Trophy size={14} color="#FFD700" />
-                      <Text style={styles.statText}>Level {rankUser.mmorpgLevel}</Text>
-                    </View>
-                    <View style={styles.statItem}>
-                      <Gamepad2 size={14} color="#8B5CF6" />
-                      <Text style={styles.statText}>{rankUser.totalGamesAdded} games</Text>
-                    </View>
+                  <View style={styles.statItem}>
+                    <Gamepad2 size={14} color="#8B5CF6" />
+                    <Text style={styles.statText}>{item.totalGamesAdded} games</Text>
                   </View>
                 </View>
-              </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </View>
+        )}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          loading ? (
+            <ActivityIndicator size="large" color="#8B5CF6" />
+          ) : hasMore ? (
+            <View style={{ alignItems: 'center', padding: 16 }}>
+              <Text style={{ color: '#8B5CF6', fontSize: 14 }}>
+                Deslize para baixo para carregar mais usuários...
+              </Text>
             </View>
-          ))}
-        </ScrollView>
-      )}
+          ) : (
+            <View style={{ alignItems: 'center', padding: 16 }}>
+              <Text style={{ color: '#6b7280', fontSize: 14 }}>
+                All data already loaded.
+              </Text>
+            </View>
+          )
+        }
+      />
     </View>
   );
 }
