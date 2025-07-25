@@ -41,7 +41,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="noticias"
+        name="news"
         options={{
           title: 'News',
           tabBarIcon: ({ size, color }) => (

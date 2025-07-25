@@ -105,7 +105,7 @@ export default function RankingScreen() {
   }, [users]);
 
   const handleUserPress = (rankUser: any) => {
-    router.push(`/profile/${rankUser.userName}`);
+    router.push(`/profile/${rankUser.id}`);
   };
 
   const handleLoadMore = () => {

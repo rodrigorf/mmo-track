@@ -133,13 +133,13 @@ export default function SelectAvatarScreen() {
       Alert.alert(
         'Success!',
         selectedAvatar.is_premium 
-          ? `Avatar comprado e equipado! Você gastou ${selectedAvatar.coin_price} moedas.`
-          : 'Avatar equipado com sucesso!',
+          ? `Avatar purchased and equipped! You spent ${selectedAvatar.coin_price} coins.`
+          : 'Avatar equipped successfully!',
         [{ text: 'OK', onPress: () => router.back() }]
       );
 
     } catch (error) {
-      console.error('Erro inesperado:', error);
+      console.error('Unexpected error:', error);
       Alert.alert('Error', 'Something went wrong. Please try again.');
       setPurchasing(false);
     }

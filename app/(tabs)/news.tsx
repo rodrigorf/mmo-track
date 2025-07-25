@@ -21,7 +21,7 @@ type Article = {
   description: string;
 };
 
-export default function NoticiasScreen() {
+export default function NewsScreen() {
   const { addXP } = useUserStore();
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
