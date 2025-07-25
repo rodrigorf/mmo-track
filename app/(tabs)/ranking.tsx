@@ -24,7 +24,6 @@ export default function RankingScreen() {
     setLoading(true);
     if (reset) setHasMore(true);
 
-    console.log('Buscando usuários:', { page, filterCountry });
     let query = supabase
       .from('users')
       .select(`
@@ -74,6 +73,7 @@ export default function RankingScreen() {
       setPage(0);
       setUsers([]);
       setHasMore(true); 
+      fetchUsers(true);
     }, [filterCountry])
   );
 
@@ -115,9 +115,9 @@ export default function RankingScreen() {
   };
 
   useEffect(() => {
-    fetchUsers(page === 0); // reset se for página 0
+    if (page > 0) fetchUsers(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, filterCountry]);
+  }, [page]);
 
   useEffect(() => {
     const fetchCountries = async () => {
@@ -125,7 +125,6 @@ export default function RankingScreen() {
         .from('countries')
         .select('countrycode, countryname')
         .order('countryname', { ascending: true });
-      console.log('Países do banco:', data);
       if (!error && data) setCountries([{ countrycode: 'all', countryname: 'All countries' }, ...data]);
     };
     fetchCountries();
@@ -306,6 +305,17 @@ export default function RankingScreen() {
               </Text>
             </View>
           )
+        }
+        ListEmptyComponent={
+          !loading
+            ? (
+              <View style={{ alignItems: 'center', padding: 32 }}>
+                <Text style={{ color: '#8B5CF6', fontSize: 16, textAlign: 'center' }}>
+                  No users found for the selected country.
+                </Text>
+              </View>
+            )
+            : null
         }
       />
     </View>
