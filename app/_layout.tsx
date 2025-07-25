@@ -11,16 +11,17 @@ import useFrameworkReady from '@/hooks/useFrameworkReady'
 ExpoSplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  console.log('RootLayout rendered');
   const [appIsReady, setAppIsReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
-  const { isReady } = useFrameworkReady();
+  //const { isReady } = useFrameworkReady();
 
   useEffect(() => {
     setTimeout(() => {
       setAppIsReady(true);
     }, 3000);
-  }, [appIsReady]);
+  }, []);
 
   const onSplashFinish = async () => {
     setShowSplash(false);

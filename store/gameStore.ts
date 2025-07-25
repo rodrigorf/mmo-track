@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 interface Game {
+  id?: string;
   name: string;
   level: number;
   status: string;
@@ -28,14 +29,16 @@ export const useGameStore = create<GameStore>((set) => ({
       return { userGames: updatedGames };
     } else {
       // Add new game
-      return { userGames: [...state.userGames, game] };
+      return { userGames: [...state.userGames, { ...game, id: game.id }] };
     }
   }),
   updateGameLevel: (index, newLevel) => set((state) => {
     const updatedGames = [...state.userGames];
-    if (updatedGames[index]) {
-      updatedGames[index].level = newLevel;
-    }
+    updatedGames[index] = {
+      ...updatedGames[index],
+      level: newLevel,
+      id: updatedGames[index].id,
+    };
     return { userGames: updatedGames };
   }),
   removeGame: (index) => set((state) => ({

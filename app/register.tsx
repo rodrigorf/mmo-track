@@ -117,9 +117,9 @@ export default function RegisterScreen() {
       coins: 0,
       lastLoginDate: null,
     });
-
+    
     Alert.alert('Success!', 'Account created successfully!', [
-      { text: 'OK', onPress: () => router.replace('/(tabs)') }
+      { text: 'OK', onPress: () => router.replace('/') }
     ]);
   };
 

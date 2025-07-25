@@ -16,8 +16,8 @@ import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
-  const logic = useHomeLogic();
 
+  const logic = useHomeLogic();
   const { user, userGames } = logic;
   const { 
     showAvatarModal, setShowAvatarModal, showEditGameModal, setShowEditGameModal, 
@@ -86,19 +86,21 @@ export default function HomeScreen() {
               <Star size={16} color="#fbbf24" />
               <Text style={styles.levelText}>Progress to Level {(user?.level || 1) + 1}</Text>
             </View>
-            <Text style={styles.xpText}>{user?.total_xp || 0} / {getNextLevelXP()} XP</Text>
+            <Text style={styles.xpText}>
+              {user?.total_xp || 0} / {getNextLevelXP(user?.level || 1)} XP
+            </Text>
           </View>
           <View style={styles.xpBarContainer}>
             <View style={styles.xpBarBackground} />
             <LinearGradient
               colors={['#10b981', '#34d399']}
-              style={[styles.xpBar, { width: `${Math.min(getXPProgress(), 100)}%` }]}
+              style={[styles.xpBar, { width: `${Math.min(getXPProgress(user?.level || 1, user?.total_xp || 0), 100)}%` }]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
             />
           </View>
           <Text style={styles.xpPercentage}>
-            {isNaN(getXPProgress()) ? '0' : Math.round(getXPProgress())}% complete
+            {isNaN(getXPProgress(user?.level || 1, user?.total_xp || 0)) ? '0' : Math.round(getXPProgress(user?.level || 1, user?.total_xp || 0))}% complete
           </Text>
         </View>
       </LinearGradient>

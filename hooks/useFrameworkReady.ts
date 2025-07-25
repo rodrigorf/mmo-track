@@ -7,6 +7,7 @@ declare global {
 }
 
 export default function useFrameworkReady() {
+  console.log('useFrameworkReady called');
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
