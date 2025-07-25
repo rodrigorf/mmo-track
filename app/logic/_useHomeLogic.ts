@@ -284,37 +284,46 @@ export function useHomeLogic() {
 
   // Check daily reward and first access
   useEffect(() => {
-    console.log('useEffect: check daily reward');
+    // Daily reward usando campo customizado 'last_login_at'
     async function checkFirstAccessToday() {
       if (!user?.id || hasCheckedDailyReward.current) return;
       hasCheckedDailyReward.current = true;
 
-      const { data, error } = await supabase.auth.getUser();
+      // Busca o campo customizado do usuário
+      const { data, error } = await supabase
+        .from('users')
+        .select('last_login_at')
+        .eq('id', user.id)
+        .single();
       if (error) {
-        console.log('Erro ao buscar usuário autenticado:', error);
+        console.log('Error last_login_at:', error);
         return;
       }
-      const lastSignInAt = data.user?.last_sign_in_at;
-      if (!lastSignInAt) return;
-
-      const lastLoginDate = new Date(lastSignInAt);
+      const lastRewardAt = data?.last_login_at;
       const today = new Date();
-      const isSameDay =
-        lastLoginDate.getDate() === today.getDate() &&
-        lastLoginDate.getMonth() === today.getMonth() &&
-        lastLoginDate.getFullYear() === today.getFullYear();
+      let isSameDay = false;
+      if (lastRewardAt) {
+        const lastRewardDate = new Date(lastRewardAt);
+        isSameDay =
+          lastRewardDate.getDate() === today.getDate() &&
+          lastRewardDate.getMonth() === today.getMonth() &&
+          lastRewardDate.getFullYear() === today.getFullYear();
+      }
 
       if (!isSameDay) {
         addXP(10);
         addCoins(1);
         await supabase
           .from('users')
-          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .update({
+            total_coins: (user.total_coins || 0) + 1,
+            last_login_at: today.toISOString(),
+          })
           .eq('id', user.id);
 
         setCoinRewardData({
           amount: 1,
-          reason: 'primeiro acesso do dia',
+          reason: 'first access of the day',
           title: 'Daily Reward!',
         });
 
@@ -407,7 +416,7 @@ export function useHomeLogic() {
 
         setCoinRewardData({
           amount: 1,
-          reason: 'primeiro acesso do dia',
+          reason: 'first access of the day',
           title: 'Daily Reward!',
         });
 
