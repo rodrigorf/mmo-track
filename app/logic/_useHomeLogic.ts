@@ -5,8 +5,17 @@ import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import Toast from 'react-native-toast-message';
+import {
+  getNextLevelXP,
+  getXPProgress,
+  getStatusColor,
+  getStatusLabel,
+  getLevelTitle,
+  getLevelColor,
+} from './gameUtils';
 
 export function useHomeLogic() {
+
   const router = useRouter();
   const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
   const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
@@ -34,9 +43,9 @@ export function useHomeLogic() {
   const [levelUpAnimation] = useState(new Animated.Value(0));
   const [sparkleAnimation] = useState(new Animated.Value(0));
   const hasCheckedDailyReward = useRef(false);
+  const lastGamesRef = useRef<string>('');
 
   // Constantes
-  const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
   const statusOptions = [
     'Currently Playing',
     'Already Played',
@@ -48,15 +57,17 @@ export function useHomeLogic() {
     'Want to Play': 'WantToPlay',
   };
 
-  // Redireciona se não estiver logado
+  // Redirects if not logged in
+  const hasRedirected = useRef(false);
   useEffect(() => {
-    if (!user?.id) {
-      router.replace('/');
+    if (!user?.id && !hasRedirected.current) {
+      hasRedirected.current = true;
     }
-  }, [user]);
+  }, [user?.id]);
 
   // Inicializa animações para cada game
   useEffect(() => {
+    console.log('[1] -> useEffect: init animations');
     const animations: { [key: number]: Animated.Value } = {};
     userGames.forEach((_, index) => {
       animations[index] = new Animated.Value(0);
@@ -66,9 +77,11 @@ export function useHomeLogic() {
 
   // Busca games do usuário no Supabase
   useEffect(() => {
+    console.log('[2] -> useEffect: fetch user games');
+    console.log('[3] ->  Supabase fetch user id:', user.id);
+
     async function fetchUserGames() {
       if (!user?.id) return;
-      
       const { data, error } = await supabase
         .from('user_games')
         .select(`
@@ -82,28 +95,36 @@ export function useHomeLogic() {
         return;
       }
 
+      console.log('[4] ->  Supabase fetch user data:', data);
       const games = (data || []).map((row) => ({
         id: row.game_id,
         name: row.game?.name,
         image: row.game?.thumbnail,
         level: row.game_level,
         status: row.status,
+        addedDate: row.addedDate || row.created_at || new Date().toISOString(), 
       }));
 
-      setUserGames(games);
+      console.log('[5] ->  Supabase fetch user games:', games);
+      const gamesString = JSON.stringify(games);
+      if (lastGamesRef.current !== gamesString) {
+        lastGamesRef.current = gamesString;
+        
+        setUserGames(games);
+      }
     }
 
     fetchUserGames();
-  }, [user]);
+  }, [user?.id]); // <-- Corrija a dependência aqui!
 
-  // Handlers
-  const handleBlogClick = (title: string) => {
-    const levelUpInfo = addXP(10);
-    if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
-    }
-    Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
-  };
+  // TODO
+  // const handleBlogClick = (title: string) => {
+  //   const levelUpInfo = addXP(10);
+  //   if (levelUpInfo.leveledUp) {
+  //     showLevelUpReward(levelUpInfo.levelsGained);
+  //   }
+  //   Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
+  // };
 
   const handleGameClick = (gameIndex: number) => {
     const game = userGames[gameIndex];
@@ -128,6 +149,7 @@ export function useHomeLogic() {
     }
 
     const game = userGames[selectedGameIndex];
+    console.log('@@@ userGames[selectedGameIndex]:', game);
     const updatedGame = {
       ...game,
       level,
@@ -194,6 +216,8 @@ export function useHomeLogic() {
 
   const handleLevelUp = async (gameIndex: number) => {
     const game = userGames[gameIndex];
+    console.log('@@@ Supabase update user:', user);
+    console.log('@@@ Supabase update game:', game);
 
     // Trigger animation
     if (levelUpAnimations[gameIndex]) {
@@ -219,6 +243,7 @@ export function useHomeLogic() {
       .eq('game_id', game.id);
 
     if (error) {
+      console.log('Supabase update error:', error);
       Toast.show({
         type: 'error',
         text1: 'Erro',
@@ -252,59 +277,67 @@ export function useHomeLogic() {
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} agora está no nível ${game.level + 1}! +20 XP`,
+      text2: `${game.name} is now at level ${game.level + 1}! +20 XP`,
       position: 'bottom',
     });
   };
 
-  // Utilitários
-  const getNextLevelXP = () => {
-    const currentLevel = user?.level || 1;
-    return levelThresholds[currentLevel - 1] || levelThresholds[levelThresholds.length - 1];
-  };
+  // Check daily reward and first access
+  useEffect(() => {
+    console.log('useEffect: check daily reward');
+    async function checkFirstAccessToday() {
+      if (!user?.id || hasCheckedDailyReward.current) return;
+      hasCheckedDailyReward.current = true;
 
-  const getXPProgress = () => {
-    const nextLevelXP = getNextLevelXP();
-    const currentXP = user?.total_xp || 0;
-    return nextLevelXP ? (currentXP / nextLevelXP) * 100 : 0;
-  };
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.log('Erro ao buscar usuário autenticado:', error);
+        return;
+      }
+      const lastSignInAt = data.user?.last_sign_in_at;
+      if (!lastSignInAt) return;
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Playing':
-        return '#10b981';      // Verde
-      case 'AlreadyPlayed':
-        return '#3b82f6';      // Azul
-      case 'WantToPlay':
-        return '#f59e0b';      // Amarelo
-      case 'Dropped':
-        return '#ef4444';      // Vermelho (opcional)
-      default:
-        return '#6b7280';      // Cinza
+      const lastLoginDate = new Date(lastSignInAt);
+      const today = new Date();
+      const isSameDay =
+        lastLoginDate.getDate() === today.getDate() &&
+        lastLoginDate.getMonth() === today.getMonth() &&
+        lastLoginDate.getFullYear() === today.getFullYear();
+
+      if (!isSameDay) {
+        addXP(10);
+        addCoins(1);
+        await supabase
+          .from('users')
+          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .eq('id', user.id);
+
+        setCoinRewardData({
+          amount: 1,
+          reason: 'primeiro acesso do dia',
+          title: 'Daily Reward!',
+        });
+
+        setTimeout(() => {
+          setShowCoinReward(true);
+          Animated.sequence([
+            Animated.timing(coinAnimation, {
+              toValue: 1,
+              duration: 600,
+              useNativeDriver: false,
+            }),
+            Animated.timing(coinAnimation, {
+              toValue: 0,
+              duration: 400,
+              useNativeDriver: false,
+            }),
+          ]).start();
+        }, 1000);
+      }
     }
-  };
 
-  const handleAvatarPress = () => {
-    router.push('/edit-profile');
-  };
-
-  const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'MMO Legend';
-    if (level >= 12) return 'World Master';
-    if (level >= 9) return 'Epic Veteran';
-    if (level >= 6) return 'Experienced Adventurer';
-    if (level >= 3) return 'Explorer';
-    return 'Novice';
-  };
-
-  const getLevelColor = (level: number) => {
-    if (level >= 15) return '#fbbf24'; // Gold
-    if (level >= 12) return '#a855f7'; // Purple
-    if (level >= 9) return '#3b82f6'; // Blue
-    if (level >= 6) return '#10b981'; // Green
-    if (level >= 3) return '#f59e0b'; // Orange
-    return '#6b7280'; // Gray
-  };
+    checkFirstAccessToday();
+  }, [user?.id]);
 
   const showLevelUpReward = async (levelsGained: number) => {
     const coinsEarned = levelsGained * 5;
@@ -399,6 +432,10 @@ export function useHomeLogic() {
     checkFirstAccessToday();
   }, [user?.id]);
 
+  const handleAvatarPress = () => {
+    router.push('/edit-profile');
+  };
+
   return {
     // Stores
     user,
@@ -425,17 +462,20 @@ export function useHomeLogic() {
     levelUpData,
     levelUpAnimation,
     sparkleAnimation,
+
     // Handlers
-    handleBlogClick,
+    //handleBlogClick,
     handleGameClick,
     handleSaveGameEdit,
     handleRemoveGame,
     handleLevelUp,
     handleAvatarPress,
+
     // Utils
     getNextLevelXP,
     getXPProgress,
     getStatusColor,
+    getStatusLabel,
     getLevelTitle,
     getLevelColor,
     showLevelUpReward,

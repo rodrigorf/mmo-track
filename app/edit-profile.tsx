@@ -43,22 +43,22 @@ export default function EditProfileScreen() {
 
   const handleSaveProfile = async () => {
     if (!username.trim()) {
-      Alert.alert('Erro', 'O nome de usuário não pode estar vazio.');
+      Alert.alert('Error', 'Username cannot be empty.');
       return;
     }
 
     if (username.trim().length < 3) {
-      Alert.alert('Erro', 'O nome de usuário deve ter pelo menos 3 caracteres.');
+      Alert.alert('Error', 'Username must be at least 3 characters.');
       return;
     }
 
     if (username.trim().length > 20) {
-      Alert.alert('Erro', 'O nome de usuário não pode ter mais de 20 caracteres.');
+      Alert.alert('Error', 'Username cannot be more than 20 characters.');
       return;
     }
 
     if (!user?.id) {
-      Alert.alert('Erro', 'Usuário não encontrado. Faça login novamente.');
+      Alert.alert('Error', 'User not found. Please log in again.');
       return;
     }
 
@@ -72,8 +72,8 @@ export default function EditProfileScreen() {
 
     if (error) {
       setIsLoading(false);
-      Alert.alert('Erro', 'Não foi possível atualizar o nome de usuário. Tente novamente.');
-      console.error('Erro ao atualizar perfil:', error);
+      Alert.alert('Error', 'Unable to update username. Please try again.');
+      console.error('Error updating profile:', error);
       return;
     }
 
@@ -83,7 +83,7 @@ export default function EditProfileScreen() {
     });
 
     setIsLoading(false);
-    Alert.alert('Sucesso!', 'Perfil atualizado com sucesso!', [
+    Alert.alert('Success!', 'Profile updated successfully!', [
       { text: 'OK', onPress: () => router.back() }
     ]);
   };
@@ -120,7 +120,7 @@ export default function EditProfileScreen() {
                     source={{ uri: user.avatar_url }} 
                     style={styles.avatarPreview}
                     onError={() => {
-                      console.log('Falha ao carregar imagem do avatar');
+                      console.log('Failed to load avatar image');
                     }}
                   />
                 ) : (
@@ -173,7 +173,7 @@ export default function EditProfileScreen() {
                     <Image 
                       source={{ uri: user.avatar_url }} 
                       style={styles.previewAvatar}
-                      onError={() => console.log('Erro no preview do avatar')}
+                      onError={() => console.log('Failed to load avatar preview')}
                     />
                   ) : (
                     <View style={[styles.previewAvatar, { backgroundColor: getLevelColor(user?.level || 1) }]}>

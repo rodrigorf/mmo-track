@@ -32,7 +32,12 @@ export const useUserStore = create<UserStore>((set, get) => ({
     total_coins: 0,
     lastLoginDate: null,
   },
-  setUser: (user) => set({ user }),
+  setUser: (user) => set((state) => {
+    if (JSON.stringify(state.user) !== JSON.stringify(user)) {
+      return { user };
+    }
+    return state;
+  }),
   logout: () => set({
     user: {
       tag: 'User',

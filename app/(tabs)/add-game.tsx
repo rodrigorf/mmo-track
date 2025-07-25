@@ -88,14 +88,14 @@ export default function AddGameScreen() {
               addGame({
                 name: selectedGame.name,
                 level,
-                status: gameStatus,
+                status: statusMap[gameStatus as keyof typeof statusMap],
                 image: selectedGame.image,
                 addedDate: new Date(),
               });
               // Update in UserGames table
               supabase
                 .from('user_games')
-                .update({ level, status: statusMap[gameStatus] })
+                .update({ level, status: statusMap[gameStatus as keyof typeof statusMap]})
                 .eq('user_id', user.id)
                 .eq('game_id', selectedGame.id)
                 .then(() => {
@@ -109,6 +109,7 @@ export default function AddGameScreen() {
       );
     } else {
       addGame({
+        id: selectedGame.id,
         name: selectedGame.name,
         level,
         status: gameStatus,
@@ -116,12 +117,13 @@ export default function AddGameScreen() {
         addedDate: new Date(),
       });
 
-      console.log({
+      console.log("ADD-GAME data:", {
         user_id: user.id,
         game_id: selectedGame.id,
         level,
         status: gameStatus,
       });
+
       // Insert into UserGames table
       const { error } = await supabase
         .from('user_games')
