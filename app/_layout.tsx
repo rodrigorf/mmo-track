@@ -15,8 +15,6 @@ export default function RootLayout() {
   const [appIsReady, setAppIsReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
 
-  //const { isReady } = useFrameworkReady();
-
   useEffect(() => {
     setTimeout(() => {
       setAppIsReady(true);

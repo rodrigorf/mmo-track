@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -13,12 +13,45 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Share2, Trophy, Star, Target, Coins, Gamepad2 } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
+import { supabase } from '@/lib/supabase';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { userId } = useLocalSearchParams();
-  const { user } = useUserStore();
-  const { userGames } = useGameStore();
+  console.log('ProfileScreen userId:', userId);
+
+  const [profile, setProfile] = useState<any>(null);
+  const [games, setGames] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      setLoading(true);
+
+      // Busca dados do usuário
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('id, tag, level, total_xp, total_coins')
+        .eq('id', userId)
+        .single();
+
+      // Busca MMOs do usuário
+      const { data: gamesData, error: gamesError } = await supabase
+        .from('user_games')
+        .select('game_id, game_level, status, game:games(name)')
+        .eq('user_id', userId);
+      
+      console.log('ProfileScreen userId:', userId);
+      console.log('Supabase userError:', userError);
+      console.log('Supabase userData:', userData);
+
+      if (!userError && userData) setProfile(userData);
+      if (!gamesError && gamesData) setGames(gamesData);
+
+      setLoading(false);
+    };
+    if (userId) fetchProfile();
+  }, [userId]);
 
   const getLevelTitle = (level: number) => {
     if (level >= 15) return 'MMO Legend';
@@ -54,20 +87,36 @@ export default function ProfileScreen() {
   const handleShare = async () => {
     try {
       const shareMessage = `🎮 Check out my MMOTrack profile!\n\n` +
-        `🏆 Level ${user.level} ${getLevelTitle(user.level)}\n` +
-        `⭐ ${user.xp} Total XP\n` +
-        `🪙 ${user.coins} Gold Coins\n` +
-        `🎯 ${userGames.length} MMOs tracked\n\n` +
+        `🏆 Level ${profile.level} ${getLevelTitle(profile.level)}\n` +
+        `⭐ ${profile.total_xp} Total XP\n` +
+        `🪙 ${profile.total_coins} Gold Coins\n` +
+        `🎯 ${games.length} MMOs tracked\n\n` +
         `Track your MMO progress with MMOTrack!`;
 
       await Share.share({
         message: shareMessage,
-        title: `${user.tag}'s MMOTrack Profile`,
+        title: `${profile.tag}'s MMOTrack Profile`,
       });
     } catch (error) {
       Alert.alert('Error', 'Could not share profile');
     }
   };
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ textAlign: 'center', marginTop: 40 }}>Loading profile...</Text>
+      </View>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ textAlign: 'center', marginTop: 40 }}>User not found.</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -100,11 +149,11 @@ export default function ProfileScreen() {
             colors={['#8b5cf6', '#7c3aed']}
             style={styles.profileHeader}
           >
-            <View style={[styles.avatar, { backgroundColor: getLevelColor(user.level) }]}>
-              <Text style={styles.avatarText}>{user.tag.charAt(0).toUpperCase()}</Text>
+            <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level) }]}>
+              <Text style={styles.avatarText}>{profile.tag.charAt(0).toUpperCase()}</Text>
             </View>
-            <Text style={styles.userName}>{user.tag}</Text>
-            <Text style={styles.userTitle}>{getLevelTitle(user.level)}</Text>
+            <Text style={styles.userName}>{profile.tag}</Text>
+            <Text style={styles.userTitle}>{getLevelTitle(profile.level)}</Text>
           </LinearGradient>
 
           {/* Stats Grid */}
@@ -114,7 +163,7 @@ export default function ProfileScreen() {
                 <View style={styles.statIcon}>
                   <Trophy size={24} color="#8b5cf6" />
                 </View>
-                <Text style={styles.statNumber}>{user.level}</Text>
+                <Text style={styles.statNumber}>{profile.level}</Text>
                 <Text style={styles.statLabel}>Level</Text>
               </View>
 
@@ -122,7 +171,7 @@ export default function ProfileScreen() {
                 <View style={styles.statIcon}>
                   <Star size={24} color="#fbbf24" />
                 </View>
-                <Text style={styles.statNumber}>{user.xp}</Text>
+                <Text style={styles.statNumber}>{profile.total_xp}</Text>
                 <Text style={styles.statLabel}>Total XP</Text>
               </View>
 
@@ -130,7 +179,7 @@ export default function ProfileScreen() {
                 <View style={styles.statIcon}>
                   <Coins size={24} color="#f59e0b" />
                 </View>
-                <Text style={styles.statNumber}>{user.coins}</Text>
+                <Text style={styles.statNumber}>{profile.total_coins}</Text>
                 <Text style={styles.statLabel}>Gold Coins</Text>
               </View>
 
@@ -138,7 +187,7 @@ export default function ProfileScreen() {
                 <View style={styles.statIcon}>
                   <Target size={24} color="#10b981" />
                 </View>
-                <Text style={styles.statNumber}>{userGames.length}</Text>
+                <Text style={styles.statNumber}>{games.length}</Text>
                 <Text style={styles.statLabel}>MMOs</Text>
               </View>
             </View>
@@ -146,18 +195,18 @@ export default function ProfileScreen() {
         </View>
 
         {/* Games Section */}
-        {userGames.length > 0 && (
+        {games.length > 0 && (
           <View style={styles.gamesSection}>
-            <Text style={styles.sectionTitle}>My MMOs</Text>
+            <Text style={styles.sectionTitle}>MMOs</Text>
             <View style={styles.gamesList}>
-              {userGames.map((game, index) => (
+              {games.map((game, index) => (
                 <View key={index} style={styles.gameCard}>
                   <View style={styles.gameInfo}>
-                    <Text style={styles.gameName}>{game.name}</Text>
+                    <Text style={styles.gameName}>{game.game?.name}</Text>
                     <View style={styles.gameDetails}>
                       <View style={styles.levelBadge}>
                         <Gamepad2 size={14} color="#8b5cf6" />
-                        <Text style={styles.gameLevel}>Level {game.level}</Text>
+                        <Text style={styles.gameLevel}>Level {game.game_level}</Text>
                       </View>
                       <View style={[styles.statusBadge, { backgroundColor: getStatusColor(game.status) + '20' }]}>
                         <Text style={[styles.statusText, { color: getStatusColor(game.status) }]}>

@@ -11,7 +11,7 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Star, Trophy, Target, ChevronUp, X, Trash2, Coins, Share2 } from 'lucide-react-native';
+import { Star, Trophy, Target, ChevronUp, X, Trash2, Coins, User } from 'lucide-react-native';
 import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
@@ -64,9 +64,9 @@ export default function HomeScreen() {
           <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
             <TouchableOpacity
               style={styles.shareProfileButton}
-              onPress={() => logic.router.push(`/profile/${user?.tag || 'user'}`)}
+              onPress={() => logic.router.push(`/profile/${user?.id || 'user'}`)}
             >
-              <Share2 size={20} color="white" />
+              <User size={20} color="white" />
             </TouchableOpacity>
           </View>
         </View>
