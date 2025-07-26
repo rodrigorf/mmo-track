@@ -16,30 +16,13 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { ArrowLeft, User, Save, Camera, Image as ImageIcon } from 'lucide-react-native';
+import { getLevelColor, getLevelTitle } from './logic/gameUtils';
 
 export default function EditProfileScreen() {
   const router = useRouter();
   const { user, setUser } = useUserStore();
   const [username, setUsername] = useState(user.tag);
   const [isLoading, setIsLoading] = useState(false);
-
-  const getLevelColor = (level: number) => {
-    if (level >= 15) return '#fbbf24'; // Gold
-    if (level >= 12) return '#a855f7'; // Purple
-    if (level >= 9) return '#3b82f6'; // Blue
-    if (level >= 6) return '#10b981'; // Green
-    if (level >= 3) return '#f59e0b'; // Orange
-    return '#6b7280'; // Gray
-  };
-
-  const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'MMO Legend';
-    if (level >= 12) return 'World Master';
-    if (level >= 9) return 'Epic Veteran';
-    if (level >= 6) return 'Experienced Adventurer';
-    if (level >= 3) return 'Explorer';
-    return 'Novice';
-  };
 
   const handleSaveProfile = async () => {
     if (!username.trim()) {
