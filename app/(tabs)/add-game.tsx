@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
+import { statusOptions, statusMap } from '../config';
 
 export default function AddGameScreen() {
   const router = useRouter();
@@ -27,18 +28,6 @@ export default function AddGameScreen() {
   const [selectedGame, setSelectedGame] = useState<typeof availableGames[0] | null>(null);
   const [characterLevel, setCharacterLevel] = useState('');
   const [gameStatus, setGameStatus] = useState('');
-
-  const statusOptions = [
-    'Currently Playing',
-    'Already Played',
-    'Want to Play'
-  ];
-
-  const statusMap = {
-    'Currently Playing': 'Playing',
-    'Already Played': 'AlreadyPlayed',
-    'Want to Play': 'WantToPlay',
-  };
 
   useEffect(() => {
     async function fetchGames() {
@@ -83,7 +72,7 @@ export default function AddGameScreen() {
           { text: 'Cancel', style: 'cancel' },
           {
             text: 'Update',
-            onPress: () => {
+            onPress: async () => {
               addGame({
                 name: selectedGame.name,
                 level,
@@ -92,16 +81,21 @@ export default function AddGameScreen() {
                 addedDate: new Date(),
               });
               // Update in UserGames table
-              supabase
-                .from('user_games')
-                .update({ level, status: statusMap[gameStatus as keyof typeof statusMap]})
-                .eq('user_id', user.id)
-                .eq('game_id', selectedGame.id)
-                .then(() => {
-                  Alert.alert('Success!', 'Game updated successfully!');
-                  router.push('/(tabs)');
-                })
-                .catch(() => Alert.alert('Error', 'Failed to update game.'));
+              try {
+                const { error } = await supabase
+                  .from('user_games')
+                  .update({ level, status: statusMap[gameStatus as keyof typeof statusMap]})
+                  .eq('user_id', user.id)
+                  .eq('game_id', selectedGame.id);
+                if (error) {
+                  Alert.alert('Error', 'Failed to update game.');
+                  return;
+                }
+                Alert.alert('Success!', 'Game updated successfully!');
+                router.push('/(tabs)');
+              } catch {
+                Alert.alert('Error', 'Failed to update game.');
+              }
             },
           },
         ]
@@ -124,6 +118,7 @@ export default function AddGameScreen() {
       });
 
       // Insert into UserGames table
+      const statusKey = gameStatus as keyof typeof statusMap;
       const { error } = await supabase
         .from('user_games')
         .insert([
@@ -131,7 +126,7 @@ export default function AddGameScreen() {
             user_id: user.id,
             game_id: selectedGame.id,
             game_level: level,
-            status: statusMap[gameStatus],
+            status: statusMap[statusKey],
           },
         ]);
 

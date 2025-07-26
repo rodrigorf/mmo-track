@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { levelThresholds } from '../app/config';
 
 interface User {
   id?: string;
@@ -22,7 +23,6 @@ interface UserStore {
   checkDailyReward: () => boolean;
 }
 
-const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
 
 export const useUserStore = create<UserStore>((set, get) => ({
   user: {

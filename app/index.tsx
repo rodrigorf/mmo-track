@@ -151,10 +151,13 @@ export default function LoginScreen() {
 
                 <TouchableOpacity
                   style={styles.socialButton}
-                  onPress={() => handleSocialLogin('Twitter')}
+                  onPress={() => handleSocialLogin('Discord')}
                 >
-                  <Twitter size={20} color="#1da1f2" />
-                  <Text style={styles.socialButtonText}>Twitter</Text>
+                  {/* Discord SVG icon */}
+                  <View style={{ width: 20, height: 20, justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#5865F2' }}>D</Text>
+                  </View>
+                  <Text style={styles.socialButtonText}>Discord</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity

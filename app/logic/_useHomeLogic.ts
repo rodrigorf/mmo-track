@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
+import { statusOptions, statusMap } from '../config';
 import Toast from 'react-native-toast-message';
 import {
   getNextLevelXP,
@@ -44,18 +45,6 @@ export function useHomeLogic() {
   const [sparkleAnimation] = useState(new Animated.Value(0));
   const hasCheckedDailyReward = useRef(false);
   const lastGamesRef = useRef<string>('');
-
-  // Constantes
-  const statusOptions = [
-    'Currently Playing',
-    'Already Played',
-    'Want to Play'
-  ];
-  const statusMap = {
-    'Currently Playing': 'Playing',
-    'Already Played': 'AlreadyPlayed',
-    'Want to Play': 'WantToPlay',
-  };
 
   // Redirects if not logged in
   const hasRedirected = useRef(false);

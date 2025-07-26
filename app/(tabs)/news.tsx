@@ -12,6 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Newspaper, ExternalLink } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
+import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS } from '../config';
 
 type Article = {
   title: string;
@@ -28,7 +29,7 @@ export default function NewsScreen() {
 
   useEffect(() => {
     // Usando rss2json.io para converter o feed RSS para JSON
-    fetch('https://api.rss2json.com/v1/api.json?rss_url=https://mmorpg.blog/feed')
+    fetch(RSS_TO_JSON_API + NEWS_FEED_URL)
       .then(res => res.json())
       .then(data => {
         setArticles(data.items || []);
@@ -84,14 +85,7 @@ export default function NewsScreen() {
               articles.slice(0, 5).map((item, idx) => {
                 // Escolhe cor por categoria
                 const category = item.categories[0]?.toUpperCase() || 'NEWS';
-                const colorMap: Record<string, string> = {
-                  GUIDE: '#10b981',
-                  REVIEW: '#3b82f6',
-                  NEWS: '#f59e0b',
-                  TIPS: '#8b5cf6',
-                  DEFAULT: '#8b5cf6',
-                };
-                const color = colorMap[category] || colorMap.DEFAULT;
+                const color = NEWS_CATEGORY_COLORS[category] || NEWS_CATEGORY_COLORS.DEFAULT;
                 return (
                   <TouchableOpacity
                     key={item.link}
@@ -145,7 +139,7 @@ export default function NewsScreen() {
                   {
                     text: 'Go to blog',
                     // O redirecionamento acontece SOMENTE após o usuário clicar em 'Continuar'
-                    onPress: () => handleOpenURL("https://mmorpg.blog"),
+                    onPress: () => handleOpenURL(BLOG_URL),
                   },
                 ],
                 { cancelable: false }
