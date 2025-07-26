@@ -12,7 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Newspaper, ExternalLink } from 'lucide-react-native';
 import { useUserStore } from '@/store/userStore';
-import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS } from '../config';
+import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS } from '../../config';
 
 type Article = {
   title: string;

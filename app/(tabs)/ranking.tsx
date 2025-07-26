@@ -79,7 +79,7 @@ export default function RankingScreen() {
 
   // Sorting
   const sortedUsers = useMemo(() => {
-    let arr = [...users];
+    const arr = [...users];
     return arr.sort((a, b) => {
       switch (sortBy) {
         case 'level':

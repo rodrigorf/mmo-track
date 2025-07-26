@@ -15,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save, Camera, Image as ImageIcon } from 'lucide-react-native';
+import { ArrowLeft, User, Save, Image as ImageIcon } from 'lucide-react-native';
 import { getLevelColor, getLevelTitle } from './logic/gameUtils';
 
 export default function EditProfileScreen() {

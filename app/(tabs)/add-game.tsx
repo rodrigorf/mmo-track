@@ -15,7 +15,7 @@ import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
-import { statusOptions, statusMap } from '../config';
+import { statusOptions, statusMap } from '../../config';
 import Toast from 'react-native-toast-message';
 
 export default function AddGameScreen() {

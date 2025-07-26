@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
-import { statusOptions, statusMap } from '../config';
+import { statusOptions, statusMap } from '../../config';
 import Toast from 'react-native-toast-message';
 import {
   getNextLevelXP,
@@ -26,7 +26,7 @@ export function useHomeLogic() {
   const [showEditGameModal, setShowEditGameModal] = useState(false);
   const [selectedGameIndex, setSelectedGameIndex] = useState<number | null>(null);
   const [editLevel, setEditLevel] = useState('');
-  const [editStatus, setEditStatus] = useState('');
+  const [editStatus, setEditStatus] = useState<keyof typeof statusMap>('Currently Playing');
   const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
   const [showCoinReward, setShowCoinReward] = useState(false);
   const [coinRewardData, setCoinRewardData] = useState<{
@@ -119,7 +119,7 @@ export function useHomeLogic() {
     const game = userGames[gameIndex];
     setSelectedGameIndex(gameIndex);
     setEditLevel(game.level.toString());
-    setEditStatus(game.status);
+    setEditStatus(game.status as keyof typeof statusMap);
     setShowEditGameModal(true);
   };
 
@@ -161,7 +161,7 @@ export function useHomeLogic() {
     }
 
     addGame(updatedGame);
-    const levelUpInfo = addXP(15);
+    const levelUpInfo = addXP(15) as { leveledUp: boolean; newLevel: number; levelsGained: number };
     if (levelUpInfo.leveledUp) {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
@@ -245,7 +245,7 @@ export function useHomeLogic() {
     updateGameLevel(gameIndex, game.level + 1);
 
     // Adiciona XP e verifica se subiu de nível
-    const levelUpInfo = addXP(20);
+    const levelUpInfo = addXP(20) as { leveledUp: boolean; newLevel: number; levelsGained: number };
 
     // Atualiza XP no banco
     await supabase
@@ -257,10 +257,10 @@ export function useHomeLogic() {
     if (levelUpInfo.leveledUp) {
       await supabase
         .from('users')
-        .update({ level: user.level + levelUpInfo.leveledUp })
+        .update({ level: user.level + levelUpInfo.levelsGained })
         .eq('id', user.id);
 
-      showLevelUpReward(levelUpInfo.leveledUp);
+      showLevelUpReward(levelUpInfo.levelsGained);
     }
 
     Toast.show({

@@ -12,7 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
-import { Chrome, Twitter } from 'lucide-react-native';
+import { Chrome } from 'lucide-react-native';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginScreen() {
@@ -63,10 +63,10 @@ export default function LoginScreen() {
   const handleSocialLogin = (provider: string) => {
     // Simulate social login
     setUser({
-      name: `${provider}User`,
+      tag: `${provider}User`,
       level: 1,
-      xp: 0,
-      coins: 0,
+      total_xp: 0,
+      total_coins: 0,
       lastLoginDate: null,
     });
     Alert.alert('Success!', `Logged in with ${provider}!`, [
