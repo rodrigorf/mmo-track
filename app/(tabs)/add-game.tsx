@@ -75,6 +75,7 @@ export default function AddGameScreen() {
             text: 'Update',
             onPress: async () => {
               addGame({
+                id: selectedGame.id,
                 name: selectedGame.name,
                 level,
                 status: statusMap[gameStatus as keyof typeof statusMap],
@@ -85,11 +86,13 @@ export default function AddGameScreen() {
               try {
                 const { error } = await supabase
                   .from('user_games')
-                  .update({ level, status: statusMap[gameStatus as keyof typeof statusMap]})
+                  .update({ game_level:level, status: statusMap[gameStatus as keyof typeof statusMap]})
                   .eq('user_id', user.id)
                   .eq('game_id', selectedGame.id);
+                
+                console.log("UPDATE-GAME error:", error);
                 if (error) {
-                  Alert.alert('Error', 'Failed to update game.');
+                  Alert.alert('Error', 'Failed to update the game.');
                   return;
                 }
                 Alert.alert('Success!', 'Game updated successfully!');
