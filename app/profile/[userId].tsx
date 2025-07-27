@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -6,20 +7,16 @@ import {
   ScrollView,
   TouchableOpacity,
   Share,
-  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Share2, Trophy, Star, Target, Coins, Gamepad2 } from 'lucide-react-native';
-import { useUserStore } from '@/store/userStore';
-import { useGameStore } from '@/store/gameStore';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
+import { getStatusColor, getLevelColor, getLevelTitle } from '../logic/gameUtils';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { userId } = useLocalSearchParams();
-  console.log('ProfileScreen userId:', userId);
-
   const [profile, setProfile] = useState<any>(null);
   const [games, setGames] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,10 +38,6 @@ export default function ProfileScreen() {
         .select('game_id, game_level, status, game:games(name)')
         .eq('user_id', userId);
       
-      console.log('ProfileScreen userId:', userId);
-      console.log('Supabase userError:', userError);
-      console.log('Supabase userData:', userData);
-
       if (!userError && userData) setProfile(userData);
       if (!gamesError && gamesData) setGames(gamesData);
 
@@ -52,37 +45,6 @@ export default function ProfileScreen() {
     };
     if (userId) fetchProfile();
   }, [userId]);
-
-  const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'MMO Legend';
-    if (level >= 12) return 'World Master';
-    if (level >= 9) return 'Epic Veteran';
-    if (level >= 6) return 'Experienced Adventurer';
-    if (level >= 3) return 'Explorer';
-    return 'Novice';
-  };
-
-  const getLevelColor = (level: number) => {
-    if (level >= 15) return '#fbbf24'; // Gold
-    if (level >= 12) return '#a855f7'; // Purple
-    if (level >= 9) return '#3b82f6'; // Blue
-    if (level >= 6) return '#10b981'; // Green
-    if (level >= 3) return '#f59e0b'; // Orange
-    return '#6b7280'; // Gray
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Currently Playing':
-        return '#10b981';
-      case 'Already Played':
-        return '#3b82f6';
-      case 'Want to Play':
-        return '#f59e0b';
-      default:
-        return '#6b7280';
-    }
-  };
 
   const handleShare = async () => {
     try {
@@ -98,7 +60,12 @@ export default function ProfileScreen() {
         title: `${profile.tag}'s MMOTrack Profile`,
       });
     } catch (error) {
-      Alert.alert('Error', 'Could not share profile');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Could not share profile',
+        position: 'bottom',
+      });
     }
   };
 

@@ -1,4 +1,4 @@
-export const levelThresholds = [100, 250, 500, 850, 1300, 1850, 2500, 3250, 4100, 5050, 6100, 7250, 8500, 9850, 11300];
+import { levelThresholds } from '../../config';
 
 export function getNextLevelXP(level: number) {
   return levelThresholds[level - 1] || levelThresholds[levelThresholds.length - 1];

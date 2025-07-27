@@ -9,10 +9,11 @@ import {
   Image,
   Modal,
 } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Crown, Coins, Check, Lock, RefreshCw } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 
 interface Avatar {
@@ -49,14 +50,24 @@ export default function SelectAvatarScreen() {
 
       if (error) {
         console.error('Error loading avatars:', error);
-        Alert.alert('Error', 'Failed to load avatars. Please try again.');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to load avatars. Please try again.',
+          position: 'bottom',
+        });
         setAvatars([]);
       } else {
         setAvatars(data);
       }
     } catch (error) {
       console.error('Erro de conexão:', error);
-      Alert.alert('Error', 'Connection failed. Please check your internet.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Connection failed. Please check your internet.',
+        position: 'bottom',
+      });
       setAvatars([]);
     }
     setLoading(false);
@@ -71,7 +82,7 @@ export default function SelectAvatarScreen() {
   const handleAvatarSelect = (avatar: Avatar) => {
     if (avatar.is_premium && user.total_coins < avatar.coin_price) {
       Alert.alert(
-        'Moedas Insuficientes',
+        'Insufficient Coins',
         `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
         [{ text: 'OK' }]
       );
@@ -86,7 +97,12 @@ export default function SelectAvatarScreen() {
     if (!selectedAvatar) return;
 
     if (!user?.id) {
-      Alert.alert('Error', 'User not found. Please login again.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'User not found. Please login again.',
+        position: 'bottom',
+      });
       return;
     }
     setPurchasing(true);
@@ -98,7 +114,12 @@ export default function SelectAvatarScreen() {
       if (selectedAvatar.is_premium && user.total_coins >= selectedAvatar.coin_price) {
         newCoinBalance = user.total_coins - selectedAvatar.coin_price;
       } else if (selectedAvatar.is_premium) {
-        Alert.alert('Error', 'Insufficient coins for this avatar.');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Insufficient coins for this avatar.',
+          position: 'bottom',
+        });
         setPurchasing(false);
         return;
       }
@@ -113,7 +134,12 @@ export default function SelectAvatarScreen() {
         .eq('id', user.id);
 
       if (error) {
-        Alert.alert('Error', 'Failed to update avatar. Please try again.');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to update avatar. Please try again.',
+          position: 'bottom',
+        });
         console.error('Erro ao atualizar avatar:', error);
         setPurchasing(false);
         return;
@@ -130,17 +156,33 @@ export default function SelectAvatarScreen() {
       setShowConfirmModal(false);
       setPurchasing(false);
 
-      Alert.alert(
-        'Success!',
-        selectedAvatar.is_premium 
-          ? `Avatar purchased and equipped! You spent ${selectedAvatar.coin_price} coins.`
-          : 'Avatar equipped successfully!',
-        [{ text: 'OK', onPress: () => router.back() }]
-      );
+      if (selectedAvatar.is_premium) {
+        Toast.show({
+          type: 'success',
+          text1: 'Success!',
+          text2: `Avatar purchased and equipped! You spent ${selectedAvatar.coin_price} coins.`,
+          position: 'bottom',
+        });
+      } else {
+        Toast.show({
+          type: 'success',
+          text1: 'Success!',
+          text2: 'Avatar equipped successfully!',
+          position: 'bottom',
+        });
+      }
+      setTimeout(() => {
+        router.back();
+      }, 3000);
 
     } catch (error) {
       console.error('Unexpected error:', error);
-      Alert.alert('Error', 'Something went wrong. Please try again.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Something went wrong. Please try again.',
+        position: 'bottom',
+      });
       setPurchasing(false);
     }
   };

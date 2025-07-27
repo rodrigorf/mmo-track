@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -12,8 +13,8 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
-import { Chrome, Twitter } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+import { Chrome } from 'lucide-react-native';
+import { supabase } from '@/supabase/supabase';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -31,7 +32,12 @@ export default function LoginScreen() {
     setLoading(false);
 
     if (error || !data.user) {
-      Alert.alert('Erro', 'Email ou senha inválidos.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Invalid email or password.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -47,7 +53,12 @@ export default function LoginScreen() {
       .single();
 
     if (userError || !userData) {
-      Alert.alert('Erro', 'Usuário não encontrado na tabela users.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'User not found in users table.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -63,15 +74,21 @@ export default function LoginScreen() {
   const handleSocialLogin = (provider: string) => {
     // Simulate social login
     setUser({
-      name: `${provider}User`,
+      tag: `${provider}User`,
       level: 1,
-      xp: 0,
-      coins: 0,
+      total_xp: 0,
+      total_coins: 0,
       lastLoginDate: null,
     });
-    Alert.alert('Success!', `Logged in with ${provider}!`, [
-      { text: 'OK', onPress: () => router.replace('/(tabs)') }
-    ]);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: `Logged in with ${provider}!`,
+      position: 'bottom',
+    });
+    setTimeout(() => {
+      router.replace('/(tabs)');
+    }, 3000);
   };
 
   return (

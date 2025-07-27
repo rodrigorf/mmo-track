@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { levelThresholds } from '../app/config';
+import { levelThresholds } from '../config';
 
 interface User {
   id?: string;
@@ -17,7 +17,7 @@ interface UserStore {
   user: User;
   setUser: (user: User) => void;
   logout: () => void;
-  addXP: (amount: number) => void;
+  addXP: (amount: number) => { leveledUp: boolean; newLevel: number; levelsGained: number };
   updateLevel: () => void;
   addCoins: (amount: number) => void;
   checkDailyReward: () => boolean;

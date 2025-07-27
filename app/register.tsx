@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -14,28 +15,18 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
 import { ArrowLeft, ChevronDown } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
-
-const countries = [
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-  { code: 'BR', name: 'Brazil', flag: '🇧🇷' },
-  { code: 'JP', name: 'Japan', flag: '🇯🇵' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'FR', name: 'France', flag: '🇫🇷' },
-  { code: 'UK', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-  { code: 'ES', name: 'Spain', flag: '🇪🇸' },
-  { code: 'IT', name: 'Italy', flag: '🇮🇹' },
-];
+import { supabase } from '@/supabase/supabase';
+import countryFlags from '@/utils/countryFlags';
 
 export default function RegisterScreen() {
+
   const router = useRouter();
   const { setUser } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [selectedCountry, setSelectedCountry] = useState(countries[0]);
+  const [countries, setCountries] = useState<{ countrycode: string; countryname: string }[]>([]);
+  const [selectedCountry, setSelectedCountry] = useState<{ countrycode: string; countryname: string } | null>(null);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
 
   const handleRegister = async () => {
@@ -74,7 +65,7 @@ export default function RegisterScreen() {
 
     const userId = authData.user.id;
     const userEmail = authData.user.email;
-    const userTag = userEmail.split('@')[0];
+    const userTag = userEmail ? userEmail.split('@')[0] : '';
 
     if (!userId) {
       Alert.alert('Registration Error', 'Could not get user ID from auth service.');
@@ -89,7 +80,7 @@ export default function RegisterScreen() {
           auth_id: userId,
           email: userEmail,
           tag: userTag,
-          country_code: selectedCountry.code,
+          country_code: selectedCountry?.countrycode || 'US', // Default to US if no country selected
           level: 1,
           total_xp: 0,
           total_coins: 0,
@@ -111,17 +102,37 @@ export default function RegisterScreen() {
 
     // 3. Atualiza o estado local do usuário
     setUser({
-      name: userTag,
+      tag: userTag,
       level: 1,
-      xp: 0,
-      coins: 0,
+      total_xp: 0,
+      total_coins: 0,
       lastLoginDate: null,
     });
     
-    Alert.alert('Success!', 'Account created successfully!', [
-      { text: 'OK', onPress: () => router.replace('/') }
-    ]);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: 'Account created successfully!',
+      position: 'bottom',
+    });
+    setTimeout(() => {
+      router.replace('/');
+    }, 3000);
   };
+
+  React.useEffect(() => {
+    const fetchCountries = async () => {
+      const { data, error } = await supabase
+        .from('countries')
+        .select('countrycode, countryname')
+        .order('countryname', { ascending: true });
+      if (!error && data && data.length > 0) {
+        setCountries(data);
+        setSelectedCountry(data[0]);
+      }
+    };
+    fetchCountries();
+  }, []);
 
   return (
     <LinearGradient
@@ -197,7 +208,7 @@ export default function RegisterScreen() {
                   onPress={() => setShowCountryPicker(!showCountryPicker)}
                 >
                   <Text style={styles.countryText}>
-                    {selectedCountry.flag} {selectedCountry.name}
+                    {selectedCountry ? (countryFlags[selectedCountry.countrycode] || '') + ' ' + selectedCountry.countryname : 'Select a country'}
                   </Text>
                   <ChevronDown size={20} color="#6b7280" />
                 </TouchableOpacity>
@@ -205,9 +216,9 @@ export default function RegisterScreen() {
                 {showCountryPicker && (
                   <View style={styles.countryList}>
                     <ScrollView style={styles.countryScrollView} nestedScrollEnabled>
-                      {countries.map((country) => (
+                      {countries.map((country: { countrycode: string; countryname: string }) => (
                         <TouchableOpacity
-                          key={country.code}
+                          key={country.countrycode}
                           style={styles.countryOption}
                           onPress={() => {
                             setSelectedCountry(country);
@@ -215,7 +226,7 @@ export default function RegisterScreen() {
                           }}
                         >
                           <Text style={styles.countryOptionText}>
-                            {country.flag} {country.name}
+                            {countryFlags[country.countrycode] || ''} {country.countryname}
                           </Text>
                         </TouchableOpacity>
                       ))}

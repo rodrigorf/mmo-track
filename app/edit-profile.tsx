@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -13,9 +14,10 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save, Camera, Image as ImageIcon } from 'lucide-react-native';
+import { ArrowLeft, User, Save, Image as ImageIcon } from 'lucide-react-native';
+import { getLevelColor, getLevelTitle } from './logic/gameUtils';
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -23,42 +25,44 @@ export default function EditProfileScreen() {
   const [username, setUsername] = useState(user.tag);
   const [isLoading, setIsLoading] = useState(false);
 
-  const getLevelColor = (level: number) => {
-    if (level >= 15) return '#fbbf24'; // Gold
-    if (level >= 12) return '#a855f7'; // Purple
-    if (level >= 9) return '#3b82f6'; // Blue
-    if (level >= 6) return '#10b981'; // Green
-    if (level >= 3) return '#f59e0b'; // Orange
-    return '#6b7280'; // Gray
-  };
-
-  const getLevelTitle = (level: number) => {
-    if (level >= 15) return 'MMO Legend';
-    if (level >= 12) return 'World Master';
-    if (level >= 9) return 'Epic Veteran';
-    if (level >= 6) return 'Experienced Adventurer';
-    if (level >= 3) return 'Explorer';
-    return 'Novice';
-  };
-
   const handleSaveProfile = async () => {
     if (!username.trim()) {
-      Alert.alert('Error', 'Username cannot be empty.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Username cannot be empty.',
+        position: 'bottom',
+      });
       return;
     }
 
     if (username.trim().length < 3) {
-      Alert.alert('Error', 'Username must be at least 3 characters.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Username must be at least 3 characters.',
+        position: 'bottom',
+      });
       return;
     }
 
     if (username.trim().length > 20) {
-      Alert.alert('Error', 'Username cannot be more than 20 characters.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Username cannot be more than 20 characters.',
+        position: 'bottom',
+      });
       return;
     }
 
     if (!user?.id) {
-      Alert.alert('Error', 'User not found. Please log in again.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'User not found. Please log in again.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -72,7 +76,12 @@ export default function EditProfileScreen() {
 
     if (error) {
       setIsLoading(false);
-      Alert.alert('Error', 'Unable to update username. Please try again.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Unable to update username. Please try again.',
+        position: 'bottom',
+      });
       console.error('Error updating profile:', error);
       return;
     }
@@ -83,9 +92,15 @@ export default function EditProfileScreen() {
     });
 
     setIsLoading(false);
-    Alert.alert('Success!', 'Profile updated successfully!', [
-      { text: 'OK', onPress: () => router.back() }
-    ]);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: 'Profile updated successfully!',
+      position: 'bottom',
+    });
+    setTimeout(() => {
+      router.back();
+    }, 3000);
   };
 
   return (
