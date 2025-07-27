@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, Share2, Trophy, Star, Target, Coins, Gamepad2 } from 'lucide-react-native';
+
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { getStatusColor, getLevelColor, getLevelTitle } from '../logic/gameUtils';
 
@@ -97,14 +98,14 @@ export default function ProfileScreen() {
             style={styles.backButton}
             onPress={() => router.back()}
           >
-            <ArrowLeft size={24} color="white" />
+            <Feather name="arrow-left" size={24} color="white" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={styles.shareButton}
             onPress={handleShare}
           >
-            <Share2 size={24} color="white" />
+            <Feather name="share" size={24} color="white" />
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -128,7 +129,7 @@ export default function ProfileScreen() {
             <View style={styles.statsGrid}>
               <View style={styles.statCard}>
                 <View style={styles.statIcon}>
-                  <Trophy size={24} color="#8b5cf6" />
+                  <Feather name="award" size={24} color="#8b5cf6" />
                 </View>
                 <Text style={styles.statNumber}>{profile.level}</Text>
                 <Text style={styles.statLabel}>Level</Text>
@@ -136,7 +137,7 @@ export default function ProfileScreen() {
 
               <View style={styles.statCard}>
                 <View style={styles.statIcon}>
-                  <Star size={24} color="#fbbf24" />
+                  <MaterialCommunityIcons name="star" size={24} color="#fbbf24" />
                 </View>
                 <Text style={styles.statNumber}>{profile.total_xp}</Text>
                 <Text style={styles.statLabel}>Total XP</Text>
@@ -144,7 +145,9 @@ export default function ProfileScreen() {
 
               <View style={styles.statCard}>
                 <View style={styles.statIcon}>
-                  <Coins size={24} color="#f59e0b" />
+                  {/* Usar FontAwesome5 para ícone de moedas */}
+                  <MaterialCommunityIcons name="star" size={24} color="#fbbf24" />
+                  {/* <FontAwesome5 name="coins" size={24} color="#f59e0b" /> */}
                 </View>
                 <Text style={styles.statNumber}>{profile.total_coins}</Text>
                 <Text style={styles.statLabel}>Gold Coins</Text>
@@ -152,7 +155,7 @@ export default function ProfileScreen() {
 
               <View style={styles.statCard}>
                 <View style={styles.statIcon}>
-                  <Target size={24} color="#10b981" />
+                  <Feather name="target" size={24} color="#10b981" />
                 </View>
                 <Text style={styles.statNumber}>{games.length}</Text>
                 <Text style={styles.statLabel}>MMOs</Text>
@@ -172,7 +175,7 @@ export default function ProfileScreen() {
                     <Text style={styles.gameName}>{game.game?.name}</Text>
                     <View style={styles.gameDetails}>
                       <View style={styles.levelBadge}>
-                        <Gamepad2 size={14} color="#8b5cf6" />
+                        <MaterialCommunityIcons name="gamepad-variant" size={14} color="#8b5cf6" />
                         <Text style={styles.gameLevel}>Level {game.game_level}</Text>
                       </View>
                       <View style={[styles.statusBadge, { backgroundColor: getStatusColor(game.status) + '20' }]}>
@@ -199,7 +202,7 @@ export default function ProfileScreen() {
               Show your friends your MMO journey and achievements
             </Text>
             <TouchableOpacity style={styles.shareActionButton} onPress={handleShare}>
-              <Share2 size={20} color="#8b5cf6" />
+              <Feather name="share" size={20} color="#8b5cf6" />
               <Text style={styles.shareActionText}>Share Profile</Text>
             </TouchableOpacity>
           </LinearGradient>
@@ -406,3 +409,4 @@ const styles = StyleSheet.create({
     color: '#8b5cf6',
   },
 });
+

@@ -11,7 +11,8 @@ import {
 import Toast from 'react-native-toast-message';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Crown, Coins, Check, Lock, RefreshCw } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import selectAvatarStyles from '../styles/selectAvatarStyles';
@@ -201,7 +202,7 @@ export default function SelectAvatarScreen() {
         <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={selectAvatarStyles.header}>
           <View style={selectAvatarStyles.headerContent}>
             <TouchableOpacity style={selectAvatarStyles.backButton} onPress={() => router.back()}>
-              <ArrowLeft size={24} color="white" />
+              <Feather name="arrow-left" size={24} color="white" />
             </TouchableOpacity>
             <Text style={selectAvatarStyles.headerTitle}>Select Avatar</Text>
           </View>
@@ -219,7 +220,7 @@ export default function SelectAvatarScreen() {
       <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={selectAvatarStyles.header}>
         <View style={selectAvatarStyles.headerContent}>
           <TouchableOpacity style={selectAvatarStyles.backButton} onPress={() => router.back()}>
-            <ArrowLeft size={24} color="white" />
+            <Feather name="arrow-left" size={24} color="white" />
           </TouchableOpacity>
           <Text style={selectAvatarStyles.headerTitle}>Select Avatar</Text>
           <TouchableOpacity 
@@ -227,13 +228,13 @@ export default function SelectAvatarScreen() {
             onPress={handleRefresh}
             disabled={refreshing}
           >
-            <RefreshCw size={20} color={refreshing ? "#9ca3af" : "white"} />
+            <Feather name="refresh-cw" size={20} color={refreshing ? "#9ca3af" : "white"} />
           </TouchableOpacity>
         </View>
         
         {/* Coins Display */}
         <View style={selectAvatarStyles.coinsDisplay}>
-          <Coins size={20} color="#fbbf24" />
+          <FontAwesome5 name="coins" size={20} color="#fbbf24" />
           <Text style={selectAvatarStyles.coinsText}>{user.total_coins} Coins</Text>
         </View>
       </LinearGradient>
@@ -256,7 +257,7 @@ export default function SelectAvatarScreen() {
                   <Image source={{ uri: avatar.url }} style={selectAvatarStyles.avatarImage} />
                   {isCurrentAvatar(avatar) && (
                     <View style={selectAvatarStyles.selectedBadge}>
-                      <Check size={16} color="white" />
+                      <Feather name="check" size={16} color="white" />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -269,7 +270,7 @@ export default function SelectAvatarScreen() {
         {avatars.filter(avatar => avatar.is_premium).length > 0 && (
           <View style={selectAvatarStyles.section}>
             <View style={selectAvatarStyles.premiumHeader}>
-              <Crown size={20} color="#fbbf24" />
+              <MaterialCommunityIcons name="crown" size={20} color="#fbbf24" />
               <Text style={selectAvatarStyles.sectionTitle}>Premium Avatars</Text>
             </View>
             <View style={selectAvatarStyles.avatarsGrid}>
@@ -295,20 +296,20 @@ export default function SelectAvatarScreen() {
                   {/* Lock Overlay */}
                   {!isAvatarOwned(avatar) && (
                     <View style={selectAvatarStyles.lockOverlay}>
-                      <Lock size={20} color="white" />
+                      <Feather name="lock" size={20} color="white" />
                     </View>
                   )}
 
                   {/* Price Badge - Coloque DEPOIS do lockOverlay para ficar por cima */}
                   <View style={selectAvatarStyles.priceBadge}>
-                    <Coins size={12} color="#fbbf24" />
+                    <FontAwesome5 name="coins" size={12} color="#fbbf24" />
                     <Text style={selectAvatarStyles.priceText}>{avatar.coin_price}</Text>
                   </View>
 
                   {/* Selected Badge */}
                   {isCurrentAvatar(avatar) && (
                     <View style={selectAvatarStyles.selectedBadge}>
-                      <Check size={16} color="white" />
+                      <Feather name="check" size={16} color="white" />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -325,7 +326,7 @@ export default function SelectAvatarScreen() {
               No avatars found in the database. Please contact support or try refreshing.
             </Text>
             <TouchableOpacity style={selectAvatarStyles.retryButton} onPress={handleRefresh}>
-              <RefreshCw size={16} color="#8b5cf6" />
+              <Feather name="refresh-cw" size={16} color="#8b5cf6" />
               <Text style={selectAvatarStyles.retryButtonText}>Retry</Text>
             </TouchableOpacity>
           </View>
@@ -351,7 +352,7 @@ export default function SelectAvatarScreen() {
                 
                 {selectedAvatar.is_premium && (
                   <View style={selectAvatarStyles.modalPriceInfo}>
-                    <Coins size={16} color="#fbbf24" />
+                    <FontAwesome5 name="coins" size={16} color="#fbbf24" />
                     <Text style={selectAvatarStyles.modalPriceText}>
                       Cost: {selectedAvatar.coin_price} coins
                     </Text>

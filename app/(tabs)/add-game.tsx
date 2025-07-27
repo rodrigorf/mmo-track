@@ -9,7 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowLeft } from 'lucide-react-native';
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
 import { supabase } from '@/supabase/supabase';
@@ -193,7 +193,7 @@ export default function AddGameScreen() {
             style={addGameStyles.backButton}
             onPress={() => router.back()}
           >
-            <ArrowLeft size={24} color="white" />
+            <Feather name="arrow-left" size={24} color="white" />
           </TouchableOpacity>
           <Text style={addGameStyles.headerTitle}>Add new MMO</Text>
         </View>

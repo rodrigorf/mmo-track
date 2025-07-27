@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Newspaper, ExternalLink } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useUserStore } from '@/store/userStore';
 import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS } from '../../config';
 import newsStyles from '../../styles/newsStyles';
@@ -78,7 +78,7 @@ export default function NewsScreen() {
         style={newsStyles.header}
       >
         <View style={newsStyles.headerContent}>
-          <Newspaper size={24} color="white" />
+          <MaterialCommunityIcons name="newspaper" size={24} color="white" />
           <Text style={newsStyles.headerTitle}>News</Text>
         </View>
       </LinearGradient>
@@ -158,7 +158,7 @@ export default function NewsScreen() {
             }}
           >
             <Text style={newsStyles.ctaButtonText}>Visit Blog</Text>
-            <ExternalLink size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
+            <Feather name="external-link" size={16} color="#8b5cf6" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
         </LinearGradient>
       </ScrollView>

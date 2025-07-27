@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, User, Save, Image as ImageIcon } from 'lucide-react-native';
 import { getLevelColor, getLevelTitle } from './logic/gameUtils';
 import styles from '../styles/editProfileStyles';
 
@@ -115,7 +115,7 @@ export default function EditProfileScreen() {
                 style={styles.backButton}
                 onPress={() => router.back()}
               >
-                <ArrowLeft size={24} color="white" />
+                <Feather name="arrow-left" size={24} color="white" />
               </TouchableOpacity>
             </View>
 
@@ -142,7 +142,7 @@ export default function EditProfileScreen() {
                   </View>
                 )}
                 <View style={styles.cameraButton}>
-                  <ImageIcon size={16} color="white" />
+                  <Feather name="image" size={16} color="white" />
                 </View>
                 <View style={styles.avatarHint}>
                   <Text style={styles.avatarHintText}>Tap to change</Text>
@@ -160,7 +160,7 @@ export default function EditProfileScreen() {
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Username / Player Tag</Text>
                 <View style={styles.inputContainer}>
-                  <User size={20} color="#8b5cf6" style={styles.inputIcon} />
+                  <Feather name="user" size={20} color="#8b5cf6" style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={username}
@@ -211,7 +211,7 @@ export default function EditProfileScreen() {
                 onPress={handleSaveProfile}
                 disabled={isLoading}
               >
-                <Save size={20} color="white" />
+                <Feather name="save" size={20} color="white" />
                 <Text style={styles.saveButtonText}>
                   {isLoading ? 'Saving...' : 'Save Changes'}
                 </Text>

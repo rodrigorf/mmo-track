@@ -11,7 +11,8 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Star, Trophy, Target, ChevronUp, X, Trash2, Coins, User } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
@@ -66,7 +67,7 @@ export default function HomeScreen() {
               style={styles.shareProfileButton}
               onPress={() => logic.router.push(`/profile/${user?.id || 'user'}`)}
             >
-              <User size={20} color="white" />
+              <Feather name="user" size={20} color="white" />
             </TouchableOpacity>
           </View>
         </View>
@@ -74,7 +75,7 @@ export default function HomeScreen() {
         {/* XP Progress */}
         <View style={styles.coinsSection}>
           <View style={styles.coinsContainer}>
-            <Coins size={20} color="#fbbf24" />
+            <FontAwesome5 name="coins" size={20} color="#fbbf24" />
             <Text style={styles.coinsText}>{user?.total_coins || 0}</Text>
             <Text style={styles.coinsLabel}>Gold Coins</Text>
           </View>
@@ -83,7 +84,7 @@ export default function HomeScreen() {
         <View style={styles.xpSection}>
           <View style={styles.xpHeader}>
             <View style={styles.xpLabelContainer}>
-              <Star size={16} color="#fbbf24" />
+              <MaterialCommunityIcons name="star" size={16} color="#fbbf24" />
               <Text style={styles.levelText}>Progress to Level {(user?.level || 1) + 1}</Text>
             </View>
             <Text style={styles.xpText}>
@@ -167,7 +168,7 @@ export default function HomeScreen() {
                           }) : 'transparent'
                         }
                       ]}>
-                        <ChevronUp size={16} color="#8b5cf6" />
+                        <Feather name="chevron-up" size={16} color="#8b5cf6" />
                       </Animated.View>
                       <Text style={styles.levelUpText}>Level Up</Text>
                     </TouchableOpacity>
@@ -206,19 +207,19 @@ export default function HomeScreen() {
               
               <View style={styles.statsGrid}>
                 <View style={styles.statItem}>
-                  <Trophy size={20} color="#8b5cf6" />
+                  <MaterialCommunityIcons name="trophy" size={20} color="#8b5cf6" />
                   <Text style={styles.statNumber}>{user?.level || 1}</Text>
                   <Text style={styles.statLabel}>Level</Text>
                 </View>
                 
                 <View style={styles.statItem}>
-                  <Star size={20} color="#fbbf24" />
+                  <MaterialCommunityIcons name="star" size={20} color="#fbbf24" />
                   <Text style={styles.statNumber}>{user?.total_xp || 0}</Text>
                   <Text style={styles.statLabel}>Total XP</Text>
                 </View>
                 
                 <View style={styles.statItem}>
-                  <Target size={20} color="#10b981" />
+                  <Feather name="target" size={20} color="#10b981" />
                   <Text style={styles.statNumber}>{userGames.length}</Text>
                   <Text style={styles.statLabel}>MMOs</Text>
                 </View>
@@ -252,7 +253,7 @@ export default function HomeScreen() {
                 style={styles.closeModalButton}
                 onPress={() => setShowEditGameModal(false)}
               >
-                <X size={24} color="#6b7280" />
+                <Feather name="x" size={24} color="#6b7280" />
               </TouchableOpacity>
             </View>
 
@@ -304,7 +305,7 @@ export default function HomeScreen() {
                 style={styles.removeGameButton}
                 onPress={handleRemoveGame}
               >
-                <Trash2 size={16} color="#ef4444" />
+                <Feather name="trash-2" size={16} color="#ef4444" />
                 <Text style={styles.removeGameButtonText}>Remove Game</Text>
               </TouchableOpacity>
             </View>
@@ -395,7 +396,7 @@ export default function HomeScreen() {
               colors={['#fbbf24', '#f59e0b', '#d97706']}
               style={styles.levelUpBadge}
             >
-              <Trophy size={48} color="white" />
+              <MaterialCommunityIcons name="trophy" size={48} color="white" />
             </LinearGradient>
             
             <Text style={styles.levelUpTitle}>🎉 LEVEL UP! 🎉</Text>
@@ -406,7 +407,7 @@ export default function HomeScreen() {
             <View style={styles.rewardsSection}>
               <Text style={styles.rewardsTitle}>Rewards Earned:</Text>
               <View style={styles.rewardItem}>
-                <Coins size={20} color="#fbbf24" />
+                <FontAwesome5 name="coins" size={20} color="#fbbf24" />
                 <Text style={styles.rewardText}>+{levelUpData.coinsEarned || 0} Gold Coins</Text>
               </View>
               {(levelUpData.levelsGained || 0) > 1 && (
@@ -470,7 +471,7 @@ export default function HomeScreen() {
                 colors={['#fbbf24', '#f59e0b']}
                 style={styles.coinIcon}
               >
-                <Coins size={40} color="white" />
+                <FontAwesome5 name="coins" size={40} color="white" />
               </LinearGradient>
             </Animated.View>
             

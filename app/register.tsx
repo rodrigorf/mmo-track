@@ -13,7 +13,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
-import { ArrowLeft, ChevronDown } from 'lucide-react-native';
+import { Feather } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
 import registerStyles from '../styles/registerStyles';
@@ -150,7 +150,7 @@ export default function RegisterScreen() {
                 style={registerStyles.backButton}
                 onPress={() => router.back()}
               >
-                <ArrowLeft size={24} color="white" />
+                <Feather name="arrow-left" size={24} color="white" />
               </TouchableOpacity>
             </View>
 
@@ -210,7 +210,7 @@ export default function RegisterScreen() {
                   <Text style={registerStyles.countryText}>
                     {selectedCountry ? (countryFlags[selectedCountry.countrycode] || '') + ' ' + selectedCountry.countryname : 'Select a country'}
                   </Text>
-                  <ChevronDown size={20} color="#6b7280" />
+                  <Feather name="chevron-down" size={20} color="#6b7280" />
                 </TouchableOpacity>
 
                 {showCountryPicker && (

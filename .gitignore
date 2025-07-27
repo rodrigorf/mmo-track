@@ -34,3 +34,5 @@ eslint-report.html
 
 # typescript
 *.tsbuildinfo
+
+.env.local

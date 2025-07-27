@@ -1,7 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 
-export function CustomToast({ text1, text2, props }) {
+type CustomToastProps = {
+  text1?: string;
+  text2?: string;
+};
+
+export function CustomToast({ text1, text2 }: CustomToastProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{text1}</Text>

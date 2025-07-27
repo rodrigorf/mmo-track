@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, 
          Modal, Image, ActivityIndicator, FlatList } from 'react-native';
-import { Trophy, Gamepad2, ChevronDown } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
 import { supabase } from '@/supabase/supabase';
@@ -136,7 +136,7 @@ export default function RankingScreen() {
       {/* Header */}
       <View style={rankingStyles.header}>
         <View style={rankingStyles.headerContent}>
-          <Trophy size={24} color="#FFD700" />
+          <MaterialCommunityIcons name="trophy" size={24} color="#FFD700" />
           <Text style={rankingStyles.headerTitle}>MMOTrack Ranking</Text>
         </View>
       </View>
@@ -185,11 +185,7 @@ export default function RankingScreen() {
                 ? 'All countries'
                 : countries.find(c => c.countrycode === filterCountry)?.countryname || filterCountry}
             </Text>
-            <ChevronDown 
-              size={20} 
-              color="#6B7280" 
-              style={[rankingStyles.dropdownIcon, showCountryDropdown && rankingStyles.dropdownIconRotated]} 
-            />
+            <Feather name="chevron-down" size={20} color="#6b7280" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
 
           {/* Dropdown Modal */}
@@ -276,11 +272,11 @@ export default function RankingScreen() {
 
                 <View style={rankingStyles.userStats}>
                   <View style={rankingStyles.statItem}>
-                    <Trophy size={14} color="#FFD700" />
+                    <MaterialCommunityIcons name="trophy" size={14} color="#FFD700" />
                     <Text style={rankingStyles.statText}>Level {item.mmorpgLevel}</Text>
                   </View>
                   <View style={rankingStyles.statItem}>
-                    <Gamepad2 size={14} color="#8B5CF6" />
+                    <MaterialCommunityIcons name="gamepad-variant" size={14} color="#8B5CF6" />
                     <Text style={rankingStyles.statText}>{item.totalGamesAdded} games</Text>
                   </View>
                 </View>
