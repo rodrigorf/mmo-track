@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -10,10 +9,10 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { getStatusColor, getLevelColor, getLevelTitle } from '../logic/gameUtils';
+import Toast from 'react-native-toast-message';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -22,14 +21,22 @@ export default function ProfileScreen() {
   const [games, setGames] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Função para pegar emoji da bandeira pelo código do país
+  function getFlagEmoji(countryCode?: string) {
+    if (!countryCode) return '';
+    return countryCode
+      .toUpperCase()
+      .replace(/./g, char => String.fromCodePoint(127397 + char.charCodeAt(0)));
+  }
+
   useEffect(() => {
     const fetchProfile = async () => {
       setLoading(true);
-
-      // Busca dados do usuário
+      
+      // Busca dados do usuário, incluindo o país
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('id, tag, level, total_xp, total_coins')
+        .select('id, tag, level, total_xp, total_coins, country_code')
         .eq('id', userId)
         .single();
 
@@ -38,7 +45,7 @@ export default function ProfileScreen() {
         .from('user_games')
         .select('game_id, game_level, status, game:games(name)')
         .eq('user_id', userId);
-      
+
       if (!userError && userData) setProfile(userData);
       if (!gamesError && gamesData) setGames(gamesData);
 
@@ -60,7 +67,7 @@ export default function ProfileScreen() {
         message: shareMessage,
         title: `${profile.tag}'s MMOTrack Profile`,
       });
-    } catch (error) {
+    } catch {
       Toast.show({
         type: 'error',
         text1: 'Error',
@@ -91,16 +98,15 @@ export default function ProfileScreen() {
       {/* Header */}
       <LinearGradient
         colors={['#8b5cf6', '#7c3aed']}
-        style={styles.header}
-      >
+        style={styles.header}>
         <View style={styles.headerContent}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => router.back()}
-          >
+            onPress={() => router.back()}>
             <Feather name="arrow-left" size={24} color="white" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
+
           <TouchableOpacity
             style={styles.shareButton}
             onPress={handleShare}
@@ -120,7 +126,11 @@ export default function ProfileScreen() {
             <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level) }]}>
               <Text style={styles.avatarText}>{profile.tag.charAt(0).toUpperCase()}</Text>
             </View>
-            <Text style={styles.userName}>{profile.tag}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+              <Text style={styles.userName}>
+                {profile.tag} {getFlagEmoji(profile.country_code)}
+              </Text>
+            </View>
             <Text style={styles.userTitle}>{getLevelTitle(profile.level)}</Text>
           </LinearGradient>
 
@@ -145,9 +155,7 @@ export default function ProfileScreen() {
 
               <View style={styles.statCard}>
                 <View style={styles.statIcon}>
-                  {/* Usar FontAwesome5 para ícone de moedas */}
                   <MaterialCommunityIcons name="star" size={24} color="#fbbf24" />
-                  {/* <FontAwesome5 name="coins" size={24} color="#f59e0b" /> */}
                 </View>
                 <Text style={styles.statNumber}>{profile.total_coins}</Text>
                 <Text style={styles.statLabel}>Gold Coins</Text>

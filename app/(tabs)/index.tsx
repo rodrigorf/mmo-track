@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
-  Alert,
   Modal,
   Animated,
   TextInput,
@@ -74,9 +73,8 @@ export default function HomeScreen() {
 
         {/* XP Progress */}
         <View style={styles.coinsSection}>
-          <View style={styles.coinsContainer}>
-            <FontAwesome5 name="coins" size={20} color="#fbbf24" />
-            <Text style={styles.coinsText}>{user?.total_coins || 0}</Text>
+          <View style={styles.coinsContainer}>            
+            <Text style={styles.coinsText}>🪙 {user?.total_coins || 0}</Text>
             <Text style={styles.coinsLabel}>Gold Coins</Text>
           </View>
         </View>
