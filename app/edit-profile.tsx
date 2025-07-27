@@ -98,9 +98,6 @@ export default function EditProfileScreen() {
       text2: 'Profile updated successfully!',
       position: 'bottom',
     });
-    setTimeout(() => {
-      router.back();
-    }, 3000);
   };
 
   return (
@@ -225,7 +222,7 @@ export default function EditProfileScreen() {
                 style={styles.cancelButton}
                 onPress={() => router.back()}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>Back</Text>
               </TouchableOpacity>
             </View>
           </View>
