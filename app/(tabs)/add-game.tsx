@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useGameStore } from '@/store/gameStore';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import { statusOptions, statusMap } from '../../config';
 import Toast from 'react-native-toast-message';
@@ -52,13 +52,23 @@ export default function AddGameScreen() {
 
   const handleSaveGame = async () => {
     if (!selectedGame || !characterLevel || !gameStatus) {
-      Alert.alert('Error', 'Please fill in all fields.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Please fill in all fields.',
+        position: 'bottom',
+      });
       return;
     }
 
     const level = parseInt(characterLevel);
     if (level < 1) {
-      Alert.alert('Error', 'Level must be greater than 0.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Level must be greater than 0.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -92,13 +102,28 @@ export default function AddGameScreen() {
                 
                 console.log("UPDATE-GAME error:", error);
                 if (error) {
-                  Alert.alert('Error', 'Failed to update the game.');
+                  Toast.show({
+                    type: 'error',
+                    text1: 'Error',
+                    text2: 'Failed to update the game.',
+                    position: 'bottom',
+                  });
                   return;
                 }
-                Alert.alert('Success!', 'Game updated successfully!');
+                Toast.show({
+                  type: 'success',
+                  text1: 'Success!',
+                  text2: 'Game updated successfully!',
+                  position: 'bottom',
+                });
                 router.push('/(tabs)');
               } catch {
-                Alert.alert('Error', 'Failed to update game.');
+              Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2: 'Failed to update game.',
+                position: 'bottom',
+              });
               }
             },
           },
@@ -136,7 +161,12 @@ export default function AddGameScreen() {
 
       if (error) {
         console.log('Erro ao inserir em UserGames:', error); 
-        Alert.alert('Error', 'Failed to add game to your list.');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to add game to your list.',
+          position: 'bottom',
+        });
         return;
       }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -43,7 +44,12 @@ export default function NewsScreen() {
     if (url) {
       Linking.openURL(url);
     } else {
-      Alert.alert('XP Gained!', `+10 XP for reading: ${title}`);
+      Toast.show({
+        type: 'success',
+        text1: 'XP Gained!',
+        text2: `+10 XP for reading: ${title}`,
+        position: 'bottom',
+      });
     }
   };
 
@@ -55,7 +61,12 @@ export default function NewsScreen() {
       await Linking.openURL(url);
     } else {
       console.error('Could not open the URL: ' + url);
-      Alert.alert('Error', 'Could not open: ' + url);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Could not open: ' + url,
+        position: 'bottom',
+      });
     }
   };
 

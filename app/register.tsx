@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Toast from 'react-native-toast-message';
 import {
   View,
   Text,
@@ -14,7 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
 import { ArrowLeft, ChevronDown } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
 
 export default function RegisterScreen() {
@@ -108,9 +109,15 @@ export default function RegisterScreen() {
       lastLoginDate: null,
     });
     
-    Alert.alert('Success!', 'Account created successfully!', [
-      { text: 'OK', onPress: () => router.replace('/') }
-    ]);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: 'Account created successfully!',
+      position: 'bottom',
+    });
+    setTimeout(() => {
+      router.replace('/');
+    }, 3000);
   };
 
   React.useEffect(() => {

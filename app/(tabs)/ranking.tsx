@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity,
 import { Trophy, Gamepad2, ChevronDown } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
 
 export default function RankingScreen() {

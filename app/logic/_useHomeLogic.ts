@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Alert, Animated } from 'react-native';
 import { useRouter } from 'expo-router';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { statusOptions, statusMap } from '../../config';
@@ -56,7 +56,6 @@ export function useHomeLogic() {
 
   // Inicializa animações para cada game
   useEffect(() => {
-    console.log('[1] -> useEffect: init animations');
     const animations: { [key: number]: Animated.Value } = {};
     userGames.forEach((_, index) => {
       animations[index] = new Animated.Value(0);
@@ -66,9 +65,6 @@ export function useHomeLogic() {
 
   // Busca games do usuário no Supabase
   useEffect(() => {
-    console.log('[2] -> useEffect: fetch user games');
-    console.log('[3] ->  Supabase fetch user id:', user.id);
-
     async function fetchUserGames() {
       if (!user?.id) return;
       const { data, error } = await supabase
@@ -84,7 +80,6 @@ export function useHomeLogic() {
         return;
       }
 
-      console.log('[4] ->  Supabase fetch user data:', data);
       const games = (data || []).map((row) => ({
         id: row.game_id,
         name: row.game?.name,
@@ -94,7 +89,6 @@ export function useHomeLogic() {
         addedDate: row.addedDate || row.created_at || new Date().toISOString(), 
       }));
 
-      console.log('[5] ->  Supabase fetch user games:', games);
       const gamesString = JSON.stringify(games);
       if (lastGamesRef.current !== gamesString) {
         lastGamesRef.current = gamesString;
@@ -128,12 +122,22 @@ export function useHomeLogic() {
 
     const level = parseInt(editLevel);
     if (!level || level < 1) {
-      Alert.alert('Error', 'Level must be a number greater than 0.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Level must be a number greater than 0.',
+        position: 'bottom',
+      });
       return;
     }
 
     if (!editStatus) {
-      Alert.alert('Error', 'Please select a status.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Please select a status.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -156,7 +160,12 @@ export function useHomeLogic() {
       .eq('game_id', game.id);
 
     if (error) {
-      Alert.alert('Error', 'Failed to update game in the database.');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to update game in the database.',
+        position: 'bottom',
+      });
       return;
     }
 
@@ -166,7 +175,12 @@ export function useHomeLogic() {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
     setShowEditGameModal(false);
-    Alert.alert('Success!', 'Game updated successfully!');
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: 'Game updated successfully!',
+      position: 'bottom',
+    });
   };
 
   const handleRemoveGame = async () => {
@@ -190,13 +204,23 @@ export function useHomeLogic() {
               .eq('game_id', game.id);
 
             if (error) {
-              Alert.alert('Error', 'Failed to remove game from your list.');
+              Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2: 'Failed to remove game from your list.',
+                position: 'bottom',
+              });
               return;
             }
 
             removeGame(selectedGameIndex);
             setShowEditGameModal(false);
-            Alert.alert('Success!', 'Game removed from your list.');
+            Toast.show({
+              type: 'success',
+              text1: 'Success!',
+              text2: 'Game removed from your list.',
+              position: 'bottom',
+            });
           },
         },
       ]
@@ -205,8 +229,6 @@ export function useHomeLogic() {
 
   const handleLevelUp = async (gameIndex: number) => {
     const game = userGames[gameIndex];
-    console.log('@@@ Supabase update user:', user);
-    console.log('@@@ Supabase update game:', game);
 
     // Trigger animation
     if (levelUpAnimations[gameIndex]) {
@@ -232,7 +254,6 @@ export function useHomeLogic() {
       .eq('game_id', game.id);
 
     if (error) {
-      console.log('Supabase update error:', error);
       Toast.show({
         type: 'error',
         text1: 'Erro',
