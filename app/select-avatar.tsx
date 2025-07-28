@@ -7,6 +7,7 @@ import {
   Alert,
   Image,
   Modal,
+  ActivityIndicator
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -199,18 +200,9 @@ export default function SelectAvatarScreen() {
 
   if (loading) {
     return (
-      <View style={selectAvatarStyles.container}>
-        <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={selectAvatarStyles.header}>
-          <View style={selectAvatarStyles.headerContent}>
-            <TouchableOpacity style={selectAvatarStyles.backButton} onPress={() => router.back()}>
-              <Feather name="arrow-left" size={24} color="white" />
-            </TouchableOpacity>
-            <Text style={selectAvatarStyles.headerTitle}>Select Avatar</Text>
-          </View>
-        </LinearGradient>
-        <View style={selectAvatarStyles.loadingContainer}>
-          <Text style={selectAvatarStyles.loadingText}>Loading avatars...</Text>
-        </View>
+      <View style={[selectAvatarStyles.container, { justifyContent: 'center', alignItems: 'center' }]}> 
+        <ActivityIndicator size="large" color="#8B5CF6" />
+        <Text style={{ textAlign: 'center', marginTop: 16, color: '#8B5CF6', fontWeight: 'bold' }}>Loading avatars...</Text>
       </View>
     );
   }
