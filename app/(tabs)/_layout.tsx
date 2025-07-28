@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Toast from 'react-native-toast-message';
 
 export default function TabLayout() {
   return (
@@ -49,16 +48,25 @@ export default function TabLayout() {
             <MaterialCommunityIcons name="newspaper" size={size} color={color} />
           ),
         }}
-      />
+      /> 
       <Tabs.Screen
         name="ranking"
         options={{
           title: 'Ranking',
           tabBarIcon: ({ size, color }) => (
-            <MaterialCommunityIcons name="trophy" size={size} color={color} />
+            <MaterialCommunityIcons name="podium" size={size} color={color} />
           ),
         }}
       />
+      {/*<Tabs.Screen
+        name="achievements"
+        options={{
+          title: 'Achievements',
+          tabBarIcon: ({ size, color }) => (
+            <MaterialCommunityIcons name="trophy" size={size} color={color} />
+          ),
+        }}
+      />*/}
     </Tabs>
   );
 }

@@ -10,12 +10,14 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import styles from '../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
+  const router = useRouter();
 
   const logic = useHomeLogic();
   const { user, userGames } = logic;
@@ -31,6 +33,30 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      {/* Botão temporário para acessar conquistas */}
+      {/* <TouchableOpacity
+        style={{
+          position: 'absolute',
+          top: 40,
+          right: 20,
+          zIndex: 100,
+          backgroundColor: '#8b5cf6',
+          padding: 12,
+          borderRadius: 24,
+          flexDirection: 'row',
+          alignItems: 'center',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 3,
+        }}
+        onPress={() => router.push('/achievements')}
+      >
+        <MaterialCommunityIcons name="trophy" size={20} color="white" style={{ marginRight: 8 }} />
+        <Text style={{ color: 'white', fontWeight: 'bold' }}>Conquistas</Text>
+      </TouchableOpacity> */}
+      
       {/* Header */}
       <LinearGradient
         colors={['#8b5cf6', '#7c3aed']}
