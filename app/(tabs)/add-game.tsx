@@ -98,12 +98,12 @@ export default function AddGameScreen() {
               });
 
               // Buscar valores atuais de XP e Coin do usuário
-              const { data: userData, error: fetchUserError } = await supabase
+              const { data: userData } = await supabase
                 .from('users')
                 .select('total_xp, total_coins')
                 .eq('id', user.id)
                 .single();
-
+  
               let currentXP = 0;
               let currentCoin = 0;
               if (userData) {
@@ -175,26 +175,11 @@ export default function AddGameScreen() {
         ]
       );
     } else {
-      addGame({
-        id: selectedGame.id,
-        name: selectedGame.name,
-        level,
-        status: gameStatus,
-        image: selectedGame.image,
-        addedDate: new Date(),
-      });
-
-      console.log('ADD-GAME data:', {
-        user_id: user.id,
-        game_id: selectedGame.id,
-        level,
-        status: gameStatus,
-      });
-
       // Insert into UserGames table
       const statusKey = gameStatus as keyof typeof statusMap;
+
       // Buscar valores atuais de XP e Coin do usuário
-      const { data: userData, error: fetchUserError } = await supabase
+      const { data: userData } = await supabase
         .from('users')
         .select('total_xp, total_coins')
         .eq('id', user.id)
@@ -213,6 +198,7 @@ export default function AddGameScreen() {
           status: statusMap[statusKey],
         },
       ]);
+
       const { error: userError } = await supabase
         .from('users')
         .update({
@@ -220,21 +206,34 @@ export default function AddGameScreen() {
           total_coins: currentCoin + 10,
         })
         .eq('id', user.id);
+
       if (gameError || userError) {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Failed to add game or update user.',
+          text2: 'Failed to add game or update user details.',
           position: 'bottom',
         });
         return;
       }
+
+      // Só adiciona ao Zustand/local state após sucesso no banco
+      addGame({
+        id: selectedGame.id,
+        name: selectedGame.name,
+        level,
+        status: gameStatus,
+        image: selectedGame.image,
+        addedDate: new Date(),
+      });
+
       Toast.show({
         type: 'success',
         text1: 'Game added!',
         text2: 'You gained +15 XP and +10 gold Coins!',
         position: 'bottom',
       });
+
       // Buscar dados atualizados do usuário e atualizar Zustand
       // Buscar todos os campos do usuário após o insert
       const { data: updatedUser } = await supabase
