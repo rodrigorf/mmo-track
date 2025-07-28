@@ -16,6 +16,7 @@ import { FontAwesome5 } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import selectAvatarStyles from '../styles/selectAvatarStyles';
+import styles from '../styles/homeStyles';
 
 interface Avatar {
   id: string;
@@ -233,9 +234,9 @@ export default function SelectAvatarScreen() {
         </View>
         
         {/* Coins Display */}
-        <View style={selectAvatarStyles.coinsDisplay}>
-          <FontAwesome5 name="coins" size={20} color="#fbbf24" />
-          <Text style={selectAvatarStyles.coinsText}>{user.total_coins} Coins</Text>
+        <View style={styles.coinsContainer}>            
+          <Text style={styles.coinsText}>🪙 {user?.total_coins || 0}</Text>
+          <Text style={styles.coinsLabel}>Gold Coins</Text>
         </View>
       </LinearGradient>
 
