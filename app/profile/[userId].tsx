@@ -34,21 +34,42 @@ export default function ProfileScreen() {
   useEffect(() => {
     const fetchProfile = async () => {
       setLoading(true);
-      
-      // Busca dados do usuário, incluindo avatar
+      // 1. Busca dados do usuário (sem avatar_id nem join)
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('id, tag, level, total_xp, total_coins, country_code, avatar_id, avatars(url)')
+        .select('id, tag, level, total_xp, total_coins, country_code')
         .eq('id', userId)
         .single();
 
-      // Busca MMOs do usuário
+      // 2. Busca avatar ativo do usuário
+      let avatarUrl = undefined;
+      if (userData) {
+        const { data: activeAvatar, error: avatarError } = await supabase
+          .from('user_avatars')
+          .select('avatar_id')
+          .eq('user_id', userData.id)
+          .eq('is_active', true)
+          .single();
+        if (!avatarError && activeAvatar && activeAvatar.avatar_id) {
+          const { data: avatarData, error: avatarDataError } = await supabase
+            .from('avatars')
+            .select('url')
+            .eq('id', activeAvatar.avatar_id)
+            .single();
+          if (!avatarDataError && avatarData && avatarData.url) {
+            avatarUrl = avatarData.url;
+          }
+        }
+      }
+
+      // 3. Busca MMOs do usuário
       const { data: gamesData, error: gamesError } = await supabase
         .from('user_games')
         .select('game_id, game_level, status, game:games(name)')
         .eq('user_id', userId);
 
-      if (!userError && userData) setProfile(userData);
+      // 4. Monta profile
+      if (!userError && userData) setProfile({ ...userData, avatar_url: avatarUrl });
       if (!gamesError && gamesData) setGames(gamesData);
 
       setLoading(false);
@@ -126,10 +147,10 @@ export default function ProfileScreen() {
             colors={['#8b5cf6', '#7c3aed']}
             style={styles.profileHeader}
           >
-            {profile.avatars && profile.avatars.url ? (
+            {profile.avatar_url ? (
               <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level), overflow: 'hidden', width: 100, height: 100, borderRadius: 50, justifyContent: 'center', alignItems: 'center' }]}> 
                 <Image
-                  source={{ uri: profile.avatars.url }}
+                  source={{ uri: profile.avatar_url }}
                   style={{ width: 96, height: 96, borderRadius: 48, resizeMode: 'cover' }}
                 />
               </View>

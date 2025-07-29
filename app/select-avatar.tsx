@@ -16,6 +16,7 @@ import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
+
 import selectAvatarStyles from '../styles/selectAvatarStyles';
 import styles from '../styles/homeStyles';
 
@@ -26,10 +27,13 @@ interface Avatar {
   coin_price: number;
 }
 
+
 export default function SelectAvatarScreen() {
   const router = useRouter();
   const { user, setUser } = useUserStore();
   const [avatars, setAvatars] = useState<Avatar[]>([]);
+  const [ownedAvatarIds, setOwnedAvatarIds] = useState<string[]>([]);
+  const [activeAvatarId, setActiveAvatarId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedAvatar, setSelectedAvatar] = useState<Avatar | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -40,8 +44,38 @@ export default function SelectAvatarScreen() {
   useEffect(() => {
     if (user?.id) {
       loadAvatars();
+      loadOwnedAvatars();
+      loadActiveAvatar();
     }
   }, []);
+
+  const loadActiveAvatar = async () => {
+    if (!user?.id) return;
+    const { data, error } = await supabase
+      .from('user_avatars')
+      .select('avatar_id')
+      .eq('user_id', user.id)
+      .eq('is_active', true)
+      .single();
+    if (!error && data) {
+      setActiveAvatarId(data.avatar_id);
+    } else {
+      setActiveAvatarId(null);
+    }
+  };
+
+  const loadOwnedAvatars = async () => {
+    if (!user?.id) return;
+    const { data, error } = await supabase
+      .from('user_avatars')
+      .select('avatar_id')
+      .eq('user_id', user.id);
+    if (!error && data) {
+      setOwnedAvatarIds(data.map((row: { avatar_id: string }) => row.avatar_id));
+    } else {
+      setOwnedAvatarIds([]);
+    }
+  };
 
   const loadAvatars = async () => {
     setLoading(true);
@@ -78,7 +112,20 @@ export default function SelectAvatarScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    // Atualiza saldo do usuário
+    if (user?.id) {
+      const { data: userData, error } = await supabase
+        .from('users')
+        .select('total_coins')
+        .eq('id', user.id)
+        .single();
+      if (!error && userData) {
+        setUser({ ...user, total_coins: userData.total_coins });
+      }
+    }
     await loadAvatars();
+    await loadOwnedAvatars();
+    await loadActiveAvatar();
     setRefreshing(false);
   };
 
@@ -127,34 +174,56 @@ export default function SelectAvatarScreen() {
         return;
       }
 
-      // Atualiza o usuário no Supabase
-      const { error } = await supabase
-        .from('users')
-        .update({
-          avatar_id: selectedAvatar.id,
-          total_coins: newCoinBalance,
-        })
-        .eq('id', user.id);
+      // 1. Marca todos os avatares do usuário como inativos
+      await supabase
+        .from('user_avatars')
+        .update({ is_active: false })
+        .eq('user_id', user.id);
 
-      if (error) {
+      // 2. Upsert o avatar selecionado como ativo (e comprado, se necessário)
+      const { error: upsertError } = await supabase
+        .from('user_avatars')
+        .upsert([
+          {
+            user_id: user.id,
+            avatar_id: selectedAvatar.id,
+            is_active: true,
+          }
+        ], { onConflict: 'user_id,avatar_id' });
+      if (upsertError) {
         Toast.show({
           type: 'error',
           text1: 'Error',
-          text2: 'Failed to update avatar. Please try again.',
+          text2: 'Failed to register avatar selection.',
           position: 'bottom',
         });
-        console.error('Erro ao atualizar avatar:', error);
         setPurchasing(false);
         return;
       }
 
-      // Atualiza o estado local
+      // 3. Atualiza moedas do usuário
+      const { error: coinsError } = await supabase
+        .from('users')
+        .update({ total_coins: newCoinBalance })
+        .eq('id', user.id);
+      if (coinsError) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to update coins.',
+          position: 'bottom',
+        });
+        setPurchasing(false);
+        return;
+      }
+
+      // 4. Atualiza estado local, incluindo avatar_url
       setUser({
         ...user,
-        avatar_id: selectedAvatar.id,
-        avatar_url: selectedAvatar.url,
         total_coins: newCoinBalance,
+        avatar_url: selectedAvatar.url,
       });
+      setActiveAvatarId(selectedAvatar.id);
 
       setShowConfirmModal(false);
       setPurchasing(false);
@@ -191,11 +260,12 @@ export default function SelectAvatarScreen() {
   };
 
   const isAvatarOwned = (avatar: Avatar) => {
-    return !avatar.is_premium || (user?.total_coins || 0) >= avatar.coin_price;
+    // Free avatars são sempre "owned"; premium só se estiver em ownedAvatarIds
+    return !avatar.is_premium || ownedAvatarIds.includes(avatar.id);
   };
 
   const isCurrentAvatar = (avatar: Avatar) => {
-    return user?.avatar_id === avatar.id;
+    return activeAvatarId === avatar.id;
   };
 
   if (loading) {
@@ -267,46 +337,66 @@ export default function SelectAvatarScreen() {
               <Text style={selectAvatarStyles.sectionTitle}>Premium Avatars</Text>
             </View>
             <View style={selectAvatarStyles.avatarsGrid}>
-              {avatars.filter(avatar => avatar.is_premium).map((avatar) => (
-                <TouchableOpacity
-                  key={avatar.id}
-                  style={[
-                    selectAvatarStyles.avatarCard,
-                    selectAvatarStyles.premiumAvatarCard,
-                    isCurrentAvatar(avatar) && selectAvatarStyles.avatarCardSelected,
-                    !isAvatarOwned(avatar) && selectAvatarStyles.avatarCardLocked
-                  ]}
-                  onPress={() => handleAvatarSelect(avatar)}
-                >
-                  <Image 
-                    source={{ uri: avatar.url }} 
+              {avatars.filter(avatar => avatar.is_premium).map((avatar) => {
+                const canBuy = !isAvatarOwned(avatar) && user.total_coins >= avatar.coin_price;
+                return (
+                  <TouchableOpacity
+                    key={avatar.id}
                     style={[
-                      selectAvatarStyles.avatarImage,
-                      !isAvatarOwned(avatar) && selectAvatarStyles.avatarImageLocked
-                    ]} 
-                  />
+                      selectAvatarStyles.avatarCard,
+                      selectAvatarStyles.premiumAvatarCard,
+                      isCurrentAvatar(avatar) && selectAvatarStyles.avatarCardSelected,
+                      !isAvatarOwned(avatar) && !canBuy && selectAvatarStyles.avatarCardLocked
+                    ]}
+                    onPress={() => {
+                      if (isAvatarOwned(avatar) || canBuy) {
+                        handleAvatarSelect(avatar);
+                      } else {
+                        Alert.alert(
+                          'Insufficient Coins',
+                          `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
+                          [{ text: 'OK' }]
+                        );
+                      }
+                    }}
+                  >
+                    <Image 
+                      source={{ uri: avatar.url }} 
+                      style={[
+                        selectAvatarStyles.avatarImage,
+                        !isAvatarOwned(avatar) && !canBuy && selectAvatarStyles.avatarImageLocked
+                      ]} 
+                    />
 
-                  {/* Lock Overlay */}
-                  {!isAvatarOwned(avatar) && (
-                    <View style={selectAvatarStyles.lockOverlay}>
-                      <Feather name="lock" size={20} color="white" />
+                    {/* Lock Overlay */}
+                    {(!isAvatarOwned(avatar) && !canBuy) && (
+                      <View style={selectAvatarStyles.lockOverlay}>
+                        <Feather name="lock" size={20} color="white" />
+                      </View>
+                    )}
+
+                    {/* Price Badge */}
+                    <View style={selectAvatarStyles.priceBadge}>
+                      <FontAwesome5 name="coins" size={12} color="#fbbf24" />
+                      <Text style={selectAvatarStyles.priceText}>{avatar.coin_price}</Text>
                     </View>
-                  )}
 
-                  {/* Price Badge - Coloque DEPOIS do lockOverlay para ficar por cima */}
-                  <View style={selectAvatarStyles.priceBadge}>
-                    <FontAwesome5 name="coins" size={12} color="#fbbf24" />
-                    <Text style={selectAvatarStyles.priceText}>{avatar.coin_price}</Text>
-                  </View>
+                    {/* Owned Badge */}
+                    {isAvatarOwned(avatar) && !isCurrentAvatar(avatar) && (
+                      <View style={selectAvatarStyles.ownedBadge}>
+                        <Feather name="check-circle" size={16} color="#22c55e" />
+                      </View>
+                    )}
 
-                  {/* Selected Badge */}
-                  {isCurrentAvatar(avatar) && (
-                    <View style={selectAvatarStyles.selectedBadge}>
-                      <Feather name="check" size={16} color="white" />
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ))}
+                    {/* Selected Badge */}
+                    {isCurrentAvatar(avatar) && (
+                      <View style={selectAvatarStyles.selectedBadge}>
+                        <Feather name="check" size={16} color="white" />
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         )}

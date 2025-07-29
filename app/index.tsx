@@ -42,14 +42,10 @@ export default function LoginScreen() {
       return;
     }
 
+    // Busca dados do usuário (sem join avatars)
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select(`
-          *,
-          avatars (
-            url
-          )
-      `)
+      .select('*')
       .eq('auth_id', data.user.id)
       .single();
 
@@ -63,10 +59,29 @@ export default function LoginScreen() {
       return;
     }
 
-    // 3. Salvar no seu store/contexto
+    // Busca avatar ativo do usuário
+    let avatarUrl = null;
+    const { data: activeAvatar, error: avatarError } = await supabase
+      .from('user_avatars')
+      .select('avatar_id')
+      .eq('user_id', userData.id)
+      .eq('is_active', true)
+      .single();
+    if (!avatarError && activeAvatar && activeAvatar.avatar_id) {
+      const { data: avatarData, error: avatarDataError } = await supabase
+        .from('avatars')
+        .select('url')
+        .eq('id', activeAvatar.avatar_id)
+        .single();
+      if (!avatarDataError && avatarData && avatarData.url) {
+        avatarUrl = avatarData.url;
+      }
+    }
+
+    // Salvar no store/contexto
     setUser({
       ...userData,
-      avatar_url: userData.avatars?.url || null,
+      avatar_url: avatarUrl,
     });
 
     router.replace('/(tabs)');
