@@ -8,8 +8,9 @@ const selectAvatarStyles = StyleSheet.create({
     left: 4,
     backgroundColor: '#e0fce6',
     borderRadius: 12,
-    width: 24,
+    minWidth: 48,
     height: 24,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -19,6 +20,15 @@ const selectAvatarStyles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 2,
     elevation: 2,
+    paddingHorizontal: 6,
+    gap: 4,
+  },
+
+  ownedBadgeText: {
+    color: '#22c55e',
+    fontWeight: 'bold',
+    fontSize: 12,
+    marginLeft: 2,
   },
   container: {
     flex: 1,

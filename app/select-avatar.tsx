@@ -385,6 +385,7 @@ export default function SelectAvatarScreen() {
                     {isAvatarOwned(avatar) && !isCurrentAvatar(avatar) && (
                       <View style={selectAvatarStyles.ownedBadge}>
                         <Feather name="check-circle" size={16} color="#22c55e" />
+                        <Text style={selectAvatarStyles.ownedBadgeText}>Owned</Text>
                       </View>
                     )}
 
