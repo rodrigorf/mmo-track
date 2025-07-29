@@ -10,14 +10,12 @@ import {
   TextInput,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
-import styles from '../styles/homeStyles';
+import styles from '../../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
 
 export default function HomeScreen() {
-  const router = useRouter();
 
   const logic = useHomeLogic();
   const { user, userGames } = logic;
@@ -77,6 +75,9 @@ export default function HomeScreen() {
                 </Text>
               </View>
             )}
+        <View style={styles.cameraButton}>
+          <Feather name="image" size={12} color="white" />
+        </View>
           </TouchableOpacity>
           <View>
             <Text style={styles.userName}>
