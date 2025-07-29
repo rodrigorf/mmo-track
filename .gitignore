@@ -28,7 +28,9 @@ yarn-error.*
 *.pem
 eslint-report.html
 
-# local env files
+
+# coverage reports
+coverage/
 .env*.local
 .env
 

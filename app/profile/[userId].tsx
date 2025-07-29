@@ -34,10 +34,10 @@ export default function ProfileScreen() {
     const fetchProfile = async () => {
       setLoading(true);
       
-      // Busca dados do usuário, incluindo o país
+      // Busca dados do usuário, incluindo avatar
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('id, tag, level, total_xp, total_coins, country_code')
+        .select('id, tag, level, total_xp, total_coins, country_code, avatar_id, avatars(url)')
         .eq('id', userId)
         .single();
 
@@ -125,9 +125,19 @@ export default function ProfileScreen() {
             colors={['#8b5cf6', '#7c3aed']}
             style={styles.profileHeader}
           >
-            <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level) }]}>
-              <Text style={styles.avatarText}>{profile.tag.charAt(0).toUpperCase()}</Text>
-            </View>
+            {profile.avatars && profile.avatars.url ? (
+              <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level), overflow: 'hidden', width: 100, height: 100, borderRadius: 50, justifyContent: 'center', alignItems: 'center' }]}> 
+                <img
+                  src={profile.avatars.url}
+                  alt="avatar"
+                  style={{ width: 96, height: 96, borderRadius: 48, objectFit: 'cover' }}
+                />
+              </View>
+            ) : (
+              <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level) }]}> 
+                <Text style={styles.avatarText}>{profile.tag.charAt(0).toUpperCase()}</Text>
+              </View>
+            )}
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
               <Text style={styles.userName}>
                 {profile.tag} {getFlagEmoji(profile.country_code)}
