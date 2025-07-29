@@ -18,7 +18,7 @@ import {
 export function useHomeLogic() {
 
   const router = useRouter();
-  const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
+  const { user, addXP, addCoins, logout } = useUserStore();
   const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
 
   // UI States
@@ -229,6 +229,35 @@ export function useHomeLogic() {
 
   const handleLevelUp = async (gameIndex: number) => {
     const game = userGames[gameIndex];
+
+    // Buscar o level_max do jogo no banco
+    const { data: gameData, error: gameError } = await supabase
+      .from('games')
+      .select('level_max')
+      .eq('id', game.id)
+      .single();
+
+    if (gameError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Erro',
+        text2: 'Não foi possível validar o level máximo do jogo.',
+        position: 'bottom',
+      });
+      return;
+    }
+
+    const levelMax = gameData?.level_max;
+    if (typeof levelMax === 'number' && game.level >= levelMax) {
+      Toast.show({
+        type: 'success',
+        text1: 'The best of the best!',
+        text2: `Kudos!! You reached the max level for this game !`,
+        position: 'bottom',
+        text2Style: { fontSize: 14 }
+      });
+      return;
+    }
 
     // Trigger animation
     if (levelUpAnimations[gameIndex]) {
