@@ -1,3 +1,15 @@
+// Retorna o nível do usuário baseado no XP total
+export function getLevelFromXP(userXP: number): number {
+  const thresholds = levelThresholds;
+  if (!userXP || userXP < 0) return 1;
+  for (let i = 0; i < thresholds.length; i++) {
+    if (userXP < thresholds[i]) {
+      return i + 1;
+    }
+  }
+  // Se passou de todos os thresholds, retorna o último nível
+  return thresholds.length + 1;
+}
 import { levelThresholds } from '../../config';
 export { levelThresholds };
 
@@ -8,6 +20,18 @@ export function getNextLevelXP(level: number) {
 export function getXPProgress(userLevel: number, userXP: number) {
   const thresholds = levelThresholds;
   const currentLevel = userLevel || 1;
+  const maxXP = thresholds[thresholds.length - 1];
+  // Se atingiu ou passou do XP máximo, barra cheia
+  if ((userXP || 0) >= maxXP) {
+    return 100;
+  }
+  // Se está no último nível, mas ainda não atingiu o XP máximo, mostrar progresso até o último threshold
+  if (currentLevel >= thresholds.length) {
+    const prevThreshold = thresholds[thresholds.length - 2] || 0;
+    const xpInCurrentLevel = (userXP || 0) - prevThreshold;
+    const xpNeeded = maxXP - prevThreshold;
+    return Math.max(0, Math.min((xpInCurrentLevel / xpNeeded) * 100, 100));
+  }
   const prevThreshold = currentLevel > 1 ? thresholds[currentLevel - 2] : 0;
   const nextThreshold = thresholds[currentLevel - 1];
   const xpInCurrentLevel = (userXP || 0) - prevThreshold;
