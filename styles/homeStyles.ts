@@ -743,7 +743,7 @@ const homeStyles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
   },
-    cameraButton: {
+  cameraButton: {
     position: 'absolute',
     bottom: 0,
     right: 0,

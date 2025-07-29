@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Share,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -127,10 +128,9 @@ export default function ProfileScreen() {
           >
             {profile.avatars && profile.avatars.url ? (
               <View style={[styles.avatar, { backgroundColor: getLevelColor(profile.level), overflow: 'hidden', width: 100, height: 100, borderRadius: 50, justifyContent: 'center', alignItems: 'center' }]}> 
-                <img
-                  src={profile.avatars.url}
-                  alt="avatar"
-                  style={{ width: 96, height: 96, borderRadius: 48, objectFit: 'cover' }}
+                <Image
+                  source={{ uri: profile.avatars.url }}
+                  style={{ width: 96, height: 96, borderRadius: 48, resizeMode: 'cover' }}
                 />
               </View>
             ) : (
