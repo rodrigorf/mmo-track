@@ -39,3 +39,4 @@ coverage/
 
 .env.local
 eslint-report.html
+eslint-report.html
