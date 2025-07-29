@@ -69,11 +69,9 @@ export function useHomeLogic() {
       if (!user?.id) return;
       const { data, error } = await supabase
         .from('user_games')
-        .select(`
-          *,
-          game:games (id, name, thumbnail)
-        `)
-        .eq('user_id', user.id);
+        .select(`*, game:games (id, name, thumbnail)`)
+        .eq('user_id', user.id)
+        .eq('is_deleted', false);
 
       if (error) {
         console.log('Erro ao buscar jogos do usuário:', error);
@@ -86,19 +84,17 @@ export function useHomeLogic() {
         image: row.game?.thumbnail,
         level: row.game_level,
         status: row.status,
-        addedDate: row.addedDate || row.created_at || new Date().toISOString(), 
+        addedDate: row.addedDate || row.created_at || new Date().toISOString(),
       }));
 
       const gamesString = JSON.stringify(games);
       if (lastGamesRef.current !== gamesString) {
         lastGamesRef.current = gamesString;
-        
         setUserGames(games);
       }
     }
-
     fetchUserGames();
-  }, [user?.id]); // <-- Corrija a dependência aqui!
+  }, [user?.id]);
 
   // TODO
   // const handleBlogClick = (title: string) => {
@@ -174,6 +170,7 @@ export function useHomeLogic() {
     if (levelUpInfo.leveledUp) {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
+
     setShowEditGameModal(false);
     Toast.show({
       type: 'success',
@@ -185,9 +182,7 @@ export function useHomeLogic() {
 
   const handleRemoveGame = async () => {
     if (selectedGameIndex === null) return;
-
     const game = userGames[selectedGameIndex];
-
     Alert.alert(
       'Remove Game',
       `Are you sure you want to remove ${game.name} from your list?`,
@@ -199,10 +194,9 @@ export function useHomeLogic() {
           onPress: async () => {
             const { error } = await supabase
               .from('user_games')
-              .delete()
+              .update({ is_deleted: true })
               .eq('user_id', user.id)
               .eq('game_id', game.id);
-
             if (error) {
               Toast.show({
                 type: 'error',
@@ -212,7 +206,6 @@ export function useHomeLogic() {
               });
               return;
             }
-
             removeGame(selectedGameIndex);
             setShowEditGameModal(false);
             Toast.show({
@@ -225,6 +218,132 @@ export function useHomeLogic() {
         },
       ]
     );
+  };
+  // Adicionar jogo: faz upsert, se já existe só reativa (is_deleted=false), sem recompensa duplicada
+  const handleAddGame = async (gameId: string, initialLevel = 1, status: keyof typeof statusMap = 'Currently Playing') => {
+    if (!user?.id) return;
+    // Verifica se já existe
+    const { data: existing, error: fetchError } = await supabase
+      .from('user_games')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('game_id', gameId)
+      .single();
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to check existing game.',
+        position: 'bottom',
+      });
+      return;
+    }
+    if (existing) {
+      // Só reativa, não dá recompensa, mas precisa atualizar o Zustand/local state
+      const { error: updateError } = await supabase
+        .from('user_games')
+        .update({ is_deleted: false, game_level: initialLevel, status: statusMap[status] })
+        .eq('user_id', user.id)
+        .eq('game_id', gameId);
+      if (updateError) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to re-add game.',
+          position: 'bottom',
+        });
+        return;
+      }
+      // Buscar nome/imagem do jogo para atualizar o Zustand
+      const { data: gameData } = await supabase
+        .from('games')
+        .select('name, thumbnail')
+        .eq('id', gameId)
+        .single();
+      addGame({
+        id: gameId,
+        name: gameData?.name || '',
+        image: gameData?.thumbnail || '',
+        level: initialLevel,
+        status,
+        addedDate: new Date(),
+      });
+      Toast.show({
+        type: 'success',
+        text1: 'Game Restored',
+        text2: 'Game was restored to your list.',
+        position: 'bottom',
+      });
+      return;
+    }
+    // Se não existe, busca nome e imagem do jogo
+    const { data: gameData, error: gameFetchError } = await supabase
+      .from('games')
+      .select('name, thumbnail')
+      .eq('id', gameId)
+      .single();
+    if (gameFetchError || !gameData) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch game info.',
+        position: 'bottom',
+      });
+      return;
+    }
+    const { name, thumbnail } = gameData;
+    const { error: insertError } = await supabase
+      .from('user_games')
+      .insert({
+        user_id: user.id,
+        game_id: gameId,
+        game_level: initialLevel,
+        status: statusMap[status],
+        is_deleted: false,
+      });
+    if (insertError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to add game.',
+        position: 'bottom',
+      });
+      return;
+    }
+    // Aqui pode dar recompensa normalmente
+    addGame({
+      id: gameId,
+      name: name || '',
+      image: thumbnail || '',
+      level: initialLevel,
+      status,
+      addedDate: new Date(),
+    });
+    // Recompensa ao adicionar novo game
+    const levelUpInfo = addXP(15) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    addCoins(1);
+    await supabase
+      .from('users')
+      .update({
+        total_xp: (user.total_xp || 0) + 15,
+        total_coins: (user.total_coins || 0) + 1,
+      })
+      .eq('id', user.id);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained);
+    }
+    setCoinRewardData({
+      amount: 1,
+      reason: 'for adding a new game',
+      title: 'Game Added!',
+    });
+    setShowCoinReward(true);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: 'Game added to your list! +15 XP, +1 coin',
+      position: 'bottom',
+    });
   };
 
   const handleLevelUp = async (gameIndex: number) => {
@@ -518,6 +637,7 @@ export function useHomeLogic() {
     handleRemoveGame,
     handleLevelUp,
     handleAvatarPress,
+    handleAddGame,
 
     // Utils
     getNextLevelXP,
