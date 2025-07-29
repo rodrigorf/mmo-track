@@ -2,19 +2,22 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Alert,
   Image,
   Modal,
+  ActivityIndicator
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Crown, Coins, Check, Lock, RefreshCw } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
+import selectAvatarStyles from '../styles/selectAvatarStyles';
+import styles from '../styles/homeStyles';
 
 interface Avatar {
   id: string;
@@ -197,66 +200,57 @@ export default function SelectAvatarScreen() {
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={styles.header}>
-          <View style={styles.headerContent}>
-            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-              <ArrowLeft size={24} color="white" />
-            </TouchableOpacity>
-            <Text style={styles.headerTitle}>Select Avatar</Text>
-          </View>
-        </LinearGradient>
-        <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading avatars...</Text>
-        </View>
+      <View style={[selectAvatarStyles.container, { justifyContent: 'center', alignItems: 'center' }]}> 
+        <ActivityIndicator size="large" color="#8B5CF6" />
+        <Text style={{ textAlign: 'center', marginTop: 16, color: '#8B5CF6', fontWeight: 'bold' }}>Loading avatars...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={selectAvatarStyles.container}>
       {/* Header */}
-      <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={styles.header}>
-        <View style={styles.headerContent}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-            <ArrowLeft size={24} color="white" />
+      <LinearGradient colors={['#8b5cf6', '#7c3aed']} style={selectAvatarStyles.header}>
+        <View style={selectAvatarStyles.headerContent}>
+          <TouchableOpacity style={selectAvatarStyles.backButton} onPress={() => router.back()}>
+            <Feather name="arrow-left" size={24} color="white" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Select Avatar</Text>
+          <Text style={selectAvatarStyles.headerTitle}>Select Avatar</Text>
           <TouchableOpacity 
-            style={styles.refreshButton} 
+            style={selectAvatarStyles.refreshButton} 
             onPress={handleRefresh}
             disabled={refreshing}
           >
-            <RefreshCw size={20} color={refreshing ? "#9ca3af" : "white"} />
+            <Feather name="refresh-cw" size={20} color={refreshing ? "#9ca3af" : "white"} />
           </TouchableOpacity>
         </View>
         
         {/* Coins Display */}
-        <View style={styles.coinsDisplay}>
-          <Coins size={20} color="#fbbf24" />
-          <Text style={styles.coinsText}>{user.total_coins} Coins</Text>
+        <View style={styles.coinsContainer}>            
+          <Text style={styles.coinsText}>🪙 {user?.total_coins || 0}</Text>
+          <Text style={styles.coinsLabel}>Gold Coins</Text>
         </View>
       </LinearGradient>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={selectAvatarStyles.content} showsVerticalScrollIndicator={false}>
         {/* Free Avatars Section */}
         {avatars.filter(avatar => !avatar.is_premium).length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Free Avatars</Text>
-            <View style={styles.avatarsGrid}>
+          <View style={selectAvatarStyles.section}>
+            <Text style={selectAvatarStyles.sectionTitle}>Free Avatars</Text>
+            <View style={selectAvatarStyles.avatarsGrid}>
               {avatars.filter(avatar => !avatar.is_premium).map((avatar) => (
                 <TouchableOpacity
                   key={avatar.id}
                   style={[
-                    styles.avatarCard,
-                    isCurrentAvatar(avatar) && styles.avatarCardSelected
+                    selectAvatarStyles.avatarCard,
+                    isCurrentAvatar(avatar) && selectAvatarStyles.avatarCardSelected
                   ]}
                   onPress={() => handleAvatarSelect(avatar)}
                 >
-                  <Image source={{ uri: avatar.url }} style={styles.avatarImage} />
+                  <Image source={{ uri: avatar.url }} style={selectAvatarStyles.avatarImage} />
                   {isCurrentAvatar(avatar) && (
-                    <View style={styles.selectedBadge}>
-                      <Check size={16} color="white" />
+                    <View style={selectAvatarStyles.selectedBadge}>
+                      <Feather name="check" size={16} color="white" />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -267,48 +261,48 @@ export default function SelectAvatarScreen() {
 
         {/* Premium Avatars Section */}
         {avatars.filter(avatar => avatar.is_premium).length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.premiumHeader}>
-              <Crown size={20} color="#fbbf24" />
-              <Text style={styles.sectionTitle}>Premium Avatars</Text>
+          <View style={selectAvatarStyles.section}>
+            <View style={selectAvatarStyles.premiumHeader}>
+              <MaterialCommunityIcons name="crown" size={20} color="#fbbf24" />
+              <Text style={selectAvatarStyles.sectionTitle}>Premium Avatars</Text>
             </View>
-            <View style={styles.avatarsGrid}>
+            <View style={selectAvatarStyles.avatarsGrid}>
               {avatars.filter(avatar => avatar.is_premium).map((avatar) => (
                 <TouchableOpacity
                   key={avatar.id}
                   style={[
-                    styles.avatarCard,
-                    styles.premiumAvatarCard,
-                    isCurrentAvatar(avatar) && styles.avatarCardSelected,
-                    !isAvatarOwned(avatar) && styles.avatarCardLocked
+                    selectAvatarStyles.avatarCard,
+                    selectAvatarStyles.premiumAvatarCard,
+                    isCurrentAvatar(avatar) && selectAvatarStyles.avatarCardSelected,
+                    !isAvatarOwned(avatar) && selectAvatarStyles.avatarCardLocked
                   ]}
                   onPress={() => handleAvatarSelect(avatar)}
                 >
                   <Image 
                     source={{ uri: avatar.url }} 
                     style={[
-                      styles.avatarImage,
-                      !isAvatarOwned(avatar) && styles.avatarImageLocked
+                      selectAvatarStyles.avatarImage,
+                      !isAvatarOwned(avatar) && selectAvatarStyles.avatarImageLocked
                     ]} 
                   />
 
                   {/* Lock Overlay */}
                   {!isAvatarOwned(avatar) && (
-                    <View style={styles.lockOverlay}>
-                      <Lock size={20} color="white" />
+                    <View style={selectAvatarStyles.lockOverlay}>
+                      <Feather name="lock" size={20} color="white" />
                     </View>
                   )}
 
                   {/* Price Badge - Coloque DEPOIS do lockOverlay para ficar por cima */}
-                  <View style={styles.priceBadge}>
-                    <Coins size={12} color="#fbbf24" />
-                    <Text style={styles.priceText}>{avatar.coin_price}</Text>
+                  <View style={selectAvatarStyles.priceBadge}>
+                    <FontAwesome5 name="coins" size={12} color="#fbbf24" />
+                    <Text style={selectAvatarStyles.priceText}>{avatar.coin_price}</Text>
                   </View>
 
                   {/* Selected Badge */}
                   {isCurrentAvatar(avatar) && (
-                    <View style={styles.selectedBadge}>
-                      <Check size={16} color="white" />
+                    <View style={selectAvatarStyles.selectedBadge}>
+                      <Feather name="check" size={16} color="white" />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -319,19 +313,19 @@ export default function SelectAvatarScreen() {
 
         {/* Empty State */}
         {avatars.length === 0 && !loading && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>No Avatars Available</Text>
-            <Text style={styles.emptyDescription}>
+          <View style={selectAvatarStyles.emptyState}>
+            <Text style={selectAvatarStyles.emptyTitle}>No Avatars Available</Text>
+            <Text style={selectAvatarStyles.emptyDescription}>
               No avatars found in the database. Please contact support or try refreshing.
             </Text>
-            <TouchableOpacity style={styles.retryButton} onPress={handleRefresh}>
-              <RefreshCw size={16} color="#8b5cf6" />
-              <Text style={styles.retryButtonText}>Retry</Text>
+            <TouchableOpacity style={selectAvatarStyles.retryButton} onPress={handleRefresh}>
+              <Feather name="refresh-cw" size={16} color="#8b5cf6" />
+              <Text style={selectAvatarStyles.retryButtonText}>Retry</Text>
             </TouchableOpacity>
           </View>
         )}
 
-        <View style={styles.bottomSpacing} />
+        <View style={selectAvatarStyles.bottomSpacing} />
       </ScrollView>
 
       {/* Confirmation Modal */}
@@ -341,18 +335,18 @@ export default function SelectAvatarScreen() {
         animationType="fade"
         onRequestClose={() => setShowConfirmModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Confirm Avatar Selection</Text>
+        <View style={selectAvatarStyles.modalOverlay}>
+          <View style={selectAvatarStyles.modalContent}>
+            <Text style={selectAvatarStyles.modalTitle}>Confirm Avatar Selection</Text>
             
             {selectedAvatar && (
-              <View style={styles.modalAvatarPreview}>
-                <Image source={{ uri: selectedAvatar.url }} style={styles.modalAvatarImage} />
+              <View style={selectAvatarStyles.modalAvatarPreview}>
+                <Image source={{ uri: selectedAvatar.url }} style={selectAvatarStyles.modalAvatarImage} />
                 
                 {selectedAvatar.is_premium && (
-                  <View style={styles.modalPriceInfo}>
-                    <Coins size={16} color="#fbbf24" />
-                    <Text style={styles.modalPriceText}>
+                  <View style={selectAvatarStyles.modalPriceInfo}>
+                    <FontAwesome5 name="coins" size={16} color="#fbbf24" />
+                    <Text style={selectAvatarStyles.modalPriceText}>
                       Cost: {selectedAvatar.coin_price} coins
                     </Text>
                   </View>
@@ -360,29 +354,29 @@ export default function SelectAvatarScreen() {
               </View>
             )}
 
-            <Text style={styles.modalDescription}>
+            <Text style={selectAvatarStyles.modalDescription}>
               {selectedAvatar?.is_premium 
                 ? `This will cost ${selectedAvatar.coin_price} coins and set this as your new avatar.`
                 : 'This will set this as your new avatar.'}
             </Text>
 
-            <View style={styles.modalActions}>
+            <View style={selectAvatarStyles.modalActions}>
               <TouchableOpacity
-                style={styles.confirmButton}
+                style={selectAvatarStyles.confirmButton}
                 onPress={handleConfirmSelection}
                 disabled={purchasing}
               >
-                <Text style={styles.confirmButtonText}>
+                <Text style={selectAvatarStyles.confirmButtonText}>
                   {purchasing ? 'Processing...' : 'Confirm'}
                 </Text>
               </TouchableOpacity>
               
               <TouchableOpacity
-                style={styles.cancelButton}
+                style={selectAvatarStyles.cancelButton}
                 onPress={() => setShowConfirmModal(false)}
                 disabled={purchasing}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={selectAvatarStyles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -391,280 +385,3 @@ export default function SelectAvatarScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f9fafb',
-  },
-  header: {
-    paddingTop: 60,
-    paddingBottom: 24,
-    paddingHorizontal: 24,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: 'white',
-    flex: 1,
-    textAlign: 'center',
-    marginHorizontal: 16,
-  },
-  refreshButton: {
-    padding: 8,
-  },
-  coinsDisplay: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    alignSelf: 'center',
-  },
-  coinsText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: 'white',
-    marginLeft: 8,
-  },
-  content: {
-    flex: 1,
-    padding: 24,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 16,
-    color: '#6b7280',
-  },
-  section: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 16,
-  },
-  premiumHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 16,
-  },
-  avatarsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'space-between',
-  },
-  avatarCard: {
-    width: '30%',
-    aspectRatio: 1,
-    borderRadius: 16,
-    backgroundColor: 'white',
-    padding: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    position: 'relative',
-  },
-  premiumAvatarCard: {
-    borderWidth: 2,
-    borderColor: '#fbbf24',
-  },
-  avatarCardSelected: {
-    borderWidth: 3,
-    borderColor: '#8b5cf6',
-  },
-  avatarCardLocked: {
-    opacity: 0.7,
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 12,
-  },
-  avatarImageLocked: {
-    opacity: 0.5,
-  },
-  priceBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-    borderRadius: 12,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  priceText: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: 'white',
-  },
-  lockOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  selectedBadge: {
-    position: 'absolute',
-    bottom: 4,
-    right: 4,
-    backgroundColor: '#8b5cf6',
-    borderRadius: 12,
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  bottomSpacing: {
-    height: 32,
-  },
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  modalContent: {
-    backgroundColor: 'white',
-    borderRadius: 24,
-    padding: 24,
-    width: '100%',
-    maxWidth: 320,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  modalAvatarPreview: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  modalAvatarImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    marginBottom: 12,
-  },
-  modalPriceInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#f3f4f6',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-  },
-  modalPriceText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1f2937',
-  },
-  modalDescription: {
-    fontSize: 14,
-    color: '#6b7280',
-    textAlign: 'center',
-    marginBottom: 24,
-    lineHeight: 20,
-  },
-  modalActions: {
-    width: '100%',
-    gap: 12,
-  },
-  confirmButton: {
-    backgroundColor: '#8b5cf6',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-  },
-  confirmButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'white',
-  },
-  cancelButton: {
-    backgroundColor: '#f3f4f6',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-  },
-  cancelButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#6b7280',
-  },
-  // Empty State Styles
-  emptyState: {
-    alignItems: 'center',
-    padding: 48,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
-  },
-  emptyDescription: {
-    fontSize: 14,
-    color: '#6b7280',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 24,
-  },
-  retryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#f3f4f6',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#8b5cf6',
-  },
-  retryButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#8b5cf6',
-  },
-});

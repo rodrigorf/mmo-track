@@ -1,6 +1,6 @@
+import React from 'react';
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Plus, Trophy, Newspaper } from 'lucide-react-native';
-import Toast from 'react-native-toast-message';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function TabLayout() {
   return (
@@ -27,7 +27,7 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ size, color }) => (
-            <Home size={size} color={color} />
+            <MaterialCommunityIcons name="home" size={size} color={color} />
           ),
         }}
       />
@@ -36,7 +36,7 @@ export default function TabLayout() {
         options={{
           title: 'Add',
           tabBarIcon: ({ size, color }) => (
-            <Plus size={size} color={color} />
+            <MaterialCommunityIcons name="plus" size={size} color={color} />
           ),
         }}
       />
@@ -45,19 +45,28 @@ export default function TabLayout() {
         options={{
           title: 'News',
           tabBarIcon: ({ size, color }) => (
-            <Newspaper size={size} color={color} />
+            <MaterialCommunityIcons name="newspaper" size={size} color={color} />
           ),
         }}
-      />
+      /> 
       <Tabs.Screen
         name="ranking"
         options={{
           title: 'Ranking',
           tabBarIcon: ({ size, color }) => (
-            <Trophy size={size} color={color} />
+            <MaterialCommunityIcons name="podium" size={size} color={color} />
           ),
         }}
       />
+      {/*<Tabs.Screen
+        name="achievements"
+        options={{
+          title: 'Achievements',
+          tabBarIcon: ({ size, color }) => (
+            <MaterialCommunityIcons name="trophy" size={size} color={color} />
+          ),
+        }}
+      />*/}
     </Tabs>
   );
 }

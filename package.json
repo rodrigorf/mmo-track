@@ -9,11 +9,13 @@
     "lint": "eslint . --format html --output-file eslint-report.html || echo 'No lint errors found!'",
     "test": "jest",
     "start": "npm run lint && npm run test && expo start",
-    "build": "npm run lint && npm run test && expo build"
+    "build": "npm run lint && npm run test && expo build",
+    "prepare": "husky"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",
     "@lucide/lab": "^0.1.2",
+    "@sentry/react-native": "^6.18.1",
     "@supabase/supabase-js": "^2.52.0",
     "cheerio": "^1.1.2",
     "expo": "^53.0.20",
@@ -30,7 +32,6 @@
     "expo-symbols": "~0.4.3",
     "expo-system-ui": "~5.0.5",
     "expo-web-browser": "~14.2.0",
-    "lucide-react-native": "^0.475.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-native": "0.79.5",
@@ -59,6 +60,7 @@
     "eslint": "^9.32.0",
     "eslint-formatter-compact": "^8.40.0",
     "eslint-plugin-react": "^7.37.5",
+    "husky": "^9.1.7",
     "jest": "^30.0.5",
     "ts-jest": "^29.4.0",
     "typescript": "~5.8.3",

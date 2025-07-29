@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, 
+import { View, Text, ScrollView, TouchableOpacity, 
          Modal, Image, ActivityIndicator, FlatList } from 'react-native';
-import { Trophy, Gamepad2, ChevronDown } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUserStore } from '../../store/userStore';
 import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
+import rankingStyles from '../../styles/rankingStyles';
 
 export default function RankingScreen() {
   const router = useRouter();
@@ -131,41 +132,41 @@ export default function RankingScreen() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={rankingStyles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Trophy size={24} color="#FFD700" />
-          <Text style={styles.headerTitle}>MMOTrack Ranking</Text>
+      <View style={rankingStyles.header}>
+        <View style={rankingStyles.headerContent}>
+          <MaterialCommunityIcons name="trophy" size={24} color="#FFD700" />
+          <Text style={rankingStyles.headerTitle}>MMOTrack Ranking</Text>
         </View>
       </View>
 
       {/* Filters */}
-      <View style={styles.filtersContainer}>
-        <View style={styles.sortContainer}>
-          <Text style={styles.filterLabel}>Sort by:</Text>
-          <View style={styles.sortButtons}>
+      <View style={rankingStyles.filtersContainer}>
+        <View style={rankingStyles.sortContainer}>
+          <Text style={rankingStyles.filterLabel}>Sort by:</Text>
+          <View style={rankingStyles.sortButtons}>
             <TouchableOpacity
-              style={[styles.sortButton, sortBy === 'level' && styles.sortButtonActive]}
+              style={[rankingStyles.sortButton, sortBy === 'level' && rankingStyles.sortButtonActive]}
               onPress={() => setSortBy('level')}
             >
-              <Text style={[styles.sortButtonText, sortBy === 'level' && styles.sortButtonTextActive]}>
+              <Text style={[rankingStyles.sortButtonText, sortBy === 'level' && rankingStyles.sortButtonTextActive]}>
                 Level
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.sortButton, sortBy === 'games' && styles.sortButtonActive]}
+              style={[rankingStyles.sortButton, sortBy === 'games' && rankingStyles.sortButtonActive]}
               onPress={() => setSortBy('games')}
             >
-              <Text style={[styles.sortButtonText, sortBy === 'games' && styles.sortButtonTextActive]}>
+              <Text style={[rankingStyles.sortButtonText, sortBy === 'games' && rankingStyles.sortButtonTextActive]}>
                 Games
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.sortButton, sortBy === 'country' && styles.sortButtonActive]}
+              style={[rankingStyles.sortButton, sortBy === 'country' && rankingStyles.sortButtonActive]}
               onPress={() => setSortBy('country')}
             >
-              <Text style={[styles.sortButtonText, sortBy === 'country' && styles.sortButtonTextActive]}>
+              <Text style={[rankingStyles.sortButtonText, sortBy === 'country' && rankingStyles.sortButtonTextActive]}>
                 Country
               </Text>
             </TouchableOpacity>
@@ -173,22 +174,18 @@ export default function RankingScreen() {
         </View>
 
         {/* Country Filter - Dropdown */}
-        <View style={styles.countryFilterContainer}>
-          <Text style={styles.filterLabel}>Filter by country:</Text>
+        <View style={rankingStyles.countryFilterContainer}>
+          <Text style={rankingStyles.filterLabel}>Filter by country:</Text>
           <TouchableOpacity
-            style={styles.dropdown}
+            style={rankingStyles.dropdown}
             onPress={() => setShowCountryDropdown(!showCountryDropdown)}
           >
-            <Text style={styles.dropdownText}>
+            <Text style={rankingStyles.dropdownText}>
               {filterCountry === 'all'
                 ? 'All countries'
                 : countries.find(c => c.countrycode === filterCountry)?.countryname || filterCountry}
             </Text>
-            <ChevronDown 
-              size={20} 
-              color="#6B7280" 
-              style={[styles.dropdownIcon, showCountryDropdown && styles.dropdownIconRotated]} 
-            />
+            <Feather name="chevron-down" size={20} color="#6b7280" style={{ marginLeft: 8 }} />
           </TouchableOpacity>
 
           {/* Dropdown Modal */}
@@ -199,24 +196,24 @@ export default function RankingScreen() {
             onRequestClose={() => setShowCountryDropdown(false)}
           >
             <TouchableOpacity
-              style={styles.modalOverlay}
+              style={rankingStyles.modalOverlay}
               activeOpacity={1}
               onPress={() => setShowCountryDropdown(false)}
             >
-              <View style={styles.dropdownModal}>
-                <ScrollView style={styles.dropdownList}>
+              <View style={rankingStyles.dropdownModal}>
+                <ScrollView style={rankingStyles.dropdownList}>
                   {countries.map((country) => (
                     <TouchableOpacity
                       key={country.countrycode}
-                      style={[styles.dropdownItem, filterCountry === country.countrycode && styles.dropdownItemSelected]}
+                      style={[rankingStyles.dropdownItem, filterCountry === country.countrycode && rankingStyles.dropdownItemSelected]}
                       onPress={() => {
                         setFilterCountry(country.countrycode);
                         setShowCountryDropdown(false);
                       }}
                     >
                       <Text style={[
-                        styles.dropdownItemText,
-                        filterCountry === country.countrycode && styles.dropdownItemTextSelected
+                        rankingStyles.dropdownItemText,
+                        filterCountry === country.countrycode && rankingStyles.dropdownItemTextSelected
                       ]}>
                         {country.countrycode === 'all'
                           ? 'All countries'
@@ -238,49 +235,49 @@ export default function RankingScreen() {
         renderItem={({ item, index }) => (
           <View
             key={item.id}
-            style={styles.rankingItemContainer}
+            style={rankingStyles.rankingItemContainer}
           >
             <TouchableOpacity
               style={[
-                styles.rankingItem,
-                item.id === user?.id && styles.currentUserItem
+                rankingStyles.rankingItem,
+                item.id === user?.id && rankingStyles.currentUserItem
               ]}
               onPress={() => handleUserPress(item)}
               activeOpacity={0.7}
             >
-              <View style={styles.rankingPosition}>
-                <Text style={styles.positionNumber}>#{index + 1}</Text>
+              <View style={rankingStyles.rankingPosition}>
+                <Text style={rankingStyles.positionNumber}>#{index + 1}</Text>
               </View>
 
               {item.avatarUrl ? (
                 <Image
                   source={{ uri: item.avatarUrl }}
-                  style={styles.avatar}
+                  style={rankingStyles.avatar}
                 />
               ) : (
-                <View style={[styles.avatar, { backgroundColor: '#8B5CF6' }]}>
-                  <Text style={styles.avatarText}>{item.userName?.charAt(0).toUpperCase() || 'U'}</Text>
+                <View style={[rankingStyles.avatar, { backgroundColor: '#8B5CF6' }]}>
+                  <Text style={rankingStyles.avatarText}>{item.userName?.charAt(0).toUpperCase() || 'U'}</Text>
                 </View>
               )}
 
-              <View style={styles.userInfo}>
-                <View style={styles.userHeader}>
-                  <Text style={[styles.userName, item.id === user?.id && styles.currentUserName]}>
+              <View style={rankingStyles.userInfo}>
+                <View style={rankingStyles.userHeader}>
+                  <Text style={[rankingStyles.userName, item.id === user?.id && rankingStyles.currentUserName]}>
                     {item.userName}
                   </Text>
-                  <Text style={styles.countryFlag}>
+                  <Text style={rankingStyles.countryFlag}>
                     {countryFlags[item.countrycode]}
                   </Text>
                 </View>
 
-                <View style={styles.userStats}>
-                  <View style={styles.statItem}>
-                    <Trophy size={14} color="#FFD700" />
-                    <Text style={styles.statText}>Level {item.mmorpgLevel}</Text>
+                <View style={rankingStyles.userStats}>
+                  <View style={rankingStyles.statItem}>
+                    <MaterialCommunityIcons name="trophy" size={14} color="#FFD700" />
+                    <Text style={rankingStyles.statText}>Level {item.mmorpgLevel}</Text>
                   </View>
-                  <View style={styles.statItem}>
-                    <Gamepad2 size={14} color="#8B5CF6" />
-                    <Text style={styles.statText}>{item.totalGamesAdded} games</Text>
+                  <View style={rankingStyles.statItem}>
+                    <MaterialCommunityIcons name="gamepad-variant" size={14} color="#8B5CF6" />
+                    <Text style={rankingStyles.statText}>{item.totalGamesAdded} games</Text>
                   </View>
                 </View>
               </View>
@@ -321,223 +318,3 @@ export default function RankingScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f9fafb',
-  },
-  header: {
-    backgroundColor: '#8b5cf6',
-    paddingTop: 60,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginLeft: 12,
-  },
-  filtersContainer: {
-    backgroundColor: 'white',
-    padding: 16,
-    marginHorizontal: 16,
-    marginTop: 16,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  sortContainer: {
-    marginBottom: 16,
-  },
-  filterLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 8,
-  },
-  sortButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  sortButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#f3f4f6',
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-  },
-  sortButtonActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#8B5CF6',
-  },
-  sortButtonText: {
-    fontSize: 14,
-    color: '#6b7280',
-    fontWeight: '500',
-  },
-  sortButtonTextActive: {
-    color: '#FFFFFF',
-  },
-  countryFilterContainer: {
-    position: 'relative',
-  },
-  dropdown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#f9fafb',
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-  },
-  dropdownText: {
-    fontSize: 14,
-    color: '#1f2937',
-    flex: 1,
-  },
-  dropdownIcon: {
-    marginLeft: 8,
-  },
-  dropdownIconRotated: {
-    transform: [{ rotate: '180deg' }],
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dropdownModal: {
-    backgroundColor: 'white',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    maxHeight: 300,
-    width: '80%',
-    maxWidth: 300,
-  },
-  dropdownList: {
-    maxHeight: 280,
-  },
-  dropdownItem: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-  },
-  dropdownItemSelected: {
-    backgroundColor: '#8B5CF6',
-  },
-  dropdownItemText: {
-    fontSize: 14,
-    color: '#1f2937',
-  },
-  dropdownItemTextSelected: {
-    fontWeight: '600',
-  },
-  rankingList: {
-    flex: 1,
-    padding: 16,
-  },
-  rankingItemContainer: {
-    marginBottom: 12,
-  },
-  rankingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  currentUserItem: {
-    borderColor: '#8B5CF6',
-    backgroundColor: '#f3f4f6',
-  },
-  rankingPosition: {
-    width: 40,
-    alignItems: 'center',
-  },
-  positionNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#8b5cf6',
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 12,
-  },
-  avatarText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  userInfo: {
-    flex: 1,
-    marginLeft: 16,
-  },
-  userHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  userName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1f2937',
-    flex: 1,
-  },
-  currentUserName: {
-    color: '#8b5cf6',
-  },
-  countryFlag: {
-    fontSize: 20,
-    marginLeft: 8,
-  },
-  userStats: {
-    flexDirection: 'row',
-    gap: 16,
-    marginBottom: 4,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  statText: {
-    fontSize: 12,
-    color: '#6b7280',
-    fontWeight: '500',
-  },
-  lastCheckin: {
-    fontSize: 11,
-    color: '#9ca3af',
-    fontStyle: 'italic',
-  },
-});

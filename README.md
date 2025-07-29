@@ -1,59 +1,77 @@
+
 # MMOTrack
 
-MMOTrack é um aplicativo React Native para rastreamento e ranking de jogadores de MMORPGs.  
-Ele permite que usuários registrem seus jogos, níveis, status e conquistas, além de visualizar um ranking global com filtros por país e ordenação por nível ou número de jogos.
+MMOTrack is a React Native app for tracking and ranking MMORPG players.  
+It allows users to register their games, levels, status, and achievements, as well as view a global ranking with country filters and sorting by level or number of games.
 
-## Funcionalidades
+## Features
 
-- Cadastro e login de usuários
-- Adição, edição e remoção de jogos MMORPG
-- Registro de nível, status e progresso em cada jogo
-- Ranking global dos jogadores, com ordenação por nível, jogos ou país
-- Filtro de ranking por país, usando uma lista dinâmica vinda do banco de dados
-- Paginação do ranking para melhor desempenho
-- Visualização de perfil de outros jogadores
-- Interface moderna e responsiva, com animações e feedback visual
+- User registration and login
+- Add, edit, and remove MMORPG games
+- Track level, status, and progress for each game
+- Global player ranking, sortable by level, games, or country
+- Country filter for ranking, using a dynamic list from the database
+- Ranking pagination for better performance
+- View other players' profiles
+- Modern, responsive interface with animations and visual feedback
 
-## Tecnologias
+## Technologies
 
-- **React Native** (Expo)
-- **Supabase** (backend e banco de dados)
-- **Zustand** (gerenciamento de estado)
-- **TypeScript**
-- **Lucide Icons** para ícones
-- **Styled Components** e **StyleSheet** para estilos
+[![React Native](https://img.shields.io/badge/React%20Native-20232A?logo=react&logoColor=61dafb&style=for-the-badge)](https://reactnative.dev)
+[![Expo](https://img.shields.io/badge/Expo-000020?logo=expo&logoColor=white&style=for-the-badge)](https://expo.dev)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white&style=for-the-badge)](https://supabase.com)
+[![Zustand](https://img.shields.io/badge/Zustand-F5F5F5?logo=Zustand&logoColor=black&style=for-the-badge)](https://zustand-demo.pmnd.rs/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=for-the-badge)](https://www.typescriptlang.org/)
+[![Styled Components](https://img.shields.io/badge/Styled%20Components-DB7093?logo=styled-components&logoColor=white&style=for-the-badge)](https://styled-components.com)
+[![Sentry](https://img.shields.io/badge/Sentry-362D59?logo=sentry&logoColor=white&style=for-the-badge)](https://sentry.io/)
+[![Husky](https://img.shields.io/badge/Husky-1D1F23?logo=husky&logoColor=white&style=for-the-badge)](https://typicode.github.io/husky/)
 
-## Como rodar
+## How to run
 
-1. Instale as dependências:
+1. Install dependencies:
    ```bash
    npm install
    ```
-2. Configure as variáveis do Supabase em `.env`.
-3. Inicie o projeto:
+2. Configure your Supabase variables in `.env`.
+3. Start the project:
    ```bash
    npx expo start
    ```
 
-## Estrutura principal
+## Commands
+- snyk test & npm audit 
 
-- `/app/(tabs)/index.tsx` — Tela principal do usuário
-- `/app/(tabs)/ranking.tsx` — Tela de ranking global
-- `/store/` — Gerenciamento de estado
-- `/utils/countryFlags.ts` — Bandeiras dos países
-- `/logic/` — Hooks e funções utilitárias
+- npm run lint 
 
-## Banco de dados
+- Run unit tests:
+  ```bash
+  npm run test
+  ```
+- Run code coverage:
+  ```bash
+  npm run test -- --coverage
+  ```
+  The coverage report will be available in the `coverage/` folder. Open `coverage/lcov-report/index.html` in your browser for a visual report.
 
-- Tabela `users` — Dados dos usuários
-- Tabela `user_games` — Jogos registrados por usuário
-- Tabela `countries` — Lista de países para filtro
+## Main Structure
 
-## Contribuição
+- `/app/(tabs)/index.tsx` — Main user screen
+- `/app/(tabs)/ranking.tsx` — Global ranking screen
+- `/store/` — State management
+- `/utils/countryFlags.ts` — Country flags
+- `/logic/` — Hooks and utility functions
 
-Pull requests são bem-vindos!  
-Abra uma issue para sugestões ou bugs.
+## Database
+
+- Table `users` — User data
+- Table `user_games` — Games registered by user
+- Table `countries` — Country list for filtering
+
+## Contributing
+
+Pull requests are welcome!  
+Open an issue for suggestions or bugs.
 
 ---
 
-**MMOTrack** — Seu progresso e ranking MMORPG em um
+**MMOTrack** — Your MMORPG progress and ranking in one place

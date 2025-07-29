@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import Toast from 'react-native-toast-message';
 import {
@@ -6,15 +7,15 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Alert,
   KeyboardAvoidingView,
   Platform,
+  Button,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
-import { Chrome } from 'lucide-react-native';
 import { supabase } from '@/supabase/supabase';
+import * as Sentry from '@sentry/react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -92,6 +93,7 @@ export default function LoginScreen() {
   };
 
   return (
+    
     <LinearGradient
       colors={['#667eea', '#764ba2']}
       style={styles.container}
@@ -162,7 +164,7 @@ export default function LoginScreen() {
                   style={styles.socialButton}
                   onPress={() => handleSocialLogin('Google')}
                 >
-                  <Chrome size={20} color="#4285f4" />
+                  <MaterialCommunityIcons name="google-chrome" size={20} color="#4285f4" />
                   <Text style={styles.socialButtonText}>Google</Text>
                 </TouchableOpacity>
 

@@ -1,4 +1,5 @@
 import { levelThresholds } from '../../config';
+export { levelThresholds };
 
 export function getNextLevelXP(level: number) {
   return levelThresholds[level - 1] || levelThresholds[levelThresholds.length - 1];

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Gamepad2, Zap } from 'lucide-react-native';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 
 interface SplashScreenProps {
   onFinish: () => void;
@@ -85,7 +85,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
 
           {/* Sparkle Effect */}
           <Animated.View
-            style={[
+            style={[ 
               styles.sparkleContainer,
               {
                 transform: [{ rotate: sparkleRotate }],
@@ -93,19 +93,19 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
             ]}
           >
             <View style={styles.sparkle}>
-              <Zap size={16} color="#fbbf24" />
+              <Feather name="zap" size={16} color="#fbbf24" />
             </View>
             <View style={[styles.sparkle, styles.sparkle2]}>
-              <Zap size={12} color="#f59e0b" />
+              <Feather name="zap" size={12} color="#f59e0b" />
             </View>
             <View style={[styles.sparkle, styles.sparkle3]}>
-              <Zap size={14} color="#fbbf24" />
+              <Feather name="zap" size={14} color="#fbbf24" />
             </View>
           </Animated.View>
 
           {/* Gaming Icon */}
           <View style={styles.gamepadIcon}>
-            <Gamepad2 size={24} color="rgba(255, 255, 255, 0.8)" />
+            <MaterialCommunityIcons name="gamepad-variant" size={24} color="rgba(255, 255, 255, 0.8)" />
           </View>
         </Animated.View>
 
