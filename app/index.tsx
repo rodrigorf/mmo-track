@@ -46,10 +46,10 @@ export default function LoginScreen() {
     const { data: userData, error: userError } = await supabase
       .from('users')
       .select('*')
-      .eq('auth_id', data.user.id)
+      .eq('id', data.user.id)
       .single();
 
-    if (userError || !userData) {
+      if (userError || !userData) {
       Toast.show({
         type: 'error',
         text1: 'Error',
