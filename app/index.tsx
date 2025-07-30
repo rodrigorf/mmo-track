@@ -46,7 +46,7 @@ export default function LoginScreen() {
               type: 'error',
               text1: 'Erro',
               text2: 'Falha ao criar usuário.',
-              position: 'bottom',
+              position: 'top',
             });
             return;
           }
@@ -100,7 +100,7 @@ export default function LoginScreen() {
         type: 'error',
         text1: 'Error',
         text2: 'Invalid email or password.',
-        position: 'bottom',
+        position: 'top',
       });
       return;
     }
@@ -117,7 +117,7 @@ export default function LoginScreen() {
         type: 'error',
         text1: 'Error',
         text2: 'User not found in users table.',
-        position: 'bottom',
+        position: 'top',
       });
       return;
     }
@@ -174,7 +174,7 @@ export default function LoginScreen() {
         type: 'error',
         text1: 'Erro',
         text2: error.message || 'Falha ao conectar com Google.',
-        position: 'bottom',
+        position: 'top',
       });
     }
     // O fluxo será redirecionado automaticamente pelo Supabase
