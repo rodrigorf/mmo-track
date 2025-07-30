@@ -30,8 +30,21 @@ export default Sentry.wrap(function RootLayout() {
   console.log('RootLayout rendered');
   const [appIsReady, setAppIsReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
-  const { setUser } = useUserStore();
   const router = useRouter();
+  const { setUser, user } = useUserStore();
+
+  // Redireciona para login se não houver usuário autenticado
+  useEffect(() => {
+    console.log('🔍 Layout effect - appIsReady:', appIsReady, 'showSplash:', showSplash, 'user:', user);
+    if (appIsReady && !showSplash && (!user || !user.id)) {
+      console.log('🚀 Redirecionando para login...');
+      // Estratégia simples que funciona em web e mobile
+      setTimeout(() => {
+        router.replace('/');
+        console.log('✅ Replace executado');
+      }, 100);
+    }
+  }, [appIsReady, showSplash, user, router]);
 
   // Restaura sessão do usuário ao abrir o app
   useEffect(() => {
