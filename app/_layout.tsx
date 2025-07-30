@@ -1,4 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
+import { useUserStore } from '@/store/userStore';
+import { supabase } from '@/supabase/supabase';
+import { useRouter } from 'expo-router';
 import { Stack, SplashScreen as ExpoSplashScreen } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import CustomSplashScreen from '@/components/SplashScreen'; // Renamed to avoid conflict
@@ -22,21 +25,72 @@ Sentry.init({
   // spotlight: __DEV__,
 });
 
+
 export default Sentry.wrap(function RootLayout() {
   console.log('RootLayout rendered');
   const [appIsReady, setAppIsReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const { setUser } = useUserStore();
+  const router = useRouter();
 
+  // Restaura sessão do usuário ao abrir o app
   useEffect(() => {
-    setTimeout(() => {
-      setAppIsReady(true);
-    }, 3000);
-  }, []);
+    let isMounted = true;
+    let timeoutId: NodeJS.Timeout | null = null;
+    // Mostra a splash por 2.5s SEMPRE
+    timeoutId = setTimeout(() => {
+      if (isMounted) {
+        setAppIsReady(true);
+        setShowSplash(false);
+        ExpoSplashScreen.hideAsync();
+        // Após liberar splash, checa sessão e redireciona
+        setTimeout(async () => {
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user) {
+              const { data: userData } = await supabase
+                .from('users')
+                .select('*')
+                .eq('id', session.user.id)
+                .single();
+              if (userData) {
+                let avatarUrl = null;
+                const { data: activeAvatar } = await supabase
+                  .from('user_avatars')
+                  .select('avatar_id')
+                  .eq('user_id', session.user.id)
+                  .eq('is_active', true)
+                  .single();
+                if (activeAvatar && activeAvatar.avatar_id) {
+                  const { data: avatarData } = await supabase
+                    .from('avatars')
+                    .select('url')
+                    .eq('id', activeAvatar.avatar_id)
+                    .single();
+                  if (avatarData && avatarData.url) {
+                    avatarUrl = avatarData.url;
+                  }
+                }
+                setUser({ ...userData, avatar_url: avatarUrl });
+                if (router && router.replace) {
+                  router.replace('/(tabs)');
+                }
+              }
+            }
+          } catch {}
+        }, 100);
+      }
+    }, 2500);
+    return () => {
+      isMounted = false;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [setUser, router]);
 
-  const onSplashFinish = async () => {
-    setShowSplash(false);
-    await ExpoSplashScreen.hideAsync();
-  };
+
+
+  // O onSplashFinish agora só serve para animação, não controla mais o fluxo de sessão
+  const onSplashFinish = async () => {};
 
   const onLayoutRootView = useCallback(() => {
     // Não chame ExpoSplashScreen.hideAsync() aqui!
