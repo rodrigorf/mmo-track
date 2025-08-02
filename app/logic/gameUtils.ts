@@ -1,3 +1,6 @@
+import { levelThresholds } from '../../config';
+export { levelThresholds };
+
 // Retorna o nível do usuário baseado no XP total
 export function getLevelFromXP(userXP: number): number {
   const thresholds = levelThresholds;
@@ -10,8 +13,6 @@ export function getLevelFromXP(userXP: number): number {
   // Se passou de todos os thresholds, retorna o último nível
   return thresholds.length + 1;
 }
-import { levelThresholds } from '../../config';
-export { levelThresholds };
 
 export function getNextLevelXP(level: number) {
   return levelThresholds[level - 1] || levelThresholds[levelThresholds.length - 1];

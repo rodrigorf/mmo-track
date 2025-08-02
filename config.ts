@@ -28,7 +28,7 @@ export const statusMap = {
   'Want to Play': 'WantToPlay',
 };
 
-const coinRewards = {
+export const coinRewards = {
   dailyLogin: 5,      // Era: +1
   addNewGame: 3,      // Era: +10
   levelUpGame: 2,     // Era: 0 (novo!)
