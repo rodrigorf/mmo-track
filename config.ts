@@ -27,3 +27,24 @@ export const statusMap = {
   'Already Played': 'AlreadyPlayed',
   'Want to Play': 'WantToPlay',
 };
+
+const coinRewards = {
+  dailyLogin: 5,      // Era: +1
+  addNewGame: 3,      // Era: +10
+  levelUpGame: 2,     // Era: 0 (novo!)
+  levelUpUser: 10,    // Era: +5
+  weeklyStreak: 20    // 7 dias consecutivos
+};
+
+export const xpRewards = {
+  DAILY_LOGIN: 5,
+  ADD_GAME: 15,
+  LEVEL_UP_GAME: 20,
+  USER_LEVEL_UP: 0,
+  WEEKLY_STREAK: 50,
+  BLOG_CLICK: 3,
+};
+
+export const dailyLimits = {
+  BLOG_CLICKS: 3,        // Máximo 3 cliques por dia
+};

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMO Track - Flow com Vis.js</title>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.6/standalone/umd/vis-network.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 95vw;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        #network {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            flex: 1;
+            min-height: 600px;
+        }
+
+        .info-panel {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            min-width: 320px;
+            max-width: 380px;
+            backdrop-filter: blur(10px);
+            border: 2px solid #e5e7eb;
+            display: none;
+            z-index: 1000;
+        }
+
+        .info-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .info-subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .reward-info {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #0ea5e9;
+            margin: 10px 0;
+        }
+
+        .reward-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .xp-value {
+            color: #10b981;
+        }
+
+        .coin-value {
+            color: #f59e0b;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+            border: 2px solid #e5e7eb;
+            z-index: 1000;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            font-size: 0.85rem;
+        }
+
+        .legend-circle {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 8px;
+            border: 2px solid #fff;
+        }
+
+        .legend-line {
+            width: 25px;
+            height: 3px;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                height: 98vh;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 10px;
+            }
+            
+            .control-btn {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+            
+            .info-panel {
+                right: 10px;
+                top: 80px;
+                min-width: 280px;
+                max-width: calc(100vw - 40px);
+            }
+            
+            .legend {
+                bottom: 10px;
+                left: 10px;
+                max-width: calc(100vw - 40px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 MMO Track - Flow Interativo</h1>
+        
+        <div class="controls">
+            <button class="control-btn active" onclick="showAllNodes()">Mostrar Tudo</button>
+            <button class="control-btn" onclick="showRewardFlow()">Fluxo de Recompensas</button>
+            <button class="control-btn" onclick="showNavigationFlow()">Fluxo de Navegação</button>
+            <button class="control-btn" onclick="resetView()">Reset Zoom</button>
+            <button class="control-btn" onclick="togglePhysics()">Toggle Física</button>
+        </div>
+
+        <div id="network"></div>
+
+        <div class="info-panel" id="infoPanel">
+            <div class="info-title" id="infoTitle">Selecione um nó</div>
+            <div class="info-subtitle" id="infoSubtitle">Clique em qualquer página para ver detalhes</div>
+            <div id="infoContent"></div>
+        </div>
+
+        <div class="legend">
+            <h4 style="margin-bottom: 10px; font-size: 0.9rem;">📋 Legenda</h4>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #8b5cf6;"></div>
+                <span>Autenticação</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #10b981;"></div>
+                <span>Páginas Principais</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #3b82f6;"></div>
+                <span>Ações do Usuário</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #f59e0b;"></div>
+                <span>Recompensas</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-circle" style="background: #ef4444;"></div>
+                <span>Loja/Gastos</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line" style="background: #10b981;"></div>
+                <span>Fluxo XP</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line" style="background: #f59e0b;"></div>
+                <span>Fluxo Moedas</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados baseados no seu config.ts atualizado
+        const rewardData = {
+            'login': { xp: 5, coins: 5, limit: '1x por dia' },
+            'register': { xp: 0, coins: 0, limit: 'Uma vez' },
+            'home': { xp: 0, coins: 0, limit: 'Navegação' },
+            'add-game': { xp: 15, coins: 3, limit: 'Apenas jogos únicos' },
+            'edit-game': { xp: 0, coins: 0, limit: 'Sem recompensa atual' },
+            'level-up': { xp: 20, coins: 2, limit: 'Ilimitado' },
+            'news': { xp: 0, coins: 0, limit: 'Navegação' },
+            'blog-click': { xp: 3, coins: 0, limit: '3x por dia' },
+            'profile': { xp: 0, coins: 0, limit: 'Navegação' },
+            'avatars': { xp: 0, coins: -50, limit: 'Gasta 50-100 moedas' },
+            'leaderboard': { xp: 0, coins: 0, limit: 'Navegação' },
+            'settings': { xp: 0, coins: 0, limit: 'Navegação' },
+            'daily-login': { xp: 5, coins: 5, limit: '1x por dia' },
+            'weekly-streak': { xp: 50, coins: 20, limit: '7 dias consecutivos' }
+        };
+
+        // Definir nós do sistema
+        const nodes = new vis.DataSet([
+            // Autenticação
+            { id: 'login', label: '🔐\nLogin', color: { background: '#8b5cf6', border: '#7c3aed' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'register', label: '📝\nRegister', color: { background: '#8b5cf6', border: '#7c3aed' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+
+            // Páginas Principais
+            { id: 'home', label: '🏠\nHome', color: { background: '#10b981', border: '#059669' }, 
+              font: { color: 'white', size: 16, face: 'arial black' }, 
+              shape: 'box', margin: 10, size: 35 },
+            { id: 'profile', label: '👤\nProfile', color: { background: '#10b981', border: '#059669' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'leaderboard', label: '🏆\nLeaderboard', color: { background: '#10b981', border: '#059669' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+
+            // Ações do Usuário
+            { id: 'add-game', label: '🎮\nAdd Game', color: { background: '#3b82f6', border: '#2563eb' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'edit-game', label: '✏️\nEdit Game', color: { background: '#3b82f6', border: '#2563eb' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'news', label: '📰\nNews', color: { background: '#3b82f6', border: '#2563eb' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'settings', label: '⚙️\nSettings', color: { background: '#3b82f6', border: '#2563eb' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+
+            // Recompensas
+            { id: 'level-up', label: '⬆️\nLevel Up', color: { background: '#f59e0b', border: '#d97706' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'blog-click', label: '🔗\nBlog Click', color: { background: '#f59e0b', border: '#d97706' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'daily-login', label: '📅\nDaily Login', color: { background: '#f59e0b', border: '#d97706' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+            { id: 'weekly-streak', label: '🔥\nWeekly Streak', color: { background: '#f59e0b', border: '#d97706' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 },
+
+            // Loja
+            { id: 'avatars', label: '🎨\nAvatars', color: { background: '#ef4444', border: '#dc2626' }, 
+              font: { color: 'white', size: 14, face: 'arial black' }, 
+              shape: 'box', margin: 10 }
+        ]);
+
+        // Definir conexões
+        const edges = new vis.DataSet([
+            // Fluxo de navegação
+            { from: 'login', to: 'home', color: { color: '#6b7280' }, width: 2, label: 'Autenticado' },
+            { from: 'register', to: 'home', color: { color: '#6b7280' }, width: 2, label: 'Registrado' },
+            { from: 'home', to: 'add-game', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'home', to: 'edit-game', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'home', to: 'news', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'home', to: 'profile', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'home', to: 'leaderboard', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'profile', to: 'avatars', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+            { from: 'profile', to: 'settings', color: { color: '#6b7280' }, width: 2, label: 'Navegar' },
+
+            // Fluxo de recompensas XP
+            { from: 'login', to: 'daily-login', color: { color: '#10b981' }, width: 4, 
+              label: '+5 XP', font: { color: '#10b981', size: 12, face: 'arial black' }, 
+              dashes: false, arrows: { to: { enabled: true, scaleFactor: 1.2 } } },
+            { from: 'add-game', to: 'daily-login', color: { color: '#10b981' }, width: 4, 
+              label: '+15 XP', font: { color: '#10b981', size: 12, face: 'arial black' } },
+            { from: 'edit-game', to: 'level-up', color: { color: '#10b981' }, width: 4, 
+              label: '+20 XP', font: { color: '#10b981', size: 12, face: 'arial black' } },
+            { from: 'news', to: 'blog-click', color: { color: '#10b981' }, width: 4, 
+              label: '+3 XP', font: { color: '#10b981', size: 12, face: 'arial black' } },
+            { from: 'daily-login', to: 'weekly-streak', color: { color: '#10b981' }, width: 4, 
+              label: '+50 XP', font: { color: '#10b981', size: 12, face: 'arial black' } },
+
+            // Fluxo de recompensas Moedas
+            { from: 'login', to: 'profile', color: { color: '#f59e0b' }, width: 4, 
+              label: '+5 🪙', font: { color: '#f59e0b', size: 12, face: 'arial black' }, 
+              dashes: true },
+            { from: 'add-game', to: 'profile', color: { color: '#f59e0b' }, width: 4, 
+              label: '+3 🪙', font: { color: '#f59e0b', size: 12, face: 'arial black' }, 
+              dashes: true },
+            { from: 'level-up', to: 'profile', color: { color: '#f59e0b' }, width: 4, 
+              label: '+2 🪙', font: { color: '#f59e0b', size: 12, face: 'arial black' }, 
+              dashes: true },
+            { from: 'weekly-streak', to: 'profile', color: { color: '#f59e0b' }, width: 4, 
+              label: '+20 🪙', font: { color: '#f59e0b', size: 12, face: 'arial black' }, 
+              dashes: true },
+            
+            // Gastos
+            { from: 'profile', to: 'avatars', color: { color: '#ef4444' }, width: 4, 
+              label: '-50 🪙', font: { color: '#ef4444', size: 12, face: 'arial black' }, 
+              dashes: [5,5] }
+        ]);
+
+        // Configurações da rede
+        const options = {
+            layout: {
+                improvedLayout: true,
+                hierarchical: {
+                    enabled: false
+                }
+            },
+            physics: {
+                enabled: true,
+                stabilization: { iterations: 1000 },
+                barnesHut: {
+                    gravitationalConstant: -10000,
+                    centralGravity: 0.1,
+                    springLength: 200,
+                    springConstant: 0.02,
+                    damping: 0.09
+                }
+            },
+            nodes: {
+                borderWidth: 3,
+                borderWidthSelected: 5,
+                size: 25,
+                shadow: {
+                    enabled: true,
+                    color: 'rgba(0,0,0,0.2)',
+                    size: 10,
+                    x: 3,
+                    y: 3
+                }
+            },
+            edges: {
+                smooth: {
+                    enabled: true,
+                    type: 'continuous',
+                    roundness: 0.2
+                },
+                shadow: {
+                    enabled: true,
+                    color: 'rgba(0,0,0,0.1)',
+                    size: 5,
+                    x: 2,
+                    y: 2
+                }
+            },
+            interaction: {
+                hover: true,
+                selectConnectedEdges: false,
+                dragNodes: true,
+                dragView: true,
+                zoomView: true
+            }
+        };
+
+        // Inicializar rede
+        const container = document.getElementById('network');
+        let network = new vis.Network(container, { nodes, edges }, options);
+        let physicsEnabled = true;
+
+        // Event listeners
+        network.on('click', function(params) {
+            if (params.nodes.length > 0) {
+                const nodeId = params.nodes[0];
+                showNodeInfo(nodeId);
+            } else {
+                hideNodeInfo();
+            }
+        });
+
+        network.on('hoverNode', function(params) {
+            container.style.cursor = 'pointer';
+        });
+
+        network.on('blurNode', function(params) {
+            container.style.cursor = 'default';
+        });
+
+        // Funções de controle
+        function showNodeInfo(nodeId) {
+            const nodeData = nodes.get(nodeId);
+            const rewards = rewardData[nodeId];
+            
+            document.getElementById('infoTitle').textContent = nodeData.label.replace(/\n/g, ' ');
+            document.getElementById('infoSubtitle').textContent = `ID: ${nodeId}`;
+            
+            let content = '';
+            if (rewards.xp > 0 || rewards.coins !== 0) {
+                content = `
+                    <div class="reward-info">
+                        <h4 style="margin-bottom: 10px;">💰 Recompensas</h4>
+                        ${rewards.xp > 0 ? `<div class="reward-item"><span>XP:</span><span class="xp-value">+${rewards.xp}</span></div>` : ''}
+                        ${rewards.coins > 0 ? `<div class="reward-item"><span>Moedas:</span><span class="coin-value">+${rewards.coins}</span></div>` : ''}
+                        ${rewards.coins < 0 ? `<div class="reward-item"><span>Custo:</span><span class="coin-value">${rewards.coins} 🪙</span></div>` : ''}
+                        <div style="margin-top: 10px; font-size: 0.8rem; color: #6b7280;">
+                            <strong>Limite:</strong> ${rewards.limit}
+                        </div>
+                    </div>
+                `;
+            } else {
+                content = `
+                    <div style="padding: 15px; background: #f3f4f6; border-radius: 10px; text-align: center; color: #6b7280;">
+                        Página de navegação<br>
+                        <small>Sem recompensas diretas</small>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('infoContent').innerHTML = content;
+            document.getElementById('infoPanel').style.display = 'block';
+        }
+
+        function hideNodeInfo() {
+            document.getElementById('infoPanel').style.display = 'none';
+        }
+
+        function showAllNodes() {
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            network.setData({ nodes, edges });
+            network.fit();
+        }
+
+        function showRewardFlow() {
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filtrar apenas nós com recompensas e conexões de recompensa
+            const rewardEdges = edges.get().filter(edge => 
+                edge.color.color === '#10b981' || 
+                edge.color.color === '#f59e0b' || 
+                edge.color.color === '#ef4444'
+            );
+            
+            network.setData({ nodes, edges: new vis.DataSet(rewardEdges) });
+            network.fit();
+        }
+
+        function showNavigationFlow() {
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filtrar apenas conexões de navegação
+            const navEdges = edges.get().filter(edge => edge.color.color === '#6b7280');
+            
+            network.setData({ nodes, edges: new vis.DataSet(navEdges) });
+            network.fit();
+        }
+
+        function resetView() {
+            network.fit();
+        }
+
+        function togglePhysics() {
+            physicsEnabled = !physicsEnabled;
+            network.setOptions({ physics: { enabled: physicsEnabled } });
+            event.target.textContent = physicsEnabled ? 'Toggle Física' : 'Física OFF';
+        }
+
+        // Inicialização
+        network.once('stabilizationIterationsDone', function() {
+            network.fit();
+        });
+    </script>
+</body>
+</html>
