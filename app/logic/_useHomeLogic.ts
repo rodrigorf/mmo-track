@@ -168,7 +168,7 @@ export function useHomeLogic() {
     addGame(updatedGame);
     const levelUpInfo = addXP(xpRewards.ADD_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
     if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
     }
 
     setShowEditGameModal(false);
@@ -330,7 +330,7 @@ export function useHomeLogic() {
       })
       .eq('id', user.id);
     if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
     }
     setCoinRewardData({
       amount: coinRewards.addNewGame,
@@ -433,7 +433,7 @@ export function useHomeLogic() {
         .update({ level: user.level + levelUpInfo.levelsGained })
         .eq('id', user.id);
 
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
     }
 
     Toast.show({
@@ -510,7 +510,7 @@ export function useHomeLogic() {
     checkFirstAccessToday();
   }, [user?.id]);
 
-  const showLevelUpReward = async (levelsGained: number) => {
+  const showLevelUpReward = async (levelsGained: number, newLevel: number) => {
     const coinsEarned = levelsGained * coinRewards.levelUpUser;
     addCoins(coinsEarned);
 
@@ -521,7 +521,7 @@ export function useHomeLogic() {
       .eq('id', user.id);
 
     setLevelUpData({
-      newLevel: user?.level || 1,
+      newLevel: newLevel,
       levelsGained: levelsGained,
       coinsEarned: coinsEarned
     });
