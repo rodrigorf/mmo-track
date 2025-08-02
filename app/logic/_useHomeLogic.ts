@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
-import { statusOptions, statusMap } from '../../config';
+import { statusOptions, statusMap, xpRewards, coinRewards } from '../../config';
 import Toast from 'react-native-toast-message';
 import {
   getNextLevelXP,
@@ -166,7 +166,7 @@ export function useHomeLogic() {
     }
 
     addGame(updatedGame);
-    const levelUpInfo = addXP(15) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    const levelUpInfo = addXP(xpRewards.ADD_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
     if (levelUpInfo.leveledUp) {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
@@ -320,13 +320,13 @@ export function useHomeLogic() {
       addedDate: new Date(),
     });
     // Recompensa ao adicionar novo game
-    const levelUpInfo = addXP(15) as { leveledUp: boolean; newLevel: number; levelsGained: number };
-    addCoins(1);
+    const levelUpInfo = addXP(xpRewards.ADD_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    addCoins(coinRewards.addNewGame);
     await supabase
       .from('users')
       .update({
-        total_xp: (user.total_xp || 0) + 15,
-        total_coins: (user.total_coins || 0) + 1,
+        total_xp: (user.total_xp || 0) + xpRewards.ADD_GAME,
+        total_coins: (user.total_coins || 0) + coinRewards.addNewGame,
       })
       .eq('id', user.id);
     if (levelUpInfo.leveledUp) {
@@ -414,12 +414,16 @@ export function useHomeLogic() {
     updateGameLevel(gameIndex, game.level + 1);
 
     // Adiciona XP e verifica se subiu de nível
-    const levelUpInfo = addXP(20) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    const levelUpInfo = addXP(xpRewards.LEVEL_UP_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    addCoins(coinRewards.levelUpGame);
 
-    // Atualiza XP no banco
+    // Atualiza XP e moedas no banco
     await supabase
       .from('users')
-      .update({ total_xp: user.total_xp + 20 })
+      .update({ 
+        total_xp: user.total_xp + xpRewards.LEVEL_UP_GAME,
+        total_coins: (user.total_coins || 0) + coinRewards.levelUpGame
+      })
       .eq('id', user.id);
 
     // Se subiu de nível, atualiza também o level no banco
@@ -435,7 +439,7 @@ export function useHomeLogic() {
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} is now at level ${game.level + 1}! +20 XP`,
+      text2: `${game.name} is now at level ${game.level + 1}! +${xpRewards.LEVEL_UP_GAME} XP, +${coinRewards.levelUpGame} coins`,
       position: 'bottom',
     });
   };
@@ -469,12 +473,12 @@ export function useHomeLogic() {
       }
 
       if (!isSameDay) {
-        addXP(10);
-        addCoins(1);
+        addXP(xpRewards.DAILY_LOGIN);
+        addCoins(coinRewards.dailyLogin);
         await supabase
           .from('users')
           .update({
-            total_coins: (user.total_coins || 0) + 1,
+            total_coins: (user.total_coins || 0) + coinRewards.dailyLogin,
             last_login_at: today.toISOString(),
           })
           .eq('id', user.id);
@@ -565,11 +569,11 @@ export function useHomeLogic() {
         lastLoginDate.getFullYear() === today.getFullYear();
 
       if (!isSameDay) {
-        addXP(10);
-        addCoins(1);
+        addXP(xpRewards.DAILY_LOGIN);
+        addCoins(coinRewards.dailyLogin);
         await supabase
           .from('users')
-          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .update({ total_coins: (user.total_coins || 0) + coinRewards.dailyLogin })
           .eq('id', user.id);
 
         setCoinRewardData({

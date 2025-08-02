@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { levelThresholds } from '../config';
+import { levelThresholds, coinRewards } from '../config';
 
 interface User {
   id?: string;
@@ -77,7 +77,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     
     if (user.lastLoginDate !== today) {
       // Give daily reward
-      addCoins(1);
+      addCoins(coinRewards.dailyLogin);
       set({
         user: {
           ...user,
