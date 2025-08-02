@@ -447,7 +447,7 @@ export default function HomeScreen() {
             {/* Achievement Message */}
             <View style={styles.achievementSection}>
               <Text style={styles.achievementText}>
-                🏆 You're becoming a true MMO master! Keep tracking your progress to unlock more rewards!
+                🏆 You&#39;re becoming a true MMO master! Keep tracking your progress to unlock more rewards!
               </Text>
             </View>
             

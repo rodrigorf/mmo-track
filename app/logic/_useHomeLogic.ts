@@ -33,14 +33,14 @@ export function useHomeLogic() {
     amount: number;
     reason: string;
     title: string;
-  }>({ amount: 1, reason: 'logging in today', title: 'Daily Reward!' });
+  }>({ amount: coinRewards.dailyLogin, reason: 'logging in today', title: 'Daily Reward!' });
   const [coinAnimation] = useState(new Animated.Value(0));
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [levelUpData, setLevelUpData] = useState<{
     newLevel: number;
     levelsGained: number;
     coinsEarned: number;
-  }>({ newLevel: 1, levelsGained: 1, coinsEarned: 5 });
+  }>({ newLevel: 1, levelsGained: 1, coinsEarned: coinRewards.levelUpUser });
   const [levelUpAnimation] = useState(new Animated.Value(0));
   const [sparkleAnimation] = useState(new Animated.Value(0));
   const hasCheckedDailyReward = useRef(false);
@@ -333,7 +333,7 @@ export function useHomeLogic() {
       showLevelUpReward(levelUpInfo.levelsGained);
     }
     setCoinRewardData({
-      amount: 1,
+      amount: coinRewards.addNewGame,
       reason: 'for adding a new game',
       title: 'Game Added!',
     });
@@ -341,7 +341,7 @@ export function useHomeLogic() {
     Toast.show({
       type: 'success',
       text1: 'Success!',
-      text2: 'Game added to your list! +15 XP, +1 coin',
+      text2: `Game added to your list! +${xpRewards.ADD_GAME} XP, +${coinRewards.addNewGame} coins`,
       position: 'bottom',
     });
   };
@@ -484,7 +484,7 @@ export function useHomeLogic() {
           .eq('id', user.id);
 
         setCoinRewardData({
-          amount: 1,
+          amount: coinRewards.dailyLogin,
           reason: 'first access of the day',
           title: 'Daily Reward!',
         });
@@ -511,7 +511,7 @@ export function useHomeLogic() {
   }, [user?.id]);
 
   const showLevelUpReward = async (levelsGained: number) => {
-    const coinsEarned = levelsGained * 5;
+    const coinsEarned = levelsGained * coinRewards.levelUpUser;
     addCoins(coinsEarned);
 
     // Atualize o banco de dados
@@ -577,7 +577,7 @@ export function useHomeLogic() {
           .eq('id', user.id);
 
         setCoinRewardData({
-          amount: 1,
+          amount: coinRewards.dailyLogin,
           reason: 'first access of the day',
           title: 'Daily Reward!',
         });
