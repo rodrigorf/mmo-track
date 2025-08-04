@@ -6,6 +6,7 @@ import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
 import { statusOptions, statusMap, xpRewards, coinRewards } from '../../config';
 import Toast from 'react-native-toast-message';
+import { canGameLevelUp, incrementGameLevelUp, clearOldData } from '../../utils/dailyLimits';
 import {
   getNextLevelXP,
   getXPProgress,
@@ -53,6 +54,11 @@ export function useHomeLogic() {
       hasRedirected.current = true;
     }
   }, [user?.id]);
+
+  // Limpeza de dados antigos do sistema de limites diários
+  useEffect(() => {
+    clearOldData();
+  }, []);
 
   // Inicializa animações para cada game
   useEffect(() => {
@@ -349,6 +355,18 @@ export function useHomeLogic() {
   const handleLevelUp = async (gameIndex: number) => {
     const game = userGames[gameIndex];
 
+    // Verificar limite diário antes de qualquer outra ação
+    const canLevelUp = await canGameLevelUp(game.name);
+    if (!canLevelUp) {
+      Toast.show({
+        type: 'warning',
+        text1: 'Daily Limit Reached',
+        text2: `You've reached the daily limit for ${game.name}. Try again tomorrow!`,
+        position: 'bottom',
+      });
+      return;
+    }
+
     // Buscar o level_max do jogo no banco
     const { data: gameData, error: gameError } = await supabase
       .from('games')
@@ -412,6 +430,18 @@ export function useHomeLogic() {
     }
 
     updateGameLevel(gameIndex, game.level + 1);
+
+    // Incrementar contador de level up diário
+    const levelUpSuccess = await incrementGameLevelUp(game.name);
+    if (!levelUpSuccess) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to track daily level up. Please try again.',
+        position: 'bottom',
+      });
+      return;
+    }
 
     // Adiciona XP e verifica se subiu de nível
     const levelUpInfo = addXP(xpRewards.LEVEL_UP_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };

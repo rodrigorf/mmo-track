@@ -130,6 +130,7 @@ export default Sentry.wrap(function RootLayout() {
         config={{
           success: (props) => <CustomToast {...props} />,
           error: (props) => <CustomToast {...props} />,
+          warning: (props) => <CustomToast {...props} />,
         }}
       />
     </View>
