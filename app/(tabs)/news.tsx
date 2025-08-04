@@ -12,7 +12,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useUserStore } from '@/store/userStore';
-import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS } from '../../config';
+import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS, xpRewards } from '../../config';
 import newsStyles from '../../styles/newsStyles';
 
 type Article = {
@@ -40,14 +40,14 @@ export default function NewsScreen() {
   }, []);
 
   const handleBlogClick = (title: string, url?: string) => {
-    addXP(10);
+    addXP(xpRewards.BLOG_CLICK);
     if (url) {
       Linking.openURL(url);
     } else {
       Toast.show({
         type: 'success',
         text1: 'XP Gained!',
-        text2: `+10 XP for reading: ${title}`,
+        text2: `+${xpRewards.BLOG_CLICK} XP for reading: ${title}`,
         position: 'bottom',
       });
     }
@@ -138,9 +138,9 @@ export default function NewsScreen() {
           <TouchableOpacity
             style={newsStyles.ctaButton}
             onPress={() => {
-              const levelUpInfo = addXP(5);
+              const levelUpInfo = addXP(xpRewards.BLOG_CLICK);
               // Note: Level up rewards handled in home screen, not here
-              Alert.alert('XP Gained!', '+5 XP for visiting the blog!',
+              Alert.alert('XP Gained!', `+${xpRewards.BLOG_CLICK} XP for visiting the blog!`,
                 [
                   {
                     text: 'Cancel',

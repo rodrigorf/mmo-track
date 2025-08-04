@@ -5,23 +5,21 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Alert,
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useGameStore } from '@/store/gameStore';
-import { supabase } from '@/supabase/supabase';
-import { useUserStore } from '@/store/userStore';
+import { useHomeLogic } from '../logic/_useHomeLogic';
 import { statusOptions, statusMap } from '../../config';
 import Toast from 'react-native-toast-message';
 import addGameStyles from '../../styles/addGameStyles';
+import { supabase } from '@/supabase/supabase';
 
 export default function AddGameScreen() {
   const router = useRouter();
-  const { addGame, userGames } = useGameStore();
-  const { user, setUser } = useUserStore();
+  const logic = useHomeLogic();
+  const { handleAddGame } = logic;
 
   const [availableGames, setAvailableGames] = useState<any[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
@@ -37,7 +35,8 @@ export default function AddGameScreen() {
       setLoadingGames(true);
       const { data, error } = await supabase
         .from('games')
-        .select('id, name, thumbnail, release_year, summary, category');
+        .select('id, name, thumbnail, release_year, summary, category')
+        .order('name', { ascending: true });
       if (!error && data) {
         setAvailableGames(data);
       }
@@ -74,182 +73,9 @@ export default function AddGameScreen() {
       return;
     }
 
-    // Check if game already exists
-    const existingGameIndex = userGames.findIndex(
-      (g) => g.name === selectedGame.name
-    );
-
-    if (existingGameIndex !== -1) {
-      Alert.alert(
-        'Game already exists',
-        'This game is already in your list. Do you want to update the information?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Update',
-            onPress: async () => {
-              addGame({
-                id: selectedGame.id,
-                name: selectedGame.name,
-                level,
-                status: statusMap[gameStatus as keyof typeof statusMap],
-                image: selectedGame.image,
-                addedDate: new Date(),
-              });
-
-              // Buscar valores atuais de XP e Coin do usuário
-              const { data: userData } = await supabase
-                .from('users')
-                .select('total_xp, total_coins')
-                .eq('id', user.id)
-                .single();
-  
-              let currentXP = 0;
-              let currentCoin = 0;
-              if (userData) {
-                currentXP = userData.total_xp || 0;
-                currentCoin = userData.total_coins || 0;
-              }
-
-              try {
-                // Atualiza o game
-                const { error: gameError } = await supabase
-                  .from('user_games')
-                  .update({
-                    game_level: level,
-                    status: statusMap[gameStatus as keyof typeof statusMap],
-                  })
-                  .eq('user_id', user.id)
-                  .eq('game_id', selectedGame.id);
-
-                // Atualiza XP e Coin do usuário
-                const { error: userError } = await supabase
-                  .from('users')
-                  .update({
-                    total_xp: currentXP + 15,
-                    total_coins: currentCoin + 10,
-                  })
-                  .eq('id', user.id);
-
-                if (gameError || userError) {
-                  Toast.show({
-                    type: 'error',
-                    text1: 'Error',
-                    text2: 'Failed to update the game or user.',
-                    position: 'bottom',
-                  });
-                  return;
-                }
-                Toast.show({
-                  type: 'success',
-                  text1: 'Success!',
-                  text2: 'Game updated successfully! XP and Coins updated.',
-                  position: 'bottom',
-                });
-                // Buscar dados atualizados do usuário e atualizar Zustand
-                // Buscar todos os campos do usuário após o update
-                const { data: updatedUser } = await supabase
-                  .from('users')
-                  .select('*')
-                  .eq('id', user.id)
-                  .single();
-                if (updatedUser) {
-                  setUser({
-                    ...updatedUser,
-                    avatar_url: updatedUser.avatar_url || user.avatar_url || '',
-                    tag: updatedUser.tag || user.tag || 'Usuário',
-                  });
-                }
-                router.push('/(tabs)');
-
-              } catch {
-                Toast.show({
-                  type: 'error',
-                  text1: 'Error',
-                  text2: 'Failed to update game or user.',
-                  position: 'bottom',
-                });
-              }
-            },
-          },
-        ]
-      );
-    } else {
-      // Insert into UserGames table
-      const statusKey = gameStatus as keyof typeof statusMap;
-
-      // Buscar valores atuais de XP e Coin do usuário
-      const { data: userData } = await supabase
-        .from('users')
-        .select('total_xp, total_coins')
-        .eq('id', user.id)
-        .single();
-      let currentXP = 0;
-      let currentCoin = 0;
-      if (userData) {
-        currentXP = userData.total_xp || 0;
-        currentCoin = userData.total_coins || 0;
-      }
-      const { error: gameError } = await supabase.from('user_games').insert([
-        {
-          user_id: user.id,
-          game_id: selectedGame.id,
-          game_level: level,
-          status: statusMap[statusKey],
-        },
-      ]);
-
-      const { error: userError } = await supabase
-        .from('users')
-        .update({
-          total_xp: currentXP + 15,
-          total_coins: currentCoin + 10,
-        })
-        .eq('id', user.id);
-
-      if (gameError || userError) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Failed to add game or update user details.',
-          position: 'bottom',
-        });
-        return;
-      }
-
-      // Só adiciona ao Zustand/local state após sucesso no banco
-      addGame({
-        id: selectedGame.id,
-        name: selectedGame.name,
-        level,
-        status: gameStatus,
-        image: selectedGame.image,
-        addedDate: new Date(),
-      });
-
-      Toast.show({
-        type: 'success',
-        text1: 'Game added!',
-        text2: 'You gained +15 XP and +10 gold Coins!',
-        position: 'bottom',
-      });
-
-      // Buscar dados atualizados do usuário e atualizar Zustand
-      // Buscar todos os campos do usuário após o insert
-      const { data: updatedUser } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', user.id)
-        .single();
-      if (updatedUser) {
-        setUser({
-          ...updatedUser,
-          avatar_url: updatedUser.avatar_url || user.avatar_url || '',
-          tag: updatedUser.tag || user.tag || 'Usuário',
-        });
-      }
-      router.push('/(tabs)');
-    }
+    // Use lógica centralizada e protegida
+    await handleAddGame(selectedGame.id, level, gameStatus as keyof typeof statusMap);
+    router.push('/(tabs)');
   };
 
   return (
@@ -280,7 +106,7 @@ export default function AddGameScreen() {
             {loadingGames ? (
               <Text>Loading games...</Text>
             ) : (
-              availableGames.map((game, index) => (
+              availableGames.map((game) => (
                 <TouchableOpacity
                   key={game.id}
                   style={addGameStyles.gameCard}

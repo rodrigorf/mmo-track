@@ -45,11 +45,11 @@ export default function EditProfileScreen() {
       return;
     }
 
-    if (username.trim().length > 20) {
+    if (username.trim().length > 15) {
       Toast.show({
         type: 'error',
         text1: 'Error',
-        text2: 'Username cannot be more than 20 characters.',
+        text2: 'Username cannot be more than 15 characters.',
         position: 'bottom',
       });
       return;
@@ -160,20 +160,20 @@ export default function EditProfileScreen() {
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Username / Player Tag</Text>
                 <View style={styles.inputContainer}>
-                  <Feather name="user" size={20} color="#8b5cf6" style={styles.inputIcon} />
+                  <Feather name="user" size={15} color="#8b5cf6" style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     value={username}
-                    onChangeText={setUsername}
+                    onChangeText={text => setUsername(text.slice(0, 15))}
                     placeholder="Enter your username"
                     placeholderTextColor="#9ca3af"
-                    maxLength={20}
+                    maxLength={15}
                     autoCapitalize="none"
                     autoCorrect={false}
                   />
                 </View>
                 <Text style={styles.helperText}>
-                  {username.length}/20 characters • Minimum 3 characters
+                  {username.length}/15 characters • Minimum 3 characters
                 </Text>
               </View>
 

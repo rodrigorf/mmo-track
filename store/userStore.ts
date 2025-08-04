@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { levelThresholds } from '../config';
+import { levelThresholds, coinRewards } from '../config';
 
 interface User {
   id?: string;
@@ -14,7 +14,7 @@ interface User {
 }
 
 interface UserStore {
-  user: User;
+  user: User | undefined;
   setUser: (user: User) => void;
   logout: () => void;
   addXP: (amount: number) => { leveledUp: boolean; newLevel: number; levelsGained: number };
@@ -25,13 +25,7 @@ interface UserStore {
 
 
 export const useUserStore = create<UserStore>((set, get) => ({
-  user: {
-    tag: 'User',
-    level: 1,
-    total_xp: 0,
-    total_coins: 0,
-    lastLoginDate: null,
-  },
+  user: undefined,
   setUser: (user) => set((state) => {
     if (JSON.stringify(state.user) !== JSON.stringify(user)) {
       return { user };
@@ -39,17 +33,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     return state;
   }),
   logout: () => set({
-    user: {
-      tag: 'User',
-      level: 1,
-      total_xp: 0,
-      total_coins: 0,
-      lastLoginDate: null,
-      avatar_id: undefined,
-      avatar_url: undefined,
-      id: undefined,
-      auth_id: undefined,
-    }
+    user: undefined,
   }),
   addXP: (amount) => {
     const { user } = get();
@@ -93,7 +77,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
     
     if (user.lastLoginDate !== today) {
       // Give daily reward
-      addCoins(1);
+      addCoins(coinRewards.dailyLogin);
       set({
         user: {
           ...user,

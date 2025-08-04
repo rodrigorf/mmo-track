@@ -73,11 +73,12 @@ export default function RegisterScreen() {
     }
 
     // 2. Insere os dados do usuário na tabela public.users
+    // Agora o id da tabela users será igual ao auth.uid()
     const { error: insertError } = await supabase
       .from('users')
       .insert([
         {
-          auth_id: userId,
+          id: userId, // id igual ao auth.uid()
           email: userEmail,
           tag: userTag,
           country_code: selectedCountry?.countrycode || 'US', // Default to US if no country selected

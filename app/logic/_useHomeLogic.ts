@@ -4,8 +4,9 @@ import { useRouter } from 'expo-router';
 import { supabase } from '@/supabase/supabase';
 import { useUserStore } from '@/store/userStore';
 import { useGameStore } from '@/store/gameStore';
-import { statusOptions, statusMap } from '../../config';
+import { statusOptions, statusMap, xpRewards, coinRewards } from '../../config';
 import Toast from 'react-native-toast-message';
+import { canGameLevelUp, incrementGameLevelUp, clearOldData } from '../../utils/dailyLimits';
 import {
   getNextLevelXP,
   getXPProgress,
@@ -18,7 +19,7 @@ import {
 export function useHomeLogic() {
 
   const router = useRouter();
-  const { user, addXP, updateLevel, checkDailyReward, addCoins, logout } = useUserStore();
+  const { user, addXP, addCoins, logout } = useUserStore();
   const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
 
   // UI States
@@ -33,14 +34,14 @@ export function useHomeLogic() {
     amount: number;
     reason: string;
     title: string;
-  }>({ amount: 1, reason: 'logging in today', title: 'Daily Reward!' });
+  }>({ amount: coinRewards.dailyLogin, reason: 'logging in today', title: 'Daily Reward!' });
   const [coinAnimation] = useState(new Animated.Value(0));
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [levelUpData, setLevelUpData] = useState<{
     newLevel: number;
     levelsGained: number;
     coinsEarned: number;
-  }>({ newLevel: 1, levelsGained: 1, coinsEarned: 5 });
+  }>({ newLevel: 1, levelsGained: 1, coinsEarned: coinRewards.levelUpUser });
   const [levelUpAnimation] = useState(new Animated.Value(0));
   const [sparkleAnimation] = useState(new Animated.Value(0));
   const hasCheckedDailyReward = useRef(false);
@@ -53,6 +54,11 @@ export function useHomeLogic() {
       hasRedirected.current = true;
     }
   }, [user?.id]);
+
+  // Limpeza de dados antigos do sistema de limites diários
+  useEffect(() => {
+    clearOldData();
+  }, []);
 
   // Inicializa animações para cada game
   useEffect(() => {
@@ -69,11 +75,9 @@ export function useHomeLogic() {
       if (!user?.id) return;
       const { data, error } = await supabase
         .from('user_games')
-        .select(`
-          *,
-          game:games (id, name, thumbnail)
-        `)
-        .eq('user_id', user.id);
+        .select(`*, game:games (id, name, thumbnail)`)
+        .eq('user_id', user.id)
+        .eq('is_deleted', false);
 
       if (error) {
         console.log('Erro ao buscar jogos do usuário:', error);
@@ -86,19 +90,17 @@ export function useHomeLogic() {
         image: row.game?.thumbnail,
         level: row.game_level,
         status: row.status,
-        addedDate: row.addedDate || row.created_at || new Date().toISOString(), 
+        addedDate: row.addedDate || row.created_at || new Date().toISOString(),
       }));
 
       const gamesString = JSON.stringify(games);
       if (lastGamesRef.current !== gamesString) {
         lastGamesRef.current = gamesString;
-        
         setUserGames(games);
       }
     }
-
     fetchUserGames();
-  }, [user?.id]); // <-- Corrija a dependência aqui!
+  }, [user?.id]);
 
   // TODO
   // const handleBlogClick = (title: string) => {
@@ -170,10 +172,11 @@ export function useHomeLogic() {
     }
 
     addGame(updatedGame);
-    const levelUpInfo = addXP(15) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    const levelUpInfo = addXP(xpRewards.ADD_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
     if (levelUpInfo.leveledUp) {
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
     }
+
     setShowEditGameModal(false);
     Toast.show({
       type: 'success',
@@ -185,9 +188,7 @@ export function useHomeLogic() {
 
   const handleRemoveGame = async () => {
     if (selectedGameIndex === null) return;
-
     const game = userGames[selectedGameIndex];
-
     Alert.alert(
       'Remove Game',
       `Are you sure you want to remove ${game.name} from your list?`,
@@ -199,10 +200,9 @@ export function useHomeLogic() {
           onPress: async () => {
             const { error } = await supabase
               .from('user_games')
-              .delete()
+              .update({ is_deleted: true })
               .eq('user_id', user.id)
               .eq('game_id', game.id);
-
             if (error) {
               Toast.show({
                 type: 'error',
@@ -212,7 +212,6 @@ export function useHomeLogic() {
               });
               return;
             }
-
             removeGame(selectedGameIndex);
             setShowEditGameModal(false);
             Toast.show({
@@ -226,9 +225,176 @@ export function useHomeLogic() {
       ]
     );
   };
+  // Adicionar jogo: faz upsert, se já existe só reativa (is_deleted=false), sem recompensa duplicada
+  const handleAddGame = async (gameId: string, initialLevel = 1, status: keyof typeof statusMap = 'Currently Playing') => {
+    if (!user?.id) return;
+    // Verifica se já existe
+    const { data: existing, error: fetchError } = await supabase
+      .from('user_games')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('game_id', gameId)
+      .single();
+    if (fetchError && fetchError.code !== 'PGRST116') {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to check existing game.',
+        position: 'bottom',
+      });
+      return;
+    }
+    if (existing) {
+      // Só reativa, não dá recompensa, mas precisa atualizar o Zustand/local state
+      const { error: updateError } = await supabase
+        .from('user_games')
+        .update({ is_deleted: false, game_level: initialLevel, status: statusMap[status] })
+        .eq('user_id', user.id)
+        .eq('game_id', gameId);
+      if (updateError) {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'Failed to re-add game.',
+          position: 'bottom',
+        });
+        return;
+      }
+      // Buscar nome/imagem do jogo para atualizar o Zustand
+      const { data: gameData } = await supabase
+        .from('games')
+        .select('name, thumbnail')
+        .eq('id', gameId)
+        .single();
+      addGame({
+        id: gameId,
+        name: gameData?.name || '',
+        image: gameData?.thumbnail || '',
+        level: initialLevel,
+        status,
+        addedDate: new Date(),
+      });
+      Toast.show({
+        type: 'success',
+        text1: 'Game Restored',
+        text2: 'Game was restored to your list.',
+        position: 'bottom',
+      });
+      return;
+    }
+    // Se não existe, busca nome e imagem do jogo
+    const { data: gameData, error: gameFetchError } = await supabase
+      .from('games')
+      .select('name, thumbnail')
+      .eq('id', gameId)
+      .single();
+    if (gameFetchError || !gameData) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to fetch game info.',
+        position: 'bottom',
+      });
+      return;
+    }
+    const { name, thumbnail } = gameData;
+    const { error: insertError } = await supabase
+      .from('user_games')
+      .insert({
+        user_id: user.id,
+        game_id: gameId,
+        game_level: initialLevel,
+        status: statusMap[status],
+        is_deleted: false,
+      });
+    if (insertError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to add game.',
+        position: 'bottom',
+      });
+      return;
+    }
+    // Aqui pode dar recompensa normalmente
+    addGame({
+      id: gameId,
+      name: name || '',
+      image: thumbnail || '',
+      level: initialLevel,
+      status,
+      addedDate: new Date(),
+    });
+    // Recompensa ao adicionar novo game
+    const levelUpInfo = addXP(xpRewards.ADD_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    addCoins(coinRewards.addNewGame);
+    await supabase
+      .from('users')
+      .update({
+        total_xp: (user.total_xp || 0) + xpRewards.ADD_GAME,
+        total_coins: (user.total_coins || 0) + coinRewards.addNewGame,
+      })
+      .eq('id', user.id);
+    if (levelUpInfo.leveledUp) {
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
+    }
+    setCoinRewardData({
+      amount: coinRewards.addNewGame,
+      reason: 'for adding a new game',
+      title: 'Game Added!',
+    });
+    setShowCoinReward(true);
+    Toast.show({
+      type: 'success',
+      text1: 'Success!',
+      text2: `Game added to your list! +${xpRewards.ADD_GAME} XP, +${coinRewards.addNewGame} coins`,
+      position: 'bottom',
+    });
+  };
 
   const handleLevelUp = async (gameIndex: number) => {
     const game = userGames[gameIndex];
+
+    // Verificar limite diário antes de qualquer outra ação
+    const canLevelUp = await canGameLevelUp(game.name);
+    if (!canLevelUp) {
+      Toast.show({
+        type: 'warning',
+        text1: 'Daily Limit Reached',
+        text2: `You've reached the daily limit for ${game.name}. Try again tomorrow!`,
+        position: 'bottom',
+      });
+      return;
+    }
+
+    // Buscar o level_max do jogo no banco
+    const { data: gameData, error: gameError } = await supabase
+      .from('games')
+      .select('level_max')
+      .eq('id', game.id)
+      .single();
+
+    if (gameError) {
+      Toast.show({
+        type: 'error',
+        text1: 'Erro',
+        text2: 'Não foi possível validar o level máximo do jogo.',
+        position: 'bottom',
+      });
+      return;
+    }
+
+    const levelMax = gameData?.level_max;
+    if (typeof levelMax === 'number' && game.level >= levelMax) {
+      Toast.show({
+        type: 'success',
+        text1: 'The best of the best!',
+        text2: `Kudos!! You reached the max level for this game !`,
+        position: 'bottom',
+        text2Style: { fontSize: 14 }
+      });
+      return;
+    }
 
     // Trigger animation
     if (levelUpAnimations[gameIndex]) {
@@ -265,13 +431,29 @@ export function useHomeLogic() {
 
     updateGameLevel(gameIndex, game.level + 1);
 
-    // Adiciona XP e verifica se subiu de nível
-    const levelUpInfo = addXP(20) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    // Incrementar contador de level up diário
+    const levelUpSuccess = await incrementGameLevelUp(game.name);
+    if (!levelUpSuccess) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to track daily level up. Please try again.',
+        position: 'bottom',
+      });
+      return;
+    }
 
-    // Atualiza XP no banco
+    // Adiciona XP e verifica se subiu de nível
+    const levelUpInfo = addXP(xpRewards.LEVEL_UP_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
+    addCoins(coinRewards.levelUpGame);
+
+    // Atualiza XP e moedas no banco
     await supabase
       .from('users')
-      .update({ total_xp: user.total_xp + 20 })
+      .update({ 
+        total_xp: user.total_xp + xpRewards.LEVEL_UP_GAME,
+        total_coins: (user.total_coins || 0) + coinRewards.levelUpGame
+      })
       .eq('id', user.id);
 
     // Se subiu de nível, atualiza também o level no banco
@@ -281,13 +463,13 @@ export function useHomeLogic() {
         .update({ level: user.level + levelUpInfo.levelsGained })
         .eq('id', user.id);
 
-      showLevelUpReward(levelUpInfo.levelsGained);
+      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
     }
 
     Toast.show({
       type: 'success',
       text1: 'Level Up!',
-      text2: `${game.name} is now at level ${game.level + 1}! +20 XP`,
+      text2: `${game.name} is now at level ${game.level + 1}! +${xpRewards.LEVEL_UP_GAME} XP, +${coinRewards.levelUpGame} coins`,
       position: 'bottom',
     });
   };
@@ -321,18 +503,18 @@ export function useHomeLogic() {
       }
 
       if (!isSameDay) {
-        addXP(10);
-        addCoins(1);
+        addXP(xpRewards.DAILY_LOGIN);
+        addCoins(coinRewards.dailyLogin);
         await supabase
           .from('users')
           .update({
-            total_coins: (user.total_coins || 0) + 1,
+            total_coins: (user.total_coins || 0) + coinRewards.dailyLogin,
             last_login_at: today.toISOString(),
           })
           .eq('id', user.id);
 
         setCoinRewardData({
-          amount: 1,
+          amount: coinRewards.dailyLogin,
           reason: 'first access of the day',
           title: 'Daily Reward!',
         });
@@ -358,8 +540,8 @@ export function useHomeLogic() {
     checkFirstAccessToday();
   }, [user?.id]);
 
-  const showLevelUpReward = async (levelsGained: number) => {
-    const coinsEarned = levelsGained * 5;
+  const showLevelUpReward = async (levelsGained: number, newLevel: number) => {
+    const coinsEarned = levelsGained * coinRewards.levelUpUser;
     addCoins(coinsEarned);
 
     // Atualize o banco de dados
@@ -369,7 +551,7 @@ export function useHomeLogic() {
       .eq('id', user.id);
 
     setLevelUpData({
-      newLevel: user?.level || 1,
+      newLevel: newLevel,
       levelsGained: levelsGained,
       coinsEarned: coinsEarned
     });
@@ -417,15 +599,15 @@ export function useHomeLogic() {
         lastLoginDate.getFullYear() === today.getFullYear();
 
       if (!isSameDay) {
-        addXP(10);
-        addCoins(1);
+        addXP(xpRewards.DAILY_LOGIN);
+        addCoins(coinRewards.dailyLogin);
         await supabase
           .from('users')
-          .update({ total_coins: (user.total_coins || 0) + 1 })
+          .update({ total_coins: (user.total_coins || 0) + coinRewards.dailyLogin })
           .eq('id', user.id);
 
         setCoinRewardData({
-          amount: 1,
+          amount: coinRewards.dailyLogin,
           reason: 'first access of the day',
           title: 'Daily Reward!',
         });
@@ -489,6 +671,7 @@ export function useHomeLogic() {
     handleRemoveGame,
     handleLevelUp,
     handleAvatarPress,
+    handleAddGame,
 
     // Utils
     getNextLevelXP,

@@ -1,6 +1,24 @@
+  describe('getLevelFromXP', () => {
+    it('returns level 1 for 0 or negative XP', () => {
+      expect(getLevelFromXP(0)).toBe(1);
+      expect(getLevelFromXP(-100)).toBe(1);
+    });
+    it('returns correct level for each threshold', () => {
+      for (let i = 0; i < levelThresholds.length; i++) {
+        const xp = levelThresholds[i] - 1;
+        expect(getLevelFromXP(xp)).toBe(i + 1);
+        expect(getLevelFromXP(levelThresholds[i])).toBe(i + 2);
+      }
+    });
+    it('returns max level + 1 for XP above last threshold', () => {
+      const maxXP = levelThresholds[levelThresholds.length - 1];
+      expect(getLevelFromXP(maxXP + 1000)).toBe(levelThresholds.length + 1);
+    });
+  });
 import {
   getNextLevelXP,
   getXPProgress,
+  getLevelFromXP,
   normalizeStatus,
   getStatusLabel,
   getStatusColor,
@@ -14,7 +32,10 @@ describe('gameUtils', () => {
     it('returns correct XP for each level', () => {
       expect(getNextLevelXP(1)).toBe(levelThresholds[0]);
       expect(getNextLevelXP(5)).toBe(levelThresholds[4]);
-      expect(getNextLevelXP(20)).toBe(levelThresholds[levelThresholds.length - 1]);
+      // Para níveis dentro do array, retorna o valor correspondente
+      expect(getNextLevelXP(20)).toBe(levelThresholds[19]);
+      // Para níveis acima do array, retorna o último valor
+      expect(getNextLevelXP(levelThresholds.length + 5)).toBe(levelThresholds[levelThresholds.length - 1]);
     });
   });
 
@@ -28,6 +49,22 @@ describe('gameUtils', () => {
     it('never returns less than 0 or more than 100', () => {
       expect(getXPProgress(1, -100)).toBe(0);
       expect(getXPProgress(1, 10000)).toBe(100);
+    });
+
+    it('shows correct progress at last level but below max XP', () => {
+      const lastLevel = levelThresholds.length;
+      const prevThreshold = levelThresholds[levelThresholds.length - 2];
+      const maxXP = levelThresholds[levelThresholds.length - 1];
+      const xp = prevThreshold + Math.floor((maxXP - prevThreshold) / 2); // metade do progresso no último nível
+      const expected = ((xp - prevThreshold) / (maxXP - prevThreshold)) * 100;
+      expect(getXPProgress(lastLevel, xp)).toBeCloseTo(expected);
+    });
+
+    it('shows 100% progress at or above max XP', () => {
+      const lastLevel = levelThresholds.length;
+      const maxXP = levelThresholds[levelThresholds.length - 1];
+      expect(getXPProgress(lastLevel, maxXP)).toBe(100);
+      expect(getXPProgress(lastLevel, maxXP + 1000)).toBe(100);
     });
   });
 

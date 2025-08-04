@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import {
   View,
@@ -9,13 +9,11 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
-  Button,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useUserStore } from '@/store/userStore';
 import { supabase } from '@/supabase/supabase';
-import * as Sentry from '@sentry/react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -23,6 +21,71 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+    // Listener para login social: cria usuário em public.users se não existir e faz login automático
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        // Verifica se já existe na public.users
+        const { data: userData } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        if (!userData) {
+          // Cria usuário na public.users
+          const { error: insertError } = await supabase
+            .from('users')
+            .insert({
+              id: session.user.id,
+              email: session.user.email,
+              tag: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+            });
+          if (insertError) {
+            Toast.show({
+              type: 'error',
+              text1: 'Erro',
+              text2: 'Falha ao criar usuário.',
+              position: 'top',
+            });
+            return;
+          }
+        }
+        // Busca dados completos do usuário
+        const { data: userDataFinal } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        // Busca avatar ativo
+        let avatarUrl = null;
+        const { data: activeAvatar } = await supabase
+          .from('user_avatars')
+          .select('avatar_id')
+          .eq('user_id', session.user.id)
+          .eq('is_active', true)
+          .single();
+        if (activeAvatar && activeAvatar.avatar_id) {
+          const { data: avatarData } = await supabase
+            .from('avatars')
+            .select('url')
+            .eq('id', activeAvatar.avatar_id)
+            .single();
+          if (avatarData && avatarData.url) {
+            avatarUrl = avatarData.url;
+          }
+        }
+        setUser({
+          ...userDataFinal,
+          avatar_url: avatarUrl,
+        });
+        router.replace('/(tabs)');
+      }
+    });
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [setUser, router]);
 
   const handleLogin = async () => {
     setLoading(true);
@@ -37,59 +100,84 @@ export default function LoginScreen() {
         type: 'error',
         text1: 'Error',
         text2: 'Invalid email or password.',
-        position: 'bottom',
+        position: 'top',
       });
       return;
     }
 
+    // Busca dados do usuário (sem join avatars)
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select(`
-          *,
-          avatars (
-            url
-          )
-      `)
-      .eq('auth_id', data.user.id)
+      .select('*')
+      .eq('id', data.user.id)
       .single();
 
-    if (userError || !userData) {
+      if (userError || !userData) {
       Toast.show({
         type: 'error',
         text1: 'Error',
         text2: 'User not found in users table.',
-        position: 'bottom',
+        position: 'top',
       });
       return;
     }
 
-    // 3. Salvar no seu store/contexto
+    // Busca avatar ativo do usuário
+    let avatarUrl = null;
+    const { data: activeAvatar, error: avatarError } = await supabase
+      .from('user_avatars')
+      .select('avatar_id')
+      .eq('user_id', userData.id)
+      .eq('is_active', true)
+      .single();
+    if (!avatarError && activeAvatar && activeAvatar.avatar_id) {
+      const { data: avatarData, error: avatarDataError } = await supabase
+        .from('avatars')
+        .select('url')
+        .eq('id', activeAvatar.avatar_id)
+        .single();
+      if (!avatarDataError && avatarData && avatarData.url) {
+        avatarUrl = avatarData.url;
+      }
+    }
+
+    // Salvar no store/contexto
     setUser({
       ...userData,
-      avatar_url: userData.avatars?.url || null,
+      avatar_url: avatarUrl,
     });
 
     router.replace('/(tabs)');
   };
 
-  const handleSocialLogin = (provider: string) => {
-    // Simulate social login
-    setUser({
-      tag: `${provider}User`,
-      level: 1,
-      total_xp: 0,
-      total_coins: 0,
-      lastLoginDate: null,
+  // Login social (Google)
+  const handleSocialLogin = async () => {
+    console.log('Google login button clicked');
+    let redirectTo = '';
+    if (Platform.OS === 'web') {
+      redirectTo = 'https://xkhqfnyaoaodtxjpolsy.supabase.co/auth/v1/callback';
+    } else {
+      // Use o endereço do seu projeto Expo Go local ou published
+      redirectTo = 'exp://127.0.0.1:19000/--/auth/callback';
+      // Se estiver usando published, pode ser:
+      // redirectTo = 'exp://mmotrack.expo.dev/--/auth/callback';
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo },
     });
-    Toast.show({
-      type: 'success',
-      text1: 'Success!',
-      text2: `Logged in with ${provider}!`,
-      position: 'bottom',
-    });
-    setTimeout(() => {
-      router.replace('/(tabs)');
-    }, 3000);
+    
+    if (error) {
+      console.log('Google OAuth error:', error.message, error);
+      Toast.show({
+        type: 'error',
+        text1: 'Erro',
+        text2: error.message || 'Falha ao conectar com Google.',
+        position: 'top',
+      });
+    }
+    // O fluxo será redirecionado automaticamente pelo Supabase
   };
 
   return (
@@ -162,37 +250,16 @@ export default function LoginScreen() {
               <View style={styles.socialButtons}>
                 <TouchableOpacity
                   style={styles.socialButton}
-                  onPress={() => handleSocialLogin('Google')}
+                  onPress={handleSocialLogin}
                 >
                   <MaterialCommunityIcons name="google-chrome" size={20} color="#4285f4" />
                   <Text style={styles.socialButtonText}>Google</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.socialButton}
-                  onPress={() => handleSocialLogin('Discord')}
-                >
-                  {/* Discord SVG icon */}
-                  <View style={{ width: 20, height: 20, justifyContent: 'center', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#5865F2' }}>D</Text>
-                  </View>
-                  <Text style={styles.socialButtonText}>Discord</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[styles.socialButton, styles.twitchButton]}
-                  onPress={() => handleSocialLogin('Twitch')}
-                >
-                  <View style={styles.twitchIcon}>
-                    <Text style={styles.twitchIconText}>T</Text>
-                  </View>
-                  <Text style={styles.socialButtonText}>Twitch</Text>
-                </TouchableOpacity>
               </View>
-
             </View>
           </View>
         </View>
+
       </KeyboardAvoidingView>
     </LinearGradient>
   );

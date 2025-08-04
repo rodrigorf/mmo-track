@@ -1,6 +1,35 @@
+
 import { StyleSheet } from 'react-native';
 
 const selectAvatarStyles = StyleSheet.create({
+  ownedBadge: {
+    position: 'absolute',
+    bottom: 4,
+    left: 4,
+    backgroundColor: '#e0fce6',
+    borderRadius: 12,
+    minWidth: 48,
+    height: 24,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#22c55e',
+    shadowColor: '#22c55e',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+    paddingHorizontal: 6,
+    gap: 4,
+  },
+
+  ownedBadgeText: {
+    color: '#22c55e',
+    fontWeight: 'bold',
+    fontSize: 12,
+    marginLeft: 2,
+  },
   container: {
     flex: 1,
     backgroundColor: '#f9fafb',

@@ -38,3 +38,5 @@ coverage/
 *.tsbuildinfo
 
 .env.local
+eslint-report.html
+eslint-report.html

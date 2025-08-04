@@ -14,6 +14,7 @@ import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import styles from '../../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
+import { LogoutButton } from './LogoutButton';
 
 export default function HomeScreen() {
 
@@ -88,13 +89,14 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', marginLeft: 'auto' }}>
+          <View style={{ flexDirection: 'row', marginLeft: 'auto', gap: 8 }}>
             <TouchableOpacity
               style={styles.shareProfileButton}
               onPress={() => logic.router.push(`/profile/${user?.id || 'user'}`)}
             >
               <Feather name="user" size={20} color="white" />
             </TouchableOpacity>
+            <LogoutButton />
           </View>
         </View>
 
@@ -445,7 +447,7 @@ export default function HomeScreen() {
             {/* Achievement Message */}
             <View style={styles.achievementSection}>
               <Text style={styles.achievementText}>
-                🏆 You're becoming a true MMO master! Keep tracking your progress to unlock more rewards!
+                🏆 You&#39;re becoming a true MMO master! Keep tracking your progress to unlock more rewards!
               </Text>
             </View>
             

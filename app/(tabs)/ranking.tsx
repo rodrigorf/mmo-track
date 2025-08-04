@@ -32,10 +32,7 @@ export default function RankingScreen() {
         tag,
         level,
         country_code,
-        user_games(count),
-        avatars (
-          url
-        )
+        user_games(count)
       `)
       .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
 
@@ -51,10 +48,42 @@ export default function RankingScreen() {
       return;
     }
 
+    // Busca avatares ativos em paralelo
+    const userIds = (data || []).map((u: any) => u.id);
+    let avatarMap: Record<string, string | null> = {};
+    if (userIds.length > 0) {
+      // Busca todos os user_avatars ativos para esses usuários
+      const { data: userAvatars } = await supabase
+        .from('user_avatars')
+        .select('user_id, avatar_id')
+        .in('user_id', userIds)
+        .eq('is_active', true);
+      const avatarIds = userAvatars?.map((ua: any) => ua.avatar_id) || [];
+      // Busca URLs dos avatars
+      let avatarUrlMap: Record<string, string> = {};
+      if (avatarIds.length > 0) {
+        const { data: avatarsData } = await supabase
+          .from('avatars')
+          .select('id, url')
+          .in('id', avatarIds);
+        if (avatarsData) {
+          avatarsData.forEach((a: any) => {
+            avatarUrlMap[a.id] = a.url;
+          });
+        }
+      }
+      // Monta o map user_id -> avatar_url
+      if (userAvatars) {
+        userAvatars.forEach((ua: any) => {
+          avatarMap[ua.user_id] = avatarUrlMap[ua.avatar_id] || null;
+        });
+      }
+    }
+
     const mapped = (data || []).map((u: any) => ({
       id: u.id,
       userName: u.tag,
-      avatarUrl: u.avatars?.url || null,
+      avatarUrl: avatarMap[u.id] || null,
       mmorpgLevel: u.level,
       totalGamesAdded: u.user_games?.[0]?.count || 0,
       countrycode: u.country_code,
@@ -79,6 +108,7 @@ export default function RankingScreen() {
   );
 
   // Sorting
+
   const sortedUsers = useMemo(() => {
     const arr = [...users];
     return arr.sort((a, b) => {
@@ -90,16 +120,13 @@ export default function RankingScreen() {
           if (b.totalGamesAdded !== a.totalGamesAdded) return b.totalGamesAdded - a.totalGamesAdded;
           return b.mmorpgLevel - a.mmorpgLevel;
         case 'country':
-          const countryCompare = a.countrycode.localeCompare(b.countrycode);
-          if (countryCompare !== 0) return countryCompare;
-          return b.mmorpgLevel - a.mmorpgLevel;
+          return (a.countrycode || '').localeCompare(b.countrycode || '');
         default:
           return 0;
       }
     });
   }, [users, sortBy]);
 
-  // Get unique countries for filter
   const availableCountries = useMemo(() => {
     const countries = [...new Set(users.map(u => u.countrycode).filter(Boolean))];
     return countries.sort();
@@ -114,11 +141,6 @@ export default function RankingScreen() {
       setPage(prev => prev + 1);
     }
   };
-
-  useEffect(() => {
-    if (page > 0) fetchUsers(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
 
   useEffect(() => {
     const fetchCountries = async () => {
