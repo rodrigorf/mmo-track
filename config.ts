@@ -46,6 +46,6 @@ export const xpRewards = {
 };
 
 export const dailyLimits = {
-  BLOG_CLICKS: 3,        // Máximo 3 cliques por dia
+  BLOG_CLICKS: 5,        // Máximo 3 cliques por dia
   GAME_LEVEL_UPS: 10,     // Máximo 10 level ups por jogo por dia
 };
