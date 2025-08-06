@@ -22,6 +22,37 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Limites baseados no Supabase Auth
+  const EMAIL_MAX_LENGTH = 255;
+  const PASSWORD_MAX_LENGTH = 72; // BCrypt limit usado pelo Supabase
+
+  // Funções de validação
+  const handleEmailChange = (text: string) => {
+    if (text.length <= EMAIL_MAX_LENGTH) {
+      setEmail(text);
+    } else {
+      Toast.show({
+        type: 'warning',
+        text1: 'Email too long',
+        text2: `Email must be ${EMAIL_MAX_LENGTH} characters or less`,
+        position: 'top',
+      });
+    }
+  };
+
+  const handlePasswordChange = (text: string) => {
+    if (text.length <= PASSWORD_MAX_LENGTH) {
+      setPassword(text);
+    } else {
+      Toast.show({
+        type: 'warning',
+        text1: 'Password too long',
+        text2: `Password must be ${PASSWORD_MAX_LENGTH} characters or less`,
+        position: 'top',
+      });
+    }
+  };
+
     // Listener para login social: cria usuário em public.users se não existir e faz login automático
   useEffect(() => {
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -205,12 +236,13 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={handleEmailChange}
                 placeholder="your@email.com"
                 placeholderTextColor="#9ca3af"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                maxLength={EMAIL_MAX_LENGTH}
               />
             </View>
 
@@ -219,10 +251,11 @@ export default function LoginScreen() {
               <TextInput
                 style={styles.input}
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={handlePasswordChange}
                 placeholder="••••••••"
                 placeholderTextColor="#9ca3af"
                 secureTextEntry
+                maxLength={PASSWORD_MAX_LENGTH}
               />
             </View>
 

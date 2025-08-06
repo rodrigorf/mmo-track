@@ -29,6 +29,50 @@ export default function RegisterScreen() {
   const [selectedCountry, setSelectedCountry] = useState<{ countrycode: string; countryname: string } | null>(null);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
 
+  // Limites baseados no Supabase Auth
+  const EMAIL_MAX_LENGTH = 255;
+  const PASSWORD_MAX_LENGTH = 72; // BCrypt limit usado pelo Supabase
+
+  // Funções de validação
+  const handleEmailChange = (text: string) => {
+    if (text.length <= EMAIL_MAX_LENGTH) {
+      setEmail(text);
+    } else {
+      Toast.show({
+        type: 'warning',
+        text1: 'Email too long',
+        text2: `Email must be ${EMAIL_MAX_LENGTH} characters or less`,
+        position: 'top',
+      });
+    }
+  };
+
+  const handlePasswordChange = (text: string) => {
+    if (text.length <= PASSWORD_MAX_LENGTH) {
+      setPassword(text);
+    } else {
+      Toast.show({
+        type: 'warning',
+        text1: 'Password too long',
+        text2: `Password must be ${PASSWORD_MAX_LENGTH} characters or less`,
+        position: 'top',
+      });
+    }
+  };
+
+  const handleConfirmPasswordChange = (text: string) => {
+    if (text.length <= PASSWORD_MAX_LENGTH) {
+      setConfirmPassword(text);
+    } else {
+      Toast.show({
+        type: 'warning',
+        text1: 'Password too long',
+        text2: `Password must be ${PASSWORD_MAX_LENGTH} characters or less`,
+        position: 'top',
+      });
+    }
+  };
+
   const handleRegister = async () => {
     if (!email || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields.');
@@ -169,12 +213,13 @@ export default function RegisterScreen() {
                 <TextInput
                   style={registerStyles.input}
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={handleEmailChange}
                   placeholder="your@email.com"
                   placeholderTextColor="#9ca3af"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  maxLength={EMAIL_MAX_LENGTH}
                 />
               </View>
 
@@ -183,10 +228,11 @@ export default function RegisterScreen() {
                 <TextInput
                   style={registerStyles.input}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={handlePasswordChange}
                   placeholder="At least 6 characters"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry
+                  maxLength={PASSWORD_MAX_LENGTH}
                 />
               </View>
 
@@ -195,10 +241,11 @@ export default function RegisterScreen() {
                 <TextInput
                   style={registerStyles.input}
                   value={confirmPassword}
-                  onChangeText={setConfirmPassword}
+                  onChangeText={handleConfirmPasswordChange}
                   placeholder="Re-enter your password"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry
+                  maxLength={PASSWORD_MAX_LENGTH}
                 />
               </View>
 

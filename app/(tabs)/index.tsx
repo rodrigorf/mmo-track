@@ -14,7 +14,7 @@ import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import styles from '../../styles/homeStyles';
 import { useHomeLogic } from '../logic/_useHomeLogic';
-import { LogoutButton } from './LogoutButton';
+import { LogoutButton } from '../../components/LogoutButton';
 
 export default function HomeScreen() {
 
@@ -306,7 +306,7 @@ export default function HomeScreen() {
                         styles.editStatusOption,
                         editStatus === status && styles.editStatusOptionSelected
                       ]}
-                      onPress={() => setEditStatus(status)}
+                      onPress={() => setEditStatus(status as 'Currently Playing' | 'Already Played' | 'Want to Play')}
                     >
                       <Text style={[
                         styles.editStatusOptionText,
