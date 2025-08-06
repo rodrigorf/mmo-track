@@ -15,13 +15,21 @@ import { statusOptions, statusMap } from '../../config';
 import Toast from 'react-native-toast-message';
 import addGameStyles from '../../styles/addGameStyles';
 import { supabase } from '@/supabase/supabase';
+import { sanitizeGameLevel, isValidGameLevel, formatGameLevel } from '../../utils/sanitization';
 
 export default function AddGameScreen() {
   const router = useRouter();
   const logic = useHomeLogic();
   const { handleAddGame } = logic;
 
-  const [availableGames, setAvailableGames] = useState<any[]>([]);
+  const [availableGames, setAvailableGames] = useState<{
+    id: string;
+    name: string;
+    thumbnail?: string;
+    release_year?: number;
+    summary?: string;
+    category?: string;
+  }[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
 
   const [selectedGame, setSelectedGame] = useState<
@@ -29,6 +37,25 @@ export default function AddGameScreen() {
   >(null);
   const [characterLevel, setCharacterLevel] = useState('');
   const [gameStatus, setGameStatus] = useState('');
+
+  // Função para sanitizar o nível do personagem
+  const handleLevelChange = (text: string) => {
+    // Sanitiza o input em tempo real
+    const sanitizedLevel = sanitizeGameLevel(text);
+    
+    // Atualiza o estado com o valor sanitizado
+    setCharacterLevel(formatGameLevel(sanitizedLevel));
+    
+    // Validação adicional para feedback ao usuário
+    if (text && !isValidGameLevel(text)) {
+      Toast.show({
+        type: 'warning',
+        text1: 'Invalid level',
+        text2: 'Please enter a number between 1 and 9999',
+        position: 'bottom',
+      });
+    }
+  };
 
   useEffect(() => {
     async function fetchGames() {
@@ -62,19 +89,22 @@ export default function AddGameScreen() {
       return;
     }
 
-    const level = parseInt(characterLevel);
-    if (level < 1) {
+    // Sanitização final antes de enviar para o banco
+    const sanitizedLevel = sanitizeGameLevel(characterLevel);
+    
+    // Validação final
+    if (!isValidGameLevel(sanitizedLevel)) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Level must be greater than 0.',
+        text1: 'Invalid level',
+        text2: 'Level must be between 1 and 9999',
         position: 'bottom',
       });
       return;
     }
 
     // Use lógica centralizada e protegida
-    await handleAddGame(selectedGame.id, level, gameStatus as keyof typeof statusMap);
+    await handleAddGame(selectedGame.id, sanitizedLevel, gameStatus as keyof typeof statusMap);
     router.push('/(tabs)');
   };
 
@@ -139,9 +169,10 @@ export default function AddGameScreen() {
                 <TextInput
                   style={addGameStyles.input}
                   value={characterLevel}
-                  onChangeText={setCharacterLevel}
+                  onChangeText={handleLevelChange}
                   placeholder="Ex: 85"
                   keyboardType="numeric"
+                  maxLength={4}
                 />
               </View>
 
