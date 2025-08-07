@@ -120,7 +120,7 @@ export function useHomeLogic() {
   };
 
   const handleSaveGameEdit = async () => {
-    if (selectedGameIndex === null) return;
+    if (selectedGameIndex === null || !user?.id) return;
 
     const level = parseInt(editLevel);
     if (!level || level < 1) {
@@ -187,7 +187,7 @@ export function useHomeLogic() {
   };
 
   const handleRemoveGame = async () => {
-    if (selectedGameIndex === null) return;
+    if (selectedGameIndex === null || !user?.id) return;
     const game = userGames[selectedGameIndex];
     Alert.alert(
       'Remove Game',
@@ -353,6 +353,8 @@ export function useHomeLogic() {
   };
 
   const handleLevelUp = async (gameIndex: number) => {
+    if (!user?.id) return;
+    
     const game = userGames[gameIndex];
 
     // Verificar limite diário antes de qualquer outra ação
@@ -432,38 +434,31 @@ export function useHomeLogic() {
     updateGameLevel(gameIndex, game.level + 1);
 
     // Incrementar contador de level up diário
-    const levelUpSuccess = await incrementGameLevelUp(game.name);
-    if (!levelUpSuccess) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to track daily level up. Please try again.',
-        position: 'bottom',
-      });
-      return;
-    }
+    await incrementGameLevelUp(game.name);
 
     // Adiciona XP e verifica se subiu de nível
     const levelUpInfo = addXP(xpRewards.LEVEL_UP_GAME) as { leveledUp: boolean; newLevel: number; levelsGained: number };
     addCoins(coinRewards.levelUpGame);
 
     // Atualiza XP e moedas no banco
-    await supabase
-      .from('users')
-      .update({ 
-        total_xp: user.total_xp + xpRewards.LEVEL_UP_GAME,
-        total_coins: (user.total_coins || 0) + coinRewards.levelUpGame
-      })
-      .eq('id', user.id);
-
-    // Se subiu de nível, atualiza também o level no banco
-    if (levelUpInfo.leveledUp) {
+    if (user?.id) {
       await supabase
         .from('users')
-        .update({ level: user.level + levelUpInfo.levelsGained })
+        .update({ 
+          total_xp: (user.total_xp || 0) + xpRewards.LEVEL_UP_GAME,
+          total_coins: (user.total_coins || 0) + coinRewards.levelUpGame
+        })
         .eq('id', user.id);
 
-      showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
+      // Se subiu de nível, atualiza também o level no banco
+      if (levelUpInfo.leveledUp) {
+        await supabase
+          .from('users')
+          .update({ level: (user.level || 0) + levelUpInfo.levelsGained })
+          .eq('id', user.id);
+
+        showLevelUpReward(levelUpInfo.levelsGained, levelUpInfo.newLevel);
+      }
     }
 
     Toast.show({
@@ -545,10 +540,12 @@ export function useHomeLogic() {
     addCoins(coinsEarned);
 
     // Atualize o banco de dados
-    await supabase
-      .from('users')
-      .update({ total_coins: (user.total_coins || 0) + coinsEarned })
-      .eq('id', user.id);
+    if (user?.id) {
+      await supabase
+        .from('users')
+        .update({ total_coins: (user.total_coins || 0) + coinsEarned })
+        .eq('id', user.id);
+    }
 
     setLevelUpData({
       newLevel: newLevel,

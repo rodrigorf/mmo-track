@@ -74,7 +74,7 @@ export async function incrementGameLevelUp(gameName: string): Promise<void> {
     const storedData = await AsyncStorage.getItem(STORAGE_KEY_GAME_LEVELUPS);
     const data: DailyGameLevelUps = storedData ? JSON.parse(storedData) : {};
     const today = getCurrentDateString();
-    
+
     if (!data[gameName] || data[gameName].date !== today) {
       data[gameName] = { count: 1, date: today };
     } else {
