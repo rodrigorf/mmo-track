@@ -11,6 +11,7 @@ interface User {
   avatar_id?: string;
   avatar_url?: string;
   auth_id?: string;
+  country_code?: string;
 }
 
 interface UserStore {
