@@ -38,6 +38,37 @@ It allows users to register their games, levels, status, and achievements, as we
    npx expo start
    ```
 
+## 📋 Passos para Gerar APK/AAB
+
+### 1. **Login no EAS**
+```bash
+eas login
+```
+
+npm install --global eas-cli && 
+npx create-expo-app mmo-track && 
+cd mmo-track && 
+eas init --id 3e1c6439-662f-491d-835c-77233eba7f4a
+
+### 2. **Configurar o Projeto**
+```bash
+eas build:configure
+```
+
+### 3. **Gerar APK para Testes**
+```bash
+# Para gerar APK de teste (preview)
+eas build --platform android --profile preview
+```
+
+### 4. **Gerar AAB para Produção (Play Store)**
+```bash
+# Para gerar AAB para Play Store
+eas build --platform android --profile production
+```
+# Para fazer submit para Play Store (depois do build)
+npx eas submit --platform android
+
 ## Commands
 - snyk test & npm audit 
 
