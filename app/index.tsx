@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { useUserStore } from '@/store/userStore';
 import { supabase } from '@/supabase/supabase';
 
@@ -25,6 +26,30 @@ export default function LoginScreen() {
   // Limites baseados no Supabase Auth
   const EMAIL_MAX_LENGTH = 255;
   const PASSWORD_MAX_LENGTH = 72; // BCrypt limit usado pelo Supabase
+
+  // Handle deep links para OAuth
+  useEffect(() => {
+    const handleDeepLink = (url: string) => {
+      console.log('Deep link recebido:', url);
+      // O Supabase vai processar automaticamente o callback
+    };
+
+    // Listener para deep links
+    const linkingListener = Linking.addEventListener('url', ({ url }) => {
+      handleDeepLink(url);
+    });
+
+    // Verifica se o app foi aberto com um deep link
+    Linking.getInitialURL().then((url) => {
+      if (url) {
+        handleDeepLink(url);
+      }
+    });
+
+    return () => {
+      linkingListener?.remove();
+    };
+  }, []);
 
   // Funções de validação
   const handleEmailChange = (text: string) => {
@@ -184,31 +209,50 @@ export default function LoginScreen() {
   // Login social (Google)
   const handleSocialLogin = async () => {
     console.log('Google login button clicked');
-    let redirectTo = '';
-    if (Platform.OS === 'web') {
-      redirectTo = 'https://xkhqfnyaoaodtxjpolsy.supabase.co/auth/v1/callback';
-    } else {
-      // Use o endereço do seu projeto Expo Go local ou published
-      redirectTo = 'exp://127.0.0.1:19000/--/auth/callback';
-      // Se estiver usando published, pode ser:
-      // redirectTo = 'exp://mmotrack.expo.dev/--/auth/callback';
-    }
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo },
-    });
     
-    if (error) {
-      console.log('Google OAuth error:', error.message, error);
+    try {
+      let redirectTo;
+      
+      if (Platform.OS === 'web') {
+        redirectTo = window.location.origin;
+      } else {
+        // Para mobile, usar o scheme customizado
+        redirectTo = Linking.createURL('/');
+      }
+      
+      console.log('Redirect URL:', redirectTo);
+      
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      });
+      
+      if (error) {
+        console.log('Google OAuth error:', error.message, error);
+        Toast.show({
+          type: 'error',
+          text1: 'Erro',
+          text2: error.message || 'Falha ao conectar com Google.',
+          position: 'top',
+        });
+      } else {
+        console.log('OAuth iniciado com sucesso');
+      }
+    } catch (err) {
+      console.error('OAuth error:', err);
       Toast.show({
         type: 'error',
         text1: 'Erro',
-        text2: error.message || 'Falha ao conectar com Google.',
+        text2: 'Erro inesperado no login com Google.',
         position: 'top',
       });
     }
-    // O fluxo será redirecionado automaticamente pelo Supabase
   };
 
   return (
@@ -270,17 +314,17 @@ export default function LoginScreen() {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.registerButton} onPress={() => router.push('register')}>
+              <TouchableOpacity style={styles.registerButton} onPress={() => router.push('/register')}>
                 <Text style={styles.registerButtonText}>Create Account</Text>
               </TouchableOpacity>
 
-              <View style={styles.divider}>
+              {/*<View style={styles.divider}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.dividerText}>or continue with</Text>
                 <View style={styles.dividerLine} />
               </View>
 
-              <View style={styles.socialButtons}>
+               <View style={styles.socialButtons}>
                 <TouchableOpacity
                   style={styles.socialButton}
                   onPress={handleSocialLogin}
@@ -288,7 +332,7 @@ export default function LoginScreen() {
                   <MaterialCommunityIcons name="google-chrome" size={20} color="#4285f4" />
                   <Text style={styles.socialButtonText}>Google</Text>
                 </TouchableOpacity>
-              </View>
+              </View> */}
             </View>
           </View>
         </View>
