@@ -10,7 +10,9 @@
     "test": "jest",
     "start": "npm run lint && npm run test && expo start",
     "build": "npm run lint && npm run test && expo build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",

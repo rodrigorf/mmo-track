@@ -15,7 +15,8 @@ export default {
       backgroundColor: "#8B5CF6"
     },
     ios: {
-      supportsTablet: true
+      supportsTablet: true,
+      bundleIdentifier: "com.rodrigoreisf.mmotrack"
     },
     android: {
       package: "com.rodrigoreisf.mmotrack",
