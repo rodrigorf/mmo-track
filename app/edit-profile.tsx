@@ -217,7 +217,10 @@ export default function EditProfileScreen() {
                 <Text style={styles.label}>Country</Text>
                 <TouchableOpacity 
                   style={styles.countrySelector}
-                  onPress={() => setShowCountryModal(true)}
+                  onPress={() => {
+                    console.log('Opening country modal, countries available:', countries.length);
+                    setShowCountryModal(true);
+                  }}
                 >
                   <Feather name="globe" size={15} color="#8b5cf6" style={styles.inputIcon} />
                   <View style={styles.countrySelectorContent}>
@@ -312,24 +315,35 @@ export default function EditProfileScreen() {
               keyExtractor={(item) => item.code}
               showsVerticalScrollIndicator={false}
               style={styles.countryList}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={[
-                    styles.countryItem,
-                    selectedCountry?.code === item.code && styles.countryItemSelected
-                  ]}
-                  onPress={() => {
-                    setSelectedCountry(item);
-                    setShowCountryModal(false);
-                  }}
-                >
-                  <Text style={styles.countryFlag}>{item.flag}</Text>
-                  <Text style={styles.countryName}>{item.name}</Text>
-                  {selectedCountry?.code === item.code && (
-                    <Feather name="check" size={20} color="#8b5cf6" />
-                  )}
-                </TouchableOpacity>
-              )}
+              ListEmptyComponent={
+                <View style={{ padding: 20, alignItems: 'center' }}>
+                  <Text style={{ color: '#6b7280' }}>No countries found</Text>
+                  <Text style={{ color: '#6b7280', fontSize: 12 }}>
+                    Countries array length: {countries.length}
+                  </Text>
+                </View>
+              }
+              renderItem={({ item }) => {
+                return (
+                  <TouchableOpacity
+                    style={[
+                      styles.countryItem,
+                      selectedCountry?.code === item.code && styles.countryItemSelected
+                    ]}
+                    onPress={() => {
+                      console.log('Selected country:', item.name);
+                      setSelectedCountry(item);
+                      setShowCountryModal(false);
+                    }}
+                  >
+                    <Text style={styles.countryFlag}>{item.flag}</Text>
+                    <Text style={styles.countryName}>{item.name}</Text>
+                    {selectedCountry?.code === item.code && (
+                      <Feather name="check" size={20} color="#8b5cf6" />
+                    )}
+                  </TouchableOpacity>
+                );
+              }}
             />
             
             {selectedCountry && (

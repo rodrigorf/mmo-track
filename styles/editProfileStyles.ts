@@ -272,7 +272,8 @@ const editProfileStyles = StyleSheet.create({
     padding: 8,
   },
   countryList: {
-    flex: 1,
+    maxHeight: 400,
+    minHeight: 200,
   },
   countryItem: {
     flexDirection: 'row',
