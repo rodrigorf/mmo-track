@@ -11,7 +11,7 @@ export default {
     owner: "rodrigoreisf",
     splash: {
       image: "./assets/images/splash.png",
-      resizeMode: "contain",
+      resizeMode: "cover",
       backgroundColor: "#8B5CF6"
     },
     ios: {
@@ -27,7 +27,7 @@ export default {
       },
       splash: {
         image: "./assets/images/splash.png",
-        resizeMode: "contain",
+        resizeMode: "cover",
         backgroundColor: "#8B5CF6",
         mdpi: "./assets/images/splash.png",
         hdpi: "./assets/images/splash.png",
@@ -55,6 +55,7 @@ export default {
       eas: {
         projectId: "3e1c6439-662f-491d-835c-77233eba7f4a"
       },
+      GOOGLE_CLIENT_ID_ANDROID: "687984562433-hf2u5c6ba6svfsntb3cj7abl487so63g.apps.googleusercontent.com",
       SUPABASE_URL: 'https://xkhqfnyaoaodtxjpolsy.supabase.co',
       SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhraHFmbnlhb2FvZHR4anBvbHN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMxNDE4MTQsImV4cCI6MjA2ODcxNzgxNH0.Cc25jfH56A-tWTfuivN5NTXXezidHuarH3JOnmbU93Y',
     },
