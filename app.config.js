@@ -9,6 +9,11 @@ export default {
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     owner: "rodrigoreisf",
+    splash: {
+      image: "./assets/images/splash.png",
+      resizeMode: "contain",
+      backgroundColor: "#8B5CF6"
+    },
     ios: {
       supportsTablet: true
     },
@@ -18,6 +23,16 @@ export default {
       adaptiveIcon: {
         foregroundImage: "./assets/images/icon.png",
         backgroundColor: "#ffffff"
+      },
+      splash: {
+        image: "./assets/images/splash.png",
+        resizeMode: "contain",
+        backgroundColor: "#8B5CF6",
+        mdpi: "./assets/images/splash.png",
+        hdpi: "./assets/images/splash.png",
+        xhdpi: "./assets/images/splash.png",
+        xxhdpi: "./assets/images/splash.png",
+        xxxhdpi: "./assets/images/splash.png"
       }
     },
     web: {
@@ -28,7 +43,8 @@ export default {
     plugins: [
       "expo-router",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-splash-screen"
     ],
     experiments: {
       typedRoutes: true
