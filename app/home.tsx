@@ -12,9 +12,10 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
-import styles from '../../styles/homeStyles';
-import { useHomeLogic } from '../logic/_useHomeLogic';
-import { LogoutButton } from '../../components/LogoutButton';
+import styles from '../styles/homeStyles';
+import { useHomeLogic } from './logic/_useHomeLogic';
+import { LogoutButton } from '../components/LogoutButton';
+import TabNavigation from '../components/TabNavigation';
 
 export default function HomeScreen() {
 
@@ -141,7 +142,7 @@ export default function HomeScreen() {
           {userGames.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyText}>No games added yet.</Text>
-              <TouchableOpacity onPress={() => logic.router.push('/(tabs)/add-game')}>
+              <TouchableOpacity onPress={() => logic.router.push('/add-game')}>
                 <Text style={styles.emptySubtext}>Add your first MMO!</Text>
               </TouchableOpacity>
             </View>
@@ -150,7 +151,7 @@ export default function HomeScreen() {
               {/* Fixed Add New MMO Item */}
               <TouchableOpacity
                 style={styles.addGameCard}
-                onPress={() => logic.router.push('/(tabs)/add-game')}
+                onPress={() => logic.router.push('/add-game')}
                 activeOpacity={0.7}
               >
                 <View style={styles.addGameContent}>
@@ -521,6 +522,7 @@ export default function HomeScreen() {
           </View>
         </View>
       </Modal>
+      <TabNavigation />
     </View>
   );
 }

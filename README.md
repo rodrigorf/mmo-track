@@ -86,8 +86,8 @@ npx eas submit --platform android
 
 ## Main Structure
 
-- `/app/(tabs)/index.tsx` — Main user screen
-- `/app/(tabs)/ranking.tsx` — Global ranking screen
+- `/app/home.tsx` — Main user screen
+- `/app/ranking.tsx` — Global ranking screen
 - `/store/` — State management
 - `/utils/countryFlags.ts` — Country flags
 - `/logic/` — Hooks and utility functions

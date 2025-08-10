@@ -10,12 +10,13 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useHomeLogic } from '../logic/_useHomeLogic';
-import { statusOptions, statusMap } from '../../config';
+import { useHomeLogic } from './logic/_useHomeLogic';
+import { statusOptions, statusMap } from '../config';
 import Toast from 'react-native-toast-message';
-import addGameStyles from '../../styles/addGameStyles';
+import addGameStyles from '../styles/addGameStyles';
 import { supabase } from '@/supabase/supabase';
-import { sanitizeGameLevel, isValidGameLevel, formatGameLevel } from '../../utils/sanitization';
+import { sanitizeGameLevel, isValidGameLevel, formatGameLevel } from '../utils/sanitization';
+import TabNavigation from '../components/TabNavigation';
 
 export default function AddGameScreen() {
   const router = useRouter();
@@ -105,7 +106,7 @@ export default function AddGameScreen() {
 
     // Use lógica centralizada e protegida
     await handleAddGame(selectedGame.id, sanitizedLevel, gameStatus as keyof typeof statusMap);
-    router.push('/(tabs)');
+    router.push('/home');
   };
 
   return (
@@ -225,6 +226,7 @@ export default function AddGameScreen() {
           </>
         )}
       </ScrollView>
+      <TabNavigation />
     </View>
   );
 }

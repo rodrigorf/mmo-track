@@ -12,10 +12,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useUserStore } from '@/store/userStore';
-import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS, xpRewards, dailyLimits } from '../../config';
-import { canBlogClick, incrementBlogClick } from '../../utils/dailyLimits';
-// Para testes: import { clearAllDailyLimits, debugGetStoredData } from '../../utils/dailyLimits';
-import newsStyles from '../../styles/newsStyles';
+import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS, xpRewards, dailyLimits } from '../config';
+import { canBlogClick, incrementBlogClick } from '../utils/dailyLimits';
+// Para testes: import { clearAllDailyLimits, debugGetStoredData } from '../utils/dailyLimits';
+import newsStyles from '../styles/newsStyles';
+import TabNavigation from '../components/TabNavigation';
 
 type Article = {
   title: string;
@@ -199,6 +200,7 @@ export default function NewsScreen() {
           </TouchableOpacity>
         </LinearGradient>
       </ScrollView>
+      <TabNavigation />
     </View>
   );
 }

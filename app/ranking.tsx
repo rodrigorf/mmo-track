@@ -3,10 +3,11 @@ import { View, Text, ScrollView, TouchableOpacity,
          Modal, Image, ActivityIndicator, FlatList } from 'react-native';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { useUserStore } from '../../store/userStore';
+import { useUserStore } from '../store/userStore';
 import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
-import rankingStyles from '../../styles/rankingStyles';
+import rankingStyles from '../styles/rankingStyles';
+import TabNavigation from '../components/TabNavigation';
 
 export default function RankingScreen() {
   const router = useRouter();
@@ -383,6 +384,7 @@ export default function RankingScreen() {
             : null
         }
       />
+      <TabNavigation />
     </View>
   );
 }

@@ -86,7 +86,7 @@ export default Sentry.wrap(function RootLayout() {
                 }
                 setUser({ ...userData, avatar_url: avatarUrl });
                 if (router && router.replace) {
-                  router.replace('/(tabs)');
+                  router.replace('/home');
                 }
               }
             }
@@ -117,7 +117,11 @@ export default Sentry.wrap(function RootLayout() {
     <View onLayout={onLayoutRootView} style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="home" />
+        <Stack.Screen name="add-game" />
+        <Stack.Screen name="news" />
+        <Stack.Screen name="ranking" />
+        <Stack.Screen name="achievements" />
         <Stack.Screen name="register" />
         <Stack.Screen name="edit-profile" />
         <Stack.Screen name="select-avatar" />

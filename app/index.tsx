@@ -135,7 +135,7 @@ export default function LoginScreen() {
           ...userDataFinal,
           avatar_url: avatarUrl,
         });
-        router.replace('/(tabs)');
+        router.replace('/home');
       }
     });
     return () => {
@@ -203,7 +203,7 @@ export default function LoginScreen() {
       avatar_url: avatarUrl,
     });
 
-    router.replace('/(tabs)');
+    router.replace('/home');
   };
 
   // Login social (Google)
@@ -318,7 +318,8 @@ export default function LoginScreen() {
                 <Text style={styles.registerButtonText}>Create Account</Text>
               </TouchableOpacity>
 
-              {/*<View style={styles.divider}>
+              {/*
+              <View style={styles.divider}>
                 <View style={styles.dividerLine} />
                 <Text style={styles.dividerText}>or continue with</Text>
                 <View style={styles.dividerLine} />
