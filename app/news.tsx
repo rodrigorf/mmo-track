@@ -12,8 +12,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useUserStore } from '@/store/userStore';
-import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS, xpRewards } from '../../config';
-import newsStyles from '../../styles/newsStyles';
+import { NEWS_FEED_URL, RSS_TO_JSON_API, BLOG_URL, NEWS_CATEGORY_COLORS, xpRewards, dailyLimits } from '../config';
+import { canBlogClick, incrementBlogClick } from '../utils/dailyLimits';
+// Para testes: import { clearAllDailyLimits, debugGetStoredData } from '../utils/dailyLimits';
+import newsStyles from '../styles/newsStyles';
+import TabNavigation from '../components/TabNavigation';
 
 type Article = {
   title: string;
@@ -39,18 +42,42 @@ export default function NewsScreen() {
       .catch(() => setLoading(false));
   }, []);
 
-  const handleBlogClick = (title: string, url?: string) => {
-    addXP(xpRewards.BLOG_CLICK);
-    if (url) {
-      Linking.openURL(url);
-    } else {
+  const handleBlogClick = async (title: string, url?: string) => {
+    // Verifica se o usuário pode clicar no blog hoje
+    const canClick = await canBlogClick();
+    
+    if (!canClick) {
       Toast.show({
-        type: 'success',
-        text1: 'XP Gained!',
-        text2: `+${xpRewards.BLOG_CLICK} XP for reading: ${title}`,
+        type: 'warning',
+        text1: 'Daily Limit Reached',
+        text2: `You've reached the daily limit of ${dailyLimits.BLOG_CLICKS} blog clicks. Try again tomorrow!`,
         position: 'bottom',
       });
+      return;
     }
+
+    // Adiciona XP e incrementa o contador
+    addXP(xpRewards.BLOG_CLICK);
+    await incrementBlogClick();
+    
+    // Sempre mostra o Alert informativo, sem botão de cancelamento
+    Alert.alert(
+      'XP Gained!', 
+      `+${xpRewards.BLOG_CLICK} XP for reading: ${title}`,
+      [
+        {
+          text: 'Go to article',
+          onPress: () => {
+            if (url) {
+              handleOpenURL(url);
+            } else {
+              handleOpenURL(BLOG_URL);
+            }
+          },
+        },
+      ],
+      { cancelable: false }
+    );
   };
 
   const handleOpenURL = async (url: string) => {
@@ -93,7 +120,7 @@ export default function NewsScreen() {
             {loading ? (
               <ActivityIndicator size="large" color="#8b5cf6" />
             ) : (
-              articles.slice(0, 5).map((item, idx) => {
+              articles.slice(0, 5).map((item) => {
                 // Escolhe cor por categoria
                 const category = item.categories[0]?.toUpperCase() || 'NEWS';
                 const color = NEWS_CATEGORY_COLORS[category] || NEWS_CATEGORY_COLORS.DEFAULT;
@@ -137,19 +164,30 @@ export default function NewsScreen() {
           </Text>
           <TouchableOpacity
             style={newsStyles.ctaButton}
-            onPress={() => {
-              const levelUpInfo = addXP(xpRewards.BLOG_CLICK);
-              // Note: Level up rewards handled in home screen, not here
-              Alert.alert('XP Gained!', `+${xpRewards.BLOG_CLICK} XP for visiting the blog!`,
+            onPress={async () => {
+              // Verifica se o usuário pode clicar no blog hoje
+              const canClick = await canBlogClick();
+              
+              if (!canClick) {
+                Toast.show({
+                  type: 'warning',
+                  text1: 'Daily Limit Reached',
+                  text2: `You've reached the daily limit of ${dailyLimits.BLOG_CLICKS} blog clicks. Try again tomorrow!`,
+                  position: 'bottom',
+                });
+                return;
+              }
+
+              // Adiciona XP e incrementa o contador
+              addXP(xpRewards.BLOG_CLICK);
+              await incrementBlogClick();
+              
+              Alert.alert(
+                'XP Gained!', 
+                `+${xpRewards.BLOG_CLICK} XP for visiting the blog!`,
                 [
                   {
-                    text: 'Cancel',
-                    onPress: () => console.log('Redirect cancelled'),
-                    style: 'cancel',
-                  },
-                  {
                     text: 'Go to blog',
-                    // O redirecionamento acontece SOMENTE após o usuário clicar em 'Continuar'
                     onPress: () => handleOpenURL(BLOG_URL),
                   },
                 ],
@@ -162,6 +200,7 @@ export default function NewsScreen() {
           </TouchableOpacity>
         </LinearGradient>
       </ScrollView>
+      <TabNavigation />
     </View>
   );
 }

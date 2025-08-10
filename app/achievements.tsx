@@ -3,6 +3,7 @@ import { View, Text, FlatList } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import achievementStyles from '../styles/achievementStyles';
+import TabNavigation from '../components/TabNavigation';
 
 type Achievement = {
   id: number;
@@ -81,6 +82,7 @@ export default function AchievementsScreen() {
           </View>
         )}
       />
+      <TabNavigation />
     </View>
   );
 }

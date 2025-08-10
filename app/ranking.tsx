@@ -3,10 +3,11 @@ import { View, Text, ScrollView, TouchableOpacity,
          Modal, Image, ActivityIndicator, FlatList } from 'react-native';
 import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { useUserStore } from '../../store/userStore';
+import { useUserStore } from '../store/userStore';
 import { supabase } from '@/supabase/supabase';
 import countryFlags from '@/utils/countryFlags';
-import rankingStyles from '../../styles/rankingStyles';
+import rankingStyles from '../styles/rankingStyles';
+import TabNavigation from '../components/TabNavigation';
 
 export default function RankingScreen() {
   const router = useRouter();
@@ -21,9 +22,13 @@ export default function RankingScreen() {
   const [hasMore, setHasMore] = useState(true);
   const PAGE_SIZE = 25;
 
-  const fetchUsers = async (reset = false) => {
+  const fetchUsers = async (reset = false, pageToFetch = page) => {
+    console.log('fetchUsers called', { reset, pageToFetch, currentUsersCount: users.length });
     setLoading(true);
-    if (reset) setHasMore(true);
+    if (reset) {
+      setHasMore(true);
+      pageToFetch = 0;
+    }
 
     let query = supabase
       .from('users')
@@ -34,14 +39,32 @@ export default function RankingScreen() {
         country_code,
         user_games(count)
       `)
-      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+      .range(pageToFetch * PAGE_SIZE, pageToFetch * PAGE_SIZE + PAGE_SIZE - 1);
 
     if (filterCountry !== 'all') {
       query = query.eq('country_code', filterCountry);
     }
 
+    // Adicionar ordenação na query para garantir consistência
+    switch (sortBy) {
+      case 'level':
+        query = query.order('level', { ascending: false });
+        break;
+      case 'games':
+        // Para games, vamos ordenar por level primeiro já que user_games(count) é complexo
+        query = query.order('level', { ascending: false });
+        break;
+      case 'country':
+        query = query.order('country_code', { ascending: true });
+        break;
+      default:
+        query = query.order('level', { ascending: false });
+    }
+
     const { data, error } = await query;
+    console.log('Query result', { dataLength: data?.length, error, pageToFetch });
     if (error) {
+      console.error('Error fetching users:', error);
       if (reset) setUsers([]);
       setLoading(false);
       setHasMore(false);
@@ -92,9 +115,25 @@ export default function RankingScreen() {
     if (reset) {
       setUsers(mapped);
     } else {
-      setUsers(prev => [...prev, ...mapped]);
+      setUsers(prev => {
+        // Evitar duplicatas - filtrar usuários que já existem
+        const existingIds = new Set(prev.map(u => u.id));
+        const newUsers = mapped.filter(u => !existingIds.has(u.id));
+        console.log('Filtering duplicates', { 
+          totalMapped: mapped.length, 
+          filteredNew: newUsers.length,
+          existingCount: prev.length 
+        });
+        return [...prev, ...newUsers];
+      });
     }
-    setHasMore(mapped.length === PAGE_SIZE);
+    const newHasMore = mapped.length === PAGE_SIZE;
+    setHasMore(newHasMore);
+    console.log('fetchUsers completed', { 
+      mappedLength: mapped.length, 
+      reset, 
+      newHasMore
+    });
     setLoading(false);
   };
 
@@ -104,8 +143,15 @@ export default function RankingScreen() {
       setUsers([]);
       setHasMore(true); 
       fetchUsers(true);
-    }, [filterCountry])
+    }, [filterCountry, sortBy])
   );
+
+  // Effect para carregar mais dados quando a página muda
+  useEffect(() => {
+    if (page > 0 && !loading) {
+      fetchUsers(false, page);
+    }
+  }, [page]);
 
   // Sorting
 
@@ -137,7 +183,9 @@ export default function RankingScreen() {
   };
 
   const handleLoadMore = () => {
+    console.log('handleLoadMore called', { loading, hasMore, currentPage: page });
     if (!loading && hasMore) {
+      console.log('Setting page to:', page + 1);
       setPage(prev => prev + 1);
     }
   };
@@ -256,7 +304,6 @@ export default function RankingScreen() {
         keyExtractor={item => item.id}
         renderItem={({ item, index }) => (
           <View
-            key={item.id}
             style={rankingStyles.rankingItemContainer}
           >
             <TouchableOpacity
@@ -313,9 +360,9 @@ export default function RankingScreen() {
             <ActivityIndicator size="large" color="#8B5CF6" />
           ) : hasMore ? (
             <View style={{ alignItems: 'center', padding: 16 }}>
-              <Text style={{ color: '#8B5CF6', fontSize: 14 }}>
-                Deslize para baixo para carregar mais usuários...
-              </Text>
+                <Text style={{ color: '#8B5CF6', fontSize: 14 }}>
+                Swipe down to load more users...
+                </Text>
             </View>
           ) : (
             <View style={{ alignItems: 'center', padding: 16 }}>
@@ -337,6 +384,7 @@ export default function RankingScreen() {
             : null
         }
       />
+      <TabNavigation />
     </View>
   );
 }

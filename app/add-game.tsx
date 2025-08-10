@@ -10,18 +10,27 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useHomeLogic } from '../logic/_useHomeLogic';
-import { statusOptions, statusMap } from '../../config';
+import { useHomeLogic } from './logic/_useHomeLogic';
+import { statusOptions, statusMap } from '../config';
 import Toast from 'react-native-toast-message';
-import addGameStyles from '../../styles/addGameStyles';
+import addGameStyles from '../styles/addGameStyles';
 import { supabase } from '@/supabase/supabase';
+import { sanitizeGameLevel, isValidGameLevel, formatGameLevel } from '../utils/sanitization';
+import TabNavigation from '../components/TabNavigation';
 
 export default function AddGameScreen() {
   const router = useRouter();
   const logic = useHomeLogic();
   const { handleAddGame } = logic;
 
-  const [availableGames, setAvailableGames] = useState<any[]>([]);
+  const [availableGames, setAvailableGames] = useState<{
+    id: string;
+    name: string;
+    thumbnail?: string;
+    release_year?: number;
+    summary?: string;
+    category?: string;
+  }[]>([]);
   const [loadingGames, setLoadingGames] = useState(true);
 
   const [selectedGame, setSelectedGame] = useState<
@@ -29,6 +38,30 @@ export default function AddGameScreen() {
   >(null);
   const [characterLevel, setCharacterLevel] = useState('');
   const [gameStatus, setGameStatus] = useState('');
+  const [previousGameData, setPreviousGameData] = useState<{
+    existed: boolean;
+    previousLevel: number;
+    isDeleted: boolean;
+  } | null>(null);
+
+  // Função para sanitizar o nível do personagem
+  const handleLevelChange = (text: string) => {
+    // Sanitiza o input em tempo real
+    const sanitizedLevel = sanitizeGameLevel(text);
+    
+    // Atualiza o estado com o valor sanitizado
+    setCharacterLevel(formatGameLevel(sanitizedLevel));
+    
+    // Validação adicional para feedback ao usuário
+    if (text && !isValidGameLevel(text)) {
+      Toast.show({
+        type: 'warning',
+        text1: 'Invalid level',
+        text2: 'Please enter a number between 1 and 9999',
+        position: 'bottom',
+      });
+    }
+  };
 
   useEffect(() => {
     async function fetchGames() {
@@ -45,10 +78,34 @@ export default function AddGameScreen() {
     fetchGames();
   }, []);
 
-  const handleSelectGame = (game: (typeof availableGames)[0]) => {
+  const handleSelectGame = async (game: (typeof availableGames)[0]) => {
     setSelectedGame(game);
     setCharacterLevel('');
     setGameStatus('');
+    
+    // Verificar se o jogo já existe no histórico do usuário
+    if (logic.user?.id) {
+      const { data: existingGame } = await supabase
+        .from('user_games')
+        .select('game_level, is_deleted')
+        .eq('user_id', logic.user.id)
+        .eq('game_id', game.id)
+        .single();
+      
+      if (existingGame) {
+        setPreviousGameData({
+          existed: true,
+          previousLevel: existingGame.game_level,
+          isDeleted: existingGame.is_deleted,
+        });
+      } else {
+        setPreviousGameData({
+          existed: false,
+          previousLevel: 0,
+          isDeleted: false,
+        });
+      }
+    }
   };
 
   const handleSaveGame = async () => {
@@ -62,20 +119,23 @@ export default function AddGameScreen() {
       return;
     }
 
-    const level = parseInt(characterLevel);
-    if (level < 1) {
+    // Sanitização final antes de enviar para o banco
+    const sanitizedLevel = sanitizeGameLevel(characterLevel);
+    
+    // Validação final
+    if (!isValidGameLevel(sanitizedLevel)) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Level must be greater than 0.',
+        text1: 'Invalid level',
+        text2: 'Level must be between 1 and 9999',
         position: 'bottom',
       });
       return;
     }
 
     // Use lógica centralizada e protegida
-    await handleAddGame(selectedGame.id, level, gameStatus as keyof typeof statusMap);
-    router.push('/(tabs)');
+    await handleAddGame(selectedGame.id, sanitizedLevel, gameStatus as keyof typeof statusMap);
+    router.push('/home');
   };
 
   return (
@@ -134,14 +194,66 @@ export default function AddGameScreen() {
                 You selected: {selectedGame.name}
               </Text>
 
+              {/* Aviso sobre jogo previamente removido */}
+              {previousGameData && previousGameData.existed && previousGameData.isDeleted && (
+                <View style={{ 
+                  backgroundColor: '#fff3cd', 
+                  borderColor: '#ffc107', 
+                  borderWidth: 1, 
+                  padding: 12, 
+                  borderRadius: 8, 
+                  marginBottom: 16 
+                }}>
+                  <Text style={{ 
+                    color: '#856404', 
+                    fontWeight: '600', 
+                    marginBottom: 4 
+                  }}>
+                    ⚠️ Previously Removed Game
+                  </Text>
+                  <Text style={{ 
+                    color: '#856404', 
+                    fontSize: 14 
+                  }}>
+                    This game was previously in your list at level {previousGameData.previousLevel}. 
+                    {'\n'}If you enter a lower level, it will be automatically adjusted to prevent XP exploits.
+                  </Text>
+                </View>
+              )}
+
+              {previousGameData && previousGameData.existed && !previousGameData.isDeleted && (
+                <View style={{ 
+                  backgroundColor: '#f8d7da', 
+                  borderColor: '#dc3545', 
+                  borderWidth: 1, 
+                  padding: 12, 
+                  borderRadius: 8, 
+                  marginBottom: 16 
+                }}>
+                  <Text style={{ 
+                    color: '#721c24', 
+                    fontWeight: '600' 
+                  }}>
+                    ❌ Game Already Added
+                  </Text>
+                  <Text style={{ 
+                    color: '#721c24', 
+                    fontSize: 14 
+                  }}>
+                    This game is already in your active list.
+                  </Text>
+                </View>
+              )}
+
               <View style={addGameStyles.formGroup}>
                 <Text style={addGameStyles.label}>Character Level</Text>
                 <TextInput
                   style={addGameStyles.input}
                   value={characterLevel}
-                  onChangeText={setCharacterLevel}
+                  onChangeText={handleLevelChange}
                   placeholder="Ex: 85"
                   keyboardType="numeric"
+                  maxLength={4}
                 />
               </View>
 
@@ -194,6 +306,7 @@ export default function AddGameScreen() {
           </>
         )}
       </ScrollView>
+      <TabNavigation />
     </View>
   );
 }

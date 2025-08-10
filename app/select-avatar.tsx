@@ -141,7 +141,11 @@ export default function SelectAvatarScreen() {
       return;
     }
 
-    if (avatar.is_premium && user.total_coins < avatar.coin_price) {
+    // Verifica se o avatar já foi comprado pelo usuário
+    const isOwned = ownedAvatarIds.includes(avatar.id);
+
+    // Se o avatar é premium e o usuário não possui, verifica se tem moedas suficientes
+    if (avatar.is_premium && !isOwned && user.total_coins < avatar.coin_price) {
       Alert.alert(
         'Insufficient Coins',
         `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
@@ -170,21 +174,22 @@ export default function SelectAvatarScreen() {
 
     try {
       let newCoinBalance = user.total_coins;
+      const isOwned = ownedAvatarIds.includes(selectedAvatar.id);
 
       // Se é premium e o usuário não possui, deduz as moedas
-      if (selectedAvatar.is_premium && user.total_coins >= selectedAvatar.coin_price) 
-      {
-        newCoinBalance = user.total_coins - selectedAvatar.coin_price;
-      } else if (selectedAvatar.is_premium) 
-      {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: 'Insufficient coins for this avatar.',
-          position: 'bottom',
-        });
-        setPurchasing(false);
-        return;
+      if (selectedAvatar.is_premium && !isOwned) {
+        if (user.total_coins >= selectedAvatar.coin_price) {
+          newCoinBalance = user.total_coins - selectedAvatar.coin_price;
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'Error',
+            text2: 'Insufficient coins for this avatar.',
+            position: 'bottom',
+          });
+          setPurchasing(false);
+          return;
+        }
       }
 
       // 1. Marca todos os avatares do usuário como inativos
@@ -237,11 +242,16 @@ export default function SelectAvatarScreen() {
         avatar_url: selectedAvatar.url,
       });
       setActiveAvatarId(selectedAvatar.id);
+      
+      // 5. Atualiza lista de avatares possuídos se foi uma compra
+      if (selectedAvatar.is_premium && !isOwned) {
+        setOwnedAvatarIds(prev => [...prev, selectedAvatar.id]);
+      }
 
       setShowConfirmModal(false);
       setPurchasing(false);
 
-      if (selectedAvatar.is_premium) {
+      if (selectedAvatar.is_premium && !isOwned) {
         Toast.show({
           type: 'success',
           text1: 'Success!',
@@ -352,7 +362,7 @@ export default function SelectAvatarScreen() {
             <View style={selectAvatarStyles.avatarsGrid}>
               {
                 avatars.filter(avatar => avatar.is_premium).map((avatar) => {
-                const canBuy = !isAvatarOwned(avatar) && user.total_coins >= avatar.coin_price;
+                const canBuy = !isAvatarOwned(avatar) && (user?.total_coins || 0) >= avatar.coin_price;
 
                 return (
                     <TouchableOpacity
@@ -369,7 +379,7 @@ export default function SelectAvatarScreen() {
                         } else {
                           Alert.alert(
                             'Insufficient Coins',
-                            `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user.total_coins} coins.`,
+                            `You need ${avatar.coin_price} coins to unlock this avatar. You currently have ${user?.total_coins || 0} coins.`,
                             [{ text: 'OK' }]
                           );
                         }
@@ -450,7 +460,7 @@ export default function SelectAvatarScreen() {
               <View style={selectAvatarStyles.modalAvatarPreview}>
                 <Image source={{ uri: selectedAvatar.url }} style={selectAvatarStyles.modalAvatarImage} />
                 
-                {selectedAvatar.is_premium && (
+                {selectedAvatar.is_premium && !ownedAvatarIds.includes(selectedAvatar.id) && (
                   <View style={selectAvatarStyles.modalPriceInfo}>
                     <FontAwesome5 name="coins" size={16} color="#fbbf24" />
                     <Text style={selectAvatarStyles.modalPriceText}>
@@ -462,7 +472,7 @@ export default function SelectAvatarScreen() {
             )}
 
             <Text style={selectAvatarStyles.modalDescription}>
-              {selectedAvatar?.is_premium 
+              {selectedAvatar?.is_premium && !ownedAvatarIds.includes(selectedAvatar.id)
                 ? `This will cost ${selectedAvatar.coin_price} coins and set this as your new avatar.`
                 : 'This will set this as your new avatar.'}
             </Text>

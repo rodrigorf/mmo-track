@@ -7,7 +7,7 @@ import Toast from 'react-native-toast-message';
 import { Pressable, Platform } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import React from 'react';
-import styles from '../../styles/homeStyles';
+import styles from '../styles/homeStyles';
 import { useRouter } from 'expo-router';
 
 export function LogoutButton() {

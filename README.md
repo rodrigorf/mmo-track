@@ -32,11 +32,69 @@ It allows users to register their games, levels, status, and achievements, as we
    ```bash
    npm install
    ```
-2. Configure your Supabase variables in `.env`.
-3. Start the project:
+
+2. **Environment Setup** (REQUIRED):
+   ```bash
+   # Copy the environment template
+   cp .env .env.local
+   
+   # Edit .env.local with your actual Supabase credentials
+   # See ENV_SETUP.md for detailed instructions
+   ```
+
+3. Configure your Supabase variables in `.env.local`:
+   ```bash
+   EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+   ```
+
+4. Start the project:
    ```bash
    npx expo start
    ```
+
+**Important:** Never commit your `.env.local` file. It contains sensitive credentials and is already ignored by git.
+
+## 📋 Passos para Gerar APK/AAB
+
+### 1. **Login no EAS**
+```bash
+eas login
+```
+
+npm install --global eas-cli && 
+npx create-expo-app mmo-track && 
+cd mmo-track && 
+eas init --id 3e1c6439-662f-491d-835c-77233eba7f4a
+
+### 2. **Configurar o Projeto e Credenciais**
+```bash
+eas build:configure
+
+# IMPORTANTE: Configurar credenciais como secrets antes do build
+eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value sua_url_supabase
+eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value sua_chave_supabase
+```
+
+### 3. **Gerar APK para Testes**
+```bash
+# Para gerar APK de teste (preview)
+eas build --platform android --profile preview
+```
+
+### 4. **Gerar AAB para Produção (Play Store)**
+```bash
+# Para gerar AAB para Play Store
+eas build --platform android --profile production
+```
+
+### 5. **Submit para Play Store**
+```bash
+# Para fazer submit para Play Store (depois do build)
+npx eas submit --platform android
+```
+
+**📖 Para guia detalhado de publicação, veja:** `PLAY_STORE_GUIDE.md`
 
 ## Commands
 - snyk test & npm audit 
@@ -55,8 +113,8 @@ It allows users to register their games, levels, status, and achievements, as we
 
 ## Main Structure
 
-- `/app/(tabs)/index.tsx` — Main user screen
-- `/app/(tabs)/ranking.tsx` — Global ranking screen
+- `/app/home.tsx` — Main user screen
+- `/app/ranking.tsx` — Global ranking screen
 - `/store/` — State management
 - `/utils/countryFlags.ts` — Country flags
 - `/logic/` — Hooks and utility functions
