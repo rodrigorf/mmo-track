@@ -38,6 +38,11 @@ export default function AddGameScreen() {
   >(null);
   const [characterLevel, setCharacterLevel] = useState('');
   const [gameStatus, setGameStatus] = useState('');
+  const [previousGameData, setPreviousGameData] = useState<{
+    existed: boolean;
+    previousLevel: number;
+    isDeleted: boolean;
+  } | null>(null);
 
   // Função para sanitizar o nível do personagem
   const handleLevelChange = (text: string) => {
@@ -73,10 +78,34 @@ export default function AddGameScreen() {
     fetchGames();
   }, []);
 
-  const handleSelectGame = (game: (typeof availableGames)[0]) => {
+  const handleSelectGame = async (game: (typeof availableGames)[0]) => {
     setSelectedGame(game);
     setCharacterLevel('');
     setGameStatus('');
+    
+    // Verificar se o jogo já existe no histórico do usuário
+    if (logic.user?.id) {
+      const { data: existingGame } = await supabase
+        .from('user_games')
+        .select('game_level, is_deleted')
+        .eq('user_id', logic.user.id)
+        .eq('game_id', game.id)
+        .single();
+      
+      if (existingGame) {
+        setPreviousGameData({
+          existed: true,
+          previousLevel: existingGame.game_level,
+          isDeleted: existingGame.is_deleted,
+        });
+      } else {
+        setPreviousGameData({
+          existed: false,
+          previousLevel: 0,
+          isDeleted: false,
+        });
+      }
+    }
   };
 
   const handleSaveGame = async () => {
@@ -164,6 +193,57 @@ export default function AddGameScreen() {
               <Text style={addGameStyles.selectedGameText}>
                 You selected: {selectedGame.name}
               </Text>
+
+              {/* Aviso sobre jogo previamente removido */}
+              {previousGameData && previousGameData.existed && previousGameData.isDeleted && (
+                <View style={{ 
+                  backgroundColor: '#fff3cd', 
+                  borderColor: '#ffc107', 
+                  borderWidth: 1, 
+                  padding: 12, 
+                  borderRadius: 8, 
+                  marginBottom: 16 
+                }}>
+                  <Text style={{ 
+                    color: '#856404', 
+                    fontWeight: '600', 
+                    marginBottom: 4 
+                  }}>
+                    ⚠️ Previously Removed Game
+                  </Text>
+                  <Text style={{ 
+                    color: '#856404', 
+                    fontSize: 14 
+                  }}>
+                    This game was previously in your list at level {previousGameData.previousLevel}. 
+                    {'\n'}If you enter a lower level, it will be automatically adjusted to prevent XP exploits.
+                  </Text>
+                </View>
+              )}
+
+              {previousGameData && previousGameData.existed && !previousGameData.isDeleted && (
+                <View style={{ 
+                  backgroundColor: '#f8d7da', 
+                  borderColor: '#dc3545', 
+                  borderWidth: 1, 
+                  padding: 12, 
+                  borderRadius: 8, 
+                  marginBottom: 16 
+                }}>
+                  <Text style={{ 
+                    color: '#721c24', 
+                    fontWeight: '600' 
+                  }}>
+                    ❌ Game Already Added
+                  </Text>
+                  <Text style={{ 
+                    color: '#721c24', 
+                    fontSize: 14 
+                  }}>
+                    This game is already in your active list.
+                  </Text>
+                </View>
+              )}
 
               <View style={addGameStyles.formGroup}>
                 <Text style={addGameStyles.label}>Character Level</Text>

@@ -228,13 +228,15 @@ export function useHomeLogic() {
   // Adicionar jogo: faz upsert, se já existe só reativa (is_deleted=false), sem recompensa duplicada
   const handleAddGame = async (gameId: string, initialLevel = 1, status: keyof typeof statusMap = 'Currently Playing') => {
     if (!user?.id) return;
-    // Verifica se já existe
+    
+    // Verifica se já existe (incluindo jogos marcados como deletados)
     const { data: existing, error: fetchError } = await supabase
       .from('user_games')
       .select('*')
       .eq('user_id', user.id)
       .eq('game_id', gameId)
       .single();
+    
     if (fetchError && fetchError.code !== 'PGRST116') {
       Toast.show({
         type: 'error',
@@ -244,13 +246,42 @@ export function useHomeLogic() {
       });
       return;
     }
+    
     if (existing) {
+      // Jogo já existe (foi removido anteriormente ou está ativo)
+      
+      if (!existing.is_deleted) {
+        // Jogo já está ativo na lista
+        Toast.show({
+          type: 'error',
+          text1: 'Game Already Added',
+          text2: 'This game is already in your list.',
+          position: 'bottom',
+        });
+        return;
+      }
+      
+      // Jogo estava deletado - reativar com proteção anti-downgrade
+      // Impede downgrade: usar o maior nível entre o atual do banco e o informado pelo usuário
+      const finalLevel = Math.max(existing.game_level, initialLevel);
+      
+      // Mostra aviso se houve ajuste de nível
+      let warningMessage = 'Game was restored to your list.';
+      if (finalLevel > initialLevel) {
+        warningMessage = `Level adjusted from ${initialLevel} to ${finalLevel} to prevent XP exploit.`;
+      }
+      
       // Só reativa, não dá recompensa, mas precisa atualizar o Zustand/local state
       const { error: updateError } = await supabase
         .from('user_games')
-        .update({ is_deleted: false, game_level: initialLevel, status: statusMap[status] })
+        .update({ 
+          is_deleted: false, 
+          game_level: finalLevel, 
+          status: statusMap[status] 
+        })
         .eq('user_id', user.id)
         .eq('game_id', gameId);
+        
       if (updateError) {
         Toast.show({
           type: 'error',
@@ -260,24 +291,27 @@ export function useHomeLogic() {
         });
         return;
       }
+      
       // Buscar nome/imagem do jogo para atualizar o Zustand
       const { data: gameData } = await supabase
         .from('games')
         .select('name, thumbnail')
         .eq('id', gameId)
         .single();
+        
       addGame({
         id: gameId,
         name: gameData?.name || '',
         image: gameData?.thumbnail || '',
-        level: initialLevel,
+        level: finalLevel,
         status,
         addedDate: new Date(),
       });
+      
       Toast.show({
         type: 'success',
         text1: 'Game Restored',
-        text2: 'Game was restored to your list.',
+        text2: warningMessage,
         position: 'bottom',
       });
       return;
