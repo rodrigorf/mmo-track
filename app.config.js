@@ -51,8 +51,8 @@ export default {
       eas: {
         projectId: "3e1c6439-662f-491d-835c-77233eba7f4a"
       },
-      SUPABASE_URL: 'https://xkhqfnyaoaodtxjpolsy.supabase.co',
-      SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhraHFmbnlhb2FvZHR4anBvbHN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMxNDE4MTQsImV4cCI6MjA2ODcxNzgxNH0.Cc25jfH56A-tWTfuivN5NTXXezidHuarH3JOnmbU93Y',
+      // Environment variables are automatically loaded by Expo
+      // No need to manually reference them here anymore
     },
   },
 };

@@ -6,17 +6,29 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "from-eas-secret",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "from-eas-secret"
+      }
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "from-eas-secret",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "from-eas-secret"
       }
     },
     "production": {
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "from-eas-secret",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "from-eas-secret"
       }
     }
   },
