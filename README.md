@@ -74,7 +74,11 @@ eas build:configure
 # IMPORTANTE: Configurar credenciais como secrets antes do build
 eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value sua_url_supabase
 eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value sua_chave_supabase
+
+eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://[hash].supabase.co --visibility sensitive --environment preview
+eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "[sypa_credentials]" --visibility sensitive --environment preview
 ```
+
 
 ### 3. **Gerar APK para Testes**
 ```bash
