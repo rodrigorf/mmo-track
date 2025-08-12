@@ -4,13 +4,12 @@ import { supabase } from '@/supabase/supabase';
 import { useRouter } from 'expo-router';
 import { Stack, SplashScreen as ExpoSplashScreen } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import CustomSplashScreen from '@/components/SplashScreen'; // Renamed to avoid conflict
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { CustomToast } from '@/components/CustomToast'
 import React from 'react';
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
+// Prevent auto-hide initially
 ExpoSplashScreen.preventAutoHideAsync();
 import * as Sentry from '@sentry/react-native';
 
@@ -27,90 +26,84 @@ Sentry.init({
 
 
 export default Sentry.wrap(function RootLayout() {
-  console.log('RootLayout rendered');
   const [appIsReady, setAppIsReady] = useState(false);
-  const [showSplash, setShowSplash] = useState(true);
   const router = useRouter();
-  const { setUser, user } = useUserStore();
+  const { setUser } = useUserStore();
 
-  // Redireciona para login se não houver usuário autenticado
-  useEffect(() => {
-    console.log('🔍 Layout effect - appIsReady:', appIsReady, 'showSplash:', showSplash, 'user:', user);
-    if (appIsReady && !showSplash && (!user || !user.id)) {
-      console.log('🚀 Redirecionando para login...');
-      // Estratégia simples que funciona em web e mobile
-      setTimeout(() => {
-        router.replace('/');
-        console.log('✅ Replace executado');
-      }, 100);
-    }
-  }, [appIsReady, showSplash, user, router]);
-
-  // Restaura sessão do usuário ao abrir o app
+  // Inicialização do app - executa apenas uma vez
   useEffect(() => {
     let isMounted = true;
-    let timeoutId: NodeJS.Timeout | null = null;
-    // Mostra a splash por 2.5s SEMPRE
-    timeoutId = setTimeout(() => {
-      if (isMounted) {
-        setAppIsReady(true);
-        setShowSplash(false);
-        ExpoSplashScreen.hideAsync();
-        // Após liberar splash, checa sessão e redireciona
-        setTimeout(async () => {
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-              const { data: userData } = await supabase
-                .from('users')
-                .select('*')
-                .eq('id', session.user.id)
+    
+    const initializeApp = async () => {
+      try {
+        console.log('🚀 Inicializando app...');
+        
+        // Esconde splash screen nativo
+        await ExpoSplashScreen.hideAsync();
+        
+        // Verifica se há sessão ativa
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && isMounted) {
+          console.log('✅ Usuário logado encontrado, carregando dados...');
+          
+          const { data: userData } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          
+          if (userData && isMounted) {
+            let avatarUrl = null;
+            const { data: activeAvatar } = await supabase
+              .from('user_avatars')
+              .select('avatar_id')
+              .eq('user_id', session.user.id)
+              .eq('is_active', true)
+              .single();
+            
+            if (activeAvatar && activeAvatar.avatar_id) {
+              const { data: avatarData } = await supabase
+                .from('avatars')
+                .select('url')
+                .eq('id', activeAvatar.avatar_id)
                 .single();
-              if (userData) {
-                let avatarUrl = null;
-                const { data: activeAvatar } = await supabase
-                  .from('user_avatars')
-                  .select('avatar_id')
-                  .eq('user_id', session.user.id)
-                  .eq('is_active', true)
-                  .single();
-                if (activeAvatar && activeAvatar.avatar_id) {
-                  const { data: avatarData } = await supabase
-                    .from('avatars')
-                    .select('url')
-                    .eq('id', activeAvatar.avatar_id)
-                    .single();
-                  if (avatarData && avatarData.url) {
-                    avatarUrl = avatarData.url;
-                  }
-                }
-                setUser({ ...userData, avatar_url: avatarUrl });
-                if (router && router.replace) {
-                  router.replace('/home');
-                }
+              if (avatarData && avatarData.url) {
+                avatarUrl = avatarData.url;
               }
             }
-          } catch {}
-        }, 100);
+            
+            setUser({ ...userData, avatar_url: avatarUrl });
+            console.log('🏠 Redirecionando para home...');
+            router.replace('/home');
+          }
+        } else if (isMounted) {
+          console.log('🔑 Nenhuma sessão encontrada');
+          // NÃO faz redirecionamento, deixa o Expo Router gerenciar
+        }
+      } catch (error) {
+        console.log('❌ Erro durante inicialização:', error);
+        // NÃO faz redirecionamento em caso de erro
+      } finally {
+        if (isMounted) {
+          setAppIsReady(true);
+          console.log('✅ App inicializado');
+        }
       }
-    }, 2500);
+    };
+
+    initializeApp();
+
     return () => {
       isMounted = false;
-      if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [setUser, router]);
-
-
-
-  // O onSplashFinish agora só serve para animação, não controla mais o fluxo de sessão
-  const onSplashFinish = async () => {};
+  }, []); // Array vazio para executar apenas uma vez
 
   const onLayoutRootView = useCallback(() => {
-    // Não chame ExpoSplashScreen.hideAsync() aqui!
+    // Layout pronto
   }, [appIsReady]);
 
-  if (!appIsReady || showSplash) {
-    return <CustomSplashScreen onFinish={onSplashFinish} />;
+  if (!appIsReady) {
+    return null; // Não mostra nada durante inicialização
   }
 
   return (

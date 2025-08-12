@@ -27,6 +27,23 @@ export default function LoginScreen() {
   const EMAIL_MAX_LENGTH = 255;
   const PASSWORD_MAX_LENGTH = 72; // BCrypt limit usado pelo Supabase
 
+  // Verifica se já existe sessão ativa ao carregar a tela
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          console.log('👤 Usuário já logado detectado na tela de login, redirecionando...');
+          router.replace('/home');
+        }
+      } catch (error) {
+        console.log('Erro ao verificar sessão:', error);
+      }
+    };
+
+    checkSession();
+  }, [router]);
+
   // Handle deep links para OAuth
   useEffect(() => {
     const handleDeepLink = (url: string) => {
