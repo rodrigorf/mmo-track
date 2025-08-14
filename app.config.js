@@ -2,25 +2,20 @@ export default {
   expo: {
     name: "MMOTrack",
     slug: "mmo-track",
-    version: "1.0.3",
+    version: "1.0.4",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: "mmotrack",
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     owner: "rodrigoreisf",
-    splash: {
-      image: "./assets/images/icon.png",
-      resizeMode: "contain",
-      backgroundColor: "#667eea"
-    },
     ios: {
       supportsTablet: true,
       bundleIdentifier: "com.rodrigoreisf.mmotrack"
     },
     android: {
       package: "com.rodrigoreisf.mmotrack",
-      versionCode: 4,
+      versionCode: 5,
       permissions: [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",

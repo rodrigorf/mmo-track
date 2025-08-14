@@ -7,8 +7,10 @@ import { CustomToast } from '@/components/CustomToast'
 import AuthGuard from '@/components/AuthGuard';
 import React from 'react';
 
-// Prevent auto-hide initially
-ExpoSplashScreen.preventAutoHideAsync();
+// Hide splash screen immediately
+ExpoSplashScreen.hideAsync().catch(() => {
+  // Ignore errors if splash is already hidden
+});
 import * as Sentry from '@sentry/react-native';
 
 Sentry.init({
@@ -31,9 +33,6 @@ export default Sentry.wrap(function RootLayout() {
     const initializeApp = async () => {
       try {
         console.log('🚀 App inicializando...');
-        
-        // Esconde splash screen nativo
-        await ExpoSplashScreen.hideAsync();
         
         setAppIsReady(true);
         console.log('✅ App inicializado');
