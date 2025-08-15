@@ -2,7 +2,7 @@ export default {
   expo: {
     name: "MMOTrack",
     slug: "mmo-track",
-    version: "1.0.9",
+    version: "1.0.11",
     orientation: "portrait",
     icon: "./assets/images/icon.png",
     scheme: "mmotrack",
@@ -15,11 +15,11 @@ export default {
     },
     android: {
       package: "com.rodrigoreisf.mmotrack",
-      versionCode: 10,
+      versionCode: 12,
       splash: {
         image: "./assets/images/icon.png",
         backgroundColor: "#1a1a2e",
-        resizeMode: "contain"
+        resizeMode: "cover"
       },
       permissions: [
         "android.permission.INTERNET",
