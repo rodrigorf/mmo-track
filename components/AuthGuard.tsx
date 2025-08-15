@@ -15,138 +15,96 @@ const PUBLIC_ROUTES = [
   '/+not-found', // 404
 ];
 
+
 export default function AuthGuard({ children }: AuthGuardProps) {
   const { user, setUser, logout } = useUserStore();
   const router = useRouter();
   const pathname = usePathname();
   const [isLoading, setIsLoading] = useState(true);
-  const [isValidating, setIsValidating] = useState(false);
+  const [hasValidated, setHasValidated] = useState(false);
 
   // Verifica se a rota atual é pública
   const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
 
+  // Validação inicial da sessão - executa apenas uma vez
   useEffect(() => {
+    if (hasValidated) return;
+
     const validateSession = async () => {
       try {
-        setIsValidating(true);
         console.log('🔐 AuthGuard: Validando sessão para rota:', pathname);
 
-        // Verifica se há sessão ativa no Supabase
         const { data: { session }, error } = await supabase.auth.getSession();
-        
-        if (error) {
-          console.log('❌ AuthGuard: Erro ao verificar sessão:', error);
-          throw error;
-        }
+        if (error) throw error;
 
         if (session?.user) {
           console.log('✅ AuthGuard: Sessão válida encontrada');
-          
-          // Se não temos user no store, carrega os dados
           if (!user || user.id !== session.user.id) {
-            console.log('📥 AuthGuard: Carregando dados do usuário...');
-            
             const { data: userData } = await supabase
               .from('users')
               .select('*')
               .eq('id', session.user.id)
               .single();
-              
+            let avatarUrl = null;
             if (userData) {
-              // Carrega avatar ativo se existir
-              let avatarUrl = null;
               const { data: activeAvatar } = await supabase
                 .from('user_avatars')
                 .select('avatar_id')
                 .eq('user_id', session.user.id)
                 .eq('is_active', true)
                 .single();
-                
               if (activeAvatar?.avatar_id) {
                 const { data: avatarData } = await supabase
                   .from('avatars')
                   .select('url')
                   .eq('id', activeAvatar.avatar_id)
                   .single();
-                if (avatarData?.url) {
-                  avatarUrl = avatarData.url;
-                }
+                if (avatarData?.url) avatarUrl = avatarData.url;
               }
-              
               setUser({ ...userData, avatar_url: avatarUrl });
-              console.log('👤 AuthGuard: Dados do usuário carregados');
             }
           }
-          
-          // Se está numa rota pública mas tem sessão válida, redireciona para home
-          if (isPublicRoute && pathname !== '/+not-found') {
-            console.log('🏠 AuthGuard: Usuário logado em rota pública, redirecionando para home');
+          // Só redireciona se realmente não está na home
+          if (isPublicRoute && pathname !== '/+not-found' && pathname !== '/home') {
             router.replace('/home');
             return;
           }
         } else {
-          console.log('🚫 AuthGuard: Nenhuma sessão encontrada');
-          
-          // Limpa dados do usuário se não há sessão
-          if (user) {
-            console.log('🧹 AuthGuard: Limpando dados do usuário');
-            logout();
-          }
-          
-          // Se está numa rota protegida sem sessão, redireciona para login
+          if (user) logout();
           if (!isPublicRoute) {
-            console.log('🔒 AuthGuard: Rota protegida sem autenticação, redirecionando para login');
             router.replace('/');
             return;
           }
         }
-      } catch (error) {
-        console.log('❌ AuthGuard: Erro na validação:', error);
-        
-        // Em caso de erro, limpa dados e vai para login se necessário
-        if (user) {
-          logout();
-        }
-        
+  } catch {
+        if (user) logout();
         if (!isPublicRoute) {
           router.replace('/');
           return;
         }
       } finally {
-        setIsValidating(false);
         setIsLoading(false);
+        setHasValidated(true);
       }
     };
-
     validateSession();
-  }, [pathname, user, setUser, logout, router, isPublicRoute]);
+  }, []); // Executa apenas uma vez
 
-  // Listener para mudanças de auth state
+  // Listener para mudanças de auth state - executa apenas uma vez
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        console.log('🔄 AuthGuard: Auth state changed:', event);
-        
+      (event) => {
         if (event === 'SIGNED_OUT') {
-          console.log('👋 AuthGuard: Usuário fez logout');
           logout();
-          if (!isPublicRoute) {
-            router.replace('/');
-          }
-        } else if (event === 'SIGNED_IN' && session?.user) {
-          console.log('👋 AuthGuard: Usuário fez login');
-          // Os dados serão carregados pelo validateSession na próxima renderização
+          router.replace('/');
         }
       }
     );
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [logout, router, isPublicRoute]);
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Loading state
-  if (isLoading || isValidating) {
+  if (isLoading) {
     return (
       <View style={{ 
         flex: 1, 
