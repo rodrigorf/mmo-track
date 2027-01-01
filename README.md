@@ -97,7 +97,11 @@ eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value sua_ur
 eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value sua_chave_supabase
 # Opcional: envio de source maps ao Sentry
 eas secret:create --scope project --name SENTRY_AUTH_TOKEN --value seu_token_sentry
+
+eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://[hash].supabase.co --visibility sensitive --environment preview
+eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "[sypa_credentials]" --visibility sensitive --environment preview
 ```
+
 
 ### 3. **Gerar APK para Testes**
 ```bash

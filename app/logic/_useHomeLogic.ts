@@ -16,11 +16,46 @@ import {
   getLevelColor,
 } from './gameUtils';
 
+// Flag global para evitar múltiplas execuções do daily reward
+let globalHasCheckedDailyReward = false;
+
+// Estado global para o modal de coin reward (para evitar reset por re-renderização)
+let globalShowCoinReward = false;
+let globalCoinRewardData = { amount: 5, reason: 'logging in today', title: 'Daily Reward!' };
+const globalCoinRewardListeners: Array<(value: boolean) => void> = [];
+
+// Cache global para preservar valores de XP e coins do reward
+let globalRewardCache = {
+  xpGained: 0,
+  coinsGained: 0,
+  originalXP: 0,
+  originalCoins: 0,
+  hasAppliedReward: false,
+};
+
+// Função para resetar o flag (útil no logout)
+export const resetDailyRewardFlag = () => {
+  globalHasCheckedDailyReward = false;
+  globalShowCoinReward = false;
+  globalRewardCache = {
+    xpGained: 0,
+    coinsGained: 0,
+    originalXP: 0,
+    originalCoins: 0,
+    hasAppliedReward: false,
+  };
+  console.log('🔄 Flag de daily reward e cache resetados');
+};
+
 export function useHomeLogic() {
+
+  console.log('🏠 useHomeLogic hook iniciando/re-executando');
 
   const router = useRouter();
   const { user, addXP, addCoins, logout } = useUserStore();
   const { userGames, setUserGames, updateGameLevel, removeGame, addGame } = useGameStore();
+  
+  console.log('🏠 user.id:', user?.id, 'user.level:', user?.level, 'user.total_coins:', user?.total_coins);
 
   // UI States
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -29,12 +64,28 @@ export function useHomeLogic() {
   const [editLevel, setEditLevel] = useState('');
   const [editStatus, setEditStatus] = useState<keyof typeof statusMap>('Currently Playing');
   const [levelUpAnimations, setLevelUpAnimations] = useState<{ [key: number]: Animated.Value }>({});
-  const [showCoinReward, setShowCoinReward] = useState(false);
-  const [coinRewardData, setCoinRewardData] = useState<{
-    amount: number;
-    reason: string;
-    title: string;
-  }>({ amount: coinRewards.dailyLogin, reason: 'logging in today', title: 'Daily Reward!' });
+  const [showCoinReward, setShowCoinRewardLocal] = useState(() => {
+    console.log('🪙 useState showCoinReward inicializando com:', globalShowCoinReward);
+    return globalShowCoinReward;
+  });
+  
+  // Wrapper com log para debug que atualiza tanto local quanto global
+  const setShowCoinReward = (value: boolean) => {
+    console.log('🪙 setShowCoinReward called with:', value);
+    console.log('🪙 Stack trace:', new Error().stack);
+    globalShowCoinReward = value;
+    setShowCoinRewardLocal(value);
+    // Notifica outros listeners se necessário
+    globalCoinRewardListeners.forEach(listener => listener(value));
+  };
+  
+  const [coinRewardData, setCoinRewardDataLocal] = useState(() => globalCoinRewardData);
+  
+  // Wrapper para coinRewardData
+  const setCoinRewardData = (data: typeof globalCoinRewardData) => {
+    globalCoinRewardData = data;
+    setCoinRewardDataLocal(data);
+  };
   const [coinAnimation] = useState(new Animated.Value(0));
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
   const [levelUpData, setLevelUpData] = useState<{
@@ -44,7 +95,6 @@ export function useHomeLogic() {
   }>({ newLevel: 1, levelsGained: 1, coinsEarned: coinRewards.levelUpUser });
   const [levelUpAnimation] = useState(new Animated.Value(0));
   const [sparkleAnimation] = useState(new Animated.Value(0));
-  const hasCheckedDailyReward = useRef(false);
   const lastGamesRef = useRef<string>('');
 
   // Redirects if not logged in
@@ -60,6 +110,33 @@ export function useHomeLogic() {
     clearOldData();
   }, []);
 
+  // Debug: monitora mudanças no showCoinReward
+  useEffect(() => {
+    console.log('🪙 showCoinReward changed to:', showCoinReward);
+  }, [showCoinReward]);
+
+  // Verificação para preservar valores do reward em caso de re-execução
+  useEffect(() => {
+    if (globalRewardCache.hasAppliedReward && user?.id) {
+      const currentCoins = user.total_coins || 0;
+      const expectedCoins = globalRewardCache.originalCoins + globalRewardCache.coinsGained;
+      
+      console.log('💰 Verificando preservação do reward:');
+      console.log('💰 Coins atuais:', currentCoins, 'Esperados:', expectedCoins);
+      console.log('💰 Original:', globalRewardCache.originalCoins, 'Ganho:', globalRewardCache.coinsGained);
+      
+      // Se os coins estão abaixo do esperado, significa que houve um "refresh" que apagou os valores
+      if (currentCoins < expectedCoins) {
+        console.log('⚠️ DETECTADO: Valores do reward foram apagados! Restaurando...');
+        addCoins(globalRewardCache.coinsGained);
+        addXP(globalRewardCache.xpGained);
+        console.log('✅ Valores do reward restaurados');
+      } else {
+        console.log('✅ Valores do reward preservados corretamente');
+      }
+    }
+  }, [user?.total_coins, user?.level]);
+
   // Inicializa animações para cada game
   useEffect(() => {
     const animations: { [key: number]: Animated.Value } = {};
@@ -71,8 +148,13 @@ export function useHomeLogic() {
 
   // Busca games do usuário no Supabase
   useEffect(() => {
+    console.log('🎮 fetchUserGames useEffect executando - user?.id:', user?.id);
     async function fetchUserGames() {
-      if (!user?.id) return;
+      if (!user?.id) {
+        console.log('🎮 fetchUserGames - sem user.id, saindo');
+        return;
+      }
+      console.log('🎮 fetchUserGames - fazendo query no Supabase');
       const { data, error } = await supabase
         .from('user_games')
         .select(`*, game:games (id, name, thumbnail)`)
@@ -80,7 +162,7 @@ export function useHomeLogic() {
         .eq('is_deleted', false);
 
       if (error) {
-        console.log('Erro ao buscar jogos do usuário:', error);
+        console.log('❌ Erro ao buscar jogos do usuário:', error);
         return;
       }
 
@@ -94,9 +176,13 @@ export function useHomeLogic() {
       }));
 
       const gamesString = JSON.stringify(games);
+      console.log('🎮 fetchUserGames - games encontrados:', games.length);
       if (lastGamesRef.current !== gamesString) {
+        console.log('🎮 fetchUserGames - atualizando setUserGames pois dados mudaram');
         lastGamesRef.current = gamesString;
         setUserGames(games);
+      } else {
+        console.log('🎮 fetchUserGames - dados não mudaram, não atualizando');
       }
     }
     fetchUserGames();
@@ -507,8 +593,16 @@ export function useHomeLogic() {
   useEffect(() => {
     // Daily reward usando campo customizado 'last_login_at'
     async function checkFirstAccessToday() {
-      if (!user?.id || hasCheckedDailyReward.current) return;
-      hasCheckedDailyReward.current = true;
+      console.log('🔍 checkFirstAccessToday - Iniciando verificação');
+      console.log('🔍 user?.id:', user?.id);
+      console.log('🔍 globalHasCheckedDailyReward:', globalHasCheckedDailyReward);
+      
+      if (!user?.id || globalHasCheckedDailyReward) {
+        console.log('🔍 Saindo early - sem user ou já checado');
+        return;
+      }
+      globalHasCheckedDailyReward = true;
+      console.log('🔍 Definindo globalHasCheckedDailyReward como true');
 
       // Busca o campo customizado do usuário
       const { data, error } = await supabase
@@ -517,23 +611,43 @@ export function useHomeLogic() {
         .eq('id', user.id)
         .single();
       if (error) {
-        console.log('Error last_login_at:', error);
+        console.log('❌ Error last_login_at:', error);
         return;
       }
+      
       const lastRewardAt = data?.last_login_at;
+      console.log('🔍 lastRewardAt from DB:', lastRewardAt);
+      
       const today = new Date();
+      console.log('🔍 today:', today.toISOString());
+      
       let isSameDay = false;
       if (lastRewardAt) {
         const lastRewardDate = new Date(lastRewardAt);
+        console.log('🔍 lastRewardDate:', lastRewardDate.toISOString());
         isSameDay =
           lastRewardDate.getDate() === today.getDate() &&
           lastRewardDate.getMonth() === today.getMonth() &&
           lastRewardDate.getFullYear() === today.getFullYear();
       }
+      console.log('🔍 isSameDay:', isSameDay);
 
       if (!isSameDay) {
+        console.log('🎁 Aplicando daily reward!');
+        
+        // Salva os valores originais antes de aplicar o reward
+        globalRewardCache.originalXP = user.level || 1;
+        globalRewardCache.originalCoins = user.total_coins || 0;
+        globalRewardCache.xpGained = xpRewards.DAILY_LOGIN;
+        globalRewardCache.coinsGained = coinRewards.dailyLogin;
+        
+        console.log('💰 Cache do reward:', globalRewardCache);
+        
         addXP(xpRewards.DAILY_LOGIN);
         addCoins(coinRewards.dailyLogin);
+        globalRewardCache.hasAppliedReward = true;
+        console.log('🎁 XP e Coins adicionados no Zustand');
+        
         await supabase
           .from('users')
           .update({
@@ -541,14 +655,17 @@ export function useHomeLogic() {
             last_login_at: today.toISOString(),
           })
           .eq('id', user.id);
+        console.log('🎁 Database atualizado');
 
         setCoinRewardData({
           amount: coinRewards.dailyLogin,
           reason: 'first access of the day',
           title: 'Daily Reward!',
         });
+        console.log('🎁 coinRewardData configurado');
 
         setTimeout(() => {
+          console.log('🪙 Mostrando modal de daily reward');
           setShowCoinReward(true);
           Animated.sequence([
             Animated.timing(coinAnimation, {
@@ -563,6 +680,8 @@ export function useHomeLogic() {
             }),
           ]).start();
         }, 1000);
+      } else {
+        console.log('🔍 Same day - não aplicando reward');
       }
     }
 
@@ -607,62 +726,6 @@ export function useHomeLogic() {
       ).start();
     }, 500);
   };
-
-  // Check daily reward and first access
-  useEffect(() => {
-    async function checkFirstAccessToday() {
-      if (!user?.id || hasCheckedDailyReward.current) return;
-      hasCheckedDailyReward.current = true;
-
-      const { data, error } = await supabase.auth.getUser();
-      if (error) {
-        console.log('Erro ao buscar usuário autenticado:', error);
-        return;
-      }
-      const lastSignInAt = data.user?.last_sign_in_at;
-      if (!lastSignInAt) return;
-
-      const lastLoginDate = new Date(lastSignInAt);
-      const today = new Date();
-      const isSameDay =
-        lastLoginDate.getDate() === today.getDate() &&
-        lastLoginDate.getMonth() === today.getMonth() &&
-        lastLoginDate.getFullYear() === today.getFullYear();
-
-      if (!isSameDay) {
-        addXP(xpRewards.DAILY_LOGIN);
-        addCoins(coinRewards.dailyLogin);
-        await supabase
-          .from('users')
-          .update({ total_coins: (user.total_coins || 0) + coinRewards.dailyLogin })
-          .eq('id', user.id);
-
-        setCoinRewardData({
-          amount: coinRewards.dailyLogin,
-          reason: 'first access of the day',
-          title: 'Daily Reward!',
-        });
-
-        setTimeout(() => {
-          setShowCoinReward(true);
-          Animated.sequence([
-            Animated.timing(coinAnimation, {
-              toValue: 1,
-              duration: 600,
-              useNativeDriver: false,
-            }),
-            Animated.timing(coinAnimation, {
-              toValue: 0,
-              duration: 400,
-              useNativeDriver: false,
-            }),
-          ]).start();
-        }, 1000);
-      }
-    }
-
-    checkFirstAccessToday();
-  }, [user?.id]);
 
   const handleAvatarPress = () => {
     router.push('/edit-profile');

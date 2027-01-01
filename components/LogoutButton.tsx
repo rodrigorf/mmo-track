@@ -16,6 +16,7 @@ export function LogoutButton() {
 
   const handleLogout = async () => {
     console.log('🔴 Iniciando logout...');
+    console.log('🔴 Stack trace do logout:', new Error().stack);
     
     try {
       await supabase.auth.signOut();

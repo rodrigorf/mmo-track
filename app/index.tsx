@@ -310,7 +310,7 @@ export default function LoginScreen() {
                 disabled={loading}
               >
                 <Text style={styles.loginButtonText}>
-                  {loading ? 'Entrando...' : 'Login'}
+                  {loading ? 'Logging in...' : 'Login'}
                 </Text>
               </TouchableOpacity>
 

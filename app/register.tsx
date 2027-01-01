@@ -116,42 +116,63 @@ export default function RegisterScreen() {
       return;
     }
 
-    // 2. Insere os dados do usuário na tabela public.users
-    // Agora o id da tabela users será igual ao auth.uid()
-    const { error: insertError } = await supabase
+    // 2. Verifica se o usuário já existe na tabela users
+    const { data: existingUser } = await supabase
       .from('users')
-      .insert([
-        {
-          id: userId, // id igual ao auth.uid()
+      .select('id')
+      .eq('id', userId)
+      .single();
+
+    // 3. Insere ou atualiza os dados do usuário na tabela public.users
+    const userData = {
+      id: userId, // id igual ao auth.uid()
+      email: userEmail,
+      tag: userTag,
+      country_code: selectedCountry?.countrycode || 'US',
+      level: 1,
+      total_xp: 0,
+      total_coins: 0,
+      total_gems: 0,
+      is_admin: false,
+      is_active: true,
+    };
+
+    let upsertError;
+    if (existingUser) {
+      // Usuário já existe, apenas atualiza dados essenciais
+      const { error } = await supabase
+        .from('users')
+        .update({
           email: userEmail,
           tag: userTag,
-          country_code: selectedCountry?.countrycode || 'US', // Default to US if no country selected
-          level: 1,
-          total_xp: 0,
-          total_coins: 0,
-          total_gems: 0,
-          is_admin: false,
-          is_active: true,
-        },
-      ]);
+          country_code: selectedCountry?.countrycode || 'US',
+          is_active: true, // Reativa se estava inativo
+        })
+        .eq('id', userId);
+      upsertError = error;
+    } else {
+      // Usuário novo, insere todos os dados
+      const { error } = await supabase
+        .from('users')
+        .insert([userData]);
+      upsertError = error;
+    }
 
-    if (insertError) {
-      // Se houver um erro na inserção na tabela 'users',
-      // é um cenário mais complexo, pois o usuário já foi criado no auth.
-      // Idealmente, você deveria deletar o usuário do auth aqui ou ter um webhook.
-      // Por simplicidade, vamos apenas alertar o erro.
+    if (upsertError) {
       Alert.alert('Database Error', 'Could not save user profile. Please contact support.');
-      console.error('Error inserting user into public.users:', insertError);
+      console.error('Error saving user into public.users:', upsertError);
       return;
     }
 
     // 3. Atualiza o estado local do usuário
     setUser({
+      id: userId,
       tag: userTag,
       level: 1,
       total_xp: 0,
       total_coins: 0,
       lastLoginDate: null,
+      country_code: selectedCountry?.countrycode || 'US',
     });
     
     Toast.show({
@@ -161,8 +182,8 @@ export default function RegisterScreen() {
       position: 'bottom',
     });
     setTimeout(() => {
-      router.replace('/');
-    }, 3000);
+      router.replace('/home');
+    }, 2000);
   };
 
   React.useEffect(() => {
