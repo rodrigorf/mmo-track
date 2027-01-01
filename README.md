@@ -33,20 +33,18 @@ It allows users to register their games, levels, status, and achievements, as we
    npm install
    ```
 
-2. **Environment Setup** (REQUIRED):
-   ```bash
-   # Copy the environment template
-   cp .env .env.local
-   
-   # Edit .env.local with your actual Supabase credentials
-   # See ENV_SETUP.md for detailed instructions
-   ```
+2. **Create the database** in your own [Supabase](https://supabase.com) project. See [Database setup](#database-setup).
 
-3. Configure your Supabase variables in `.env.local`:
+3. **Set the environment variables** (required):
+   ```bash
+   cp .env.example .env.local
+   ```
+   Then edit `.env.local` with the URL and anon key of your Supabase project:
    ```bash
    EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
    EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
    ```
+   Never use the `service_role` key here: every `EXPO_PUBLIC_` variable is embedded in the app.
 
 4. Start the project:
    ```bash
@@ -54,6 +52,29 @@ It allows users to register their games, levels, status, and achievements, as we
    ```
 
 **Important:** Never commit your `.env.local` file. It contains sensitive credentials and is already ignored by git.
+
+### Using your own accounts
+
+If you fork this project, replace these values with your own:
+
+- **EAS:** `owner` and `extra.eas.projectId` in `app.config.js`. Remove the existing `projectId` and run `eas init` to get a new one.
+- **App ID:** `android.package` and `ios.bundleIdentifier` in `app.config.js`.
+- **Sentry:** the `dsn` in `app/_layout.tsx`. Otherwise, your errors are sent to the original project.
+
+### Database setup
+
+`supabase/supabase_tables.sql` is a schema reference and **cannot be run as is**. In the Supabase SQL Editor:
+
+1. Create the base tables in this order, using the definitions in that file: `games`, `users` (without `avatar_id` and its foreign key), `user_games`. For `user_games.status`, replace `USER-DEFINED` with an enum type that accepts `Playing`, `AlreadyPlayed` and `WantToPlay`.
+2. Run the files in `database/migrations/` in filename order. They create `avatars` and `user_avatars` and update the other tables.
+3. Create the `countries` table, used by the ranking filter, and fill it with the countries you need:
+   ```sql
+   create table public.countries (
+     countrycode text primary key,
+     countryname text not null
+   );
+   ```
+4. **Enable Row Level Security on every table** and add policies for them. The migrations only do this for `avatars`. Without it, anyone with the anon key may be able to read or change user data.
 
 ## 📋 Passos para Gerar APK/AAB
 
@@ -65,7 +86,7 @@ eas login
 npm install --global eas-cli && 
 npx create-expo-app mmo-track && 
 cd mmo-track && 
-eas init --id 3e1c6439-662f-491d-835c-77233eba7f4a
+eas init
 
 ### 2. **Configurar o Projeto e Credenciais**
 ```bash
@@ -74,6 +95,8 @@ eas build:configure
 # IMPORTANTE: Configurar credenciais como secrets antes do build
 eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value sua_url_supabase
 eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value sua_chave_supabase
+# Opcional: envio de source maps ao Sentry
+eas secret:create --scope project --name SENTRY_AUTH_TOKEN --value seu_token_sentry
 ```
 
 ### 3. **Gerar APK para Testes**
@@ -123,6 +146,9 @@ npx eas submit --platform android
 
 - Table `users` — User data
 - Table `user_games` — Games registered by user
+- Table `games` — Game catalog
+- Table `avatars` — Available avatars
+- Table `user_avatars` — Avatars owned by each user
 - Table `countries` — Country list for filtering
 
 ## Contributing
