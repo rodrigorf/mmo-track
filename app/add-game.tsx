@@ -8,7 +8,7 @@ import {
   Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Feather } from '@expo/vector-icons';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useHomeLogic } from './logic/_useHomeLogic';
 import { statusOptions, statusMap } from '../config';
@@ -172,10 +172,16 @@ export default function AddGameScreen() {
                   style={addGameStyles.gameCard}
                   onPress={() => handleSelectGame(game)}
                 >
-                  <Image
-                    source={{ uri: game.thumbnail }}
-                    style={addGameStyles.gameImage}
-                  />
+                  {game.thumbnail ? (
+                    <Image
+                      source={{ uri: game.thumbnail }}
+                      style={addGameStyles.gameImage}
+                    />
+                  ) : (
+                    <View style={[addGameStyles.gameImage, addGameStyles.gameImagePlaceholder]}>
+                      <MaterialCommunityIcons name="sword-cross" size={32} color="#8b5cf6" />
+                    </View>
+                  )}
                   <View style={addGameStyles.gameInfo}>
                     <Text style={addGameStyles.gameName}>{game.name}</Text>
                     <Text style={addGameStyles.gameSubtext} numberOfLines={2}>

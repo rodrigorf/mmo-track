@@ -56,6 +56,11 @@ const addGameStyles = StyleSheet.create({
     borderRadius: 8,
     marginRight: 16,
   },
+  gameImagePlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ede9fe',
+  },
   gameInfo: {
     flex: 1,
   },

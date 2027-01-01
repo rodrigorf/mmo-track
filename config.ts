@@ -4,18 +4,6 @@ export const levelThresholds = [
   13000, 14800, 16700, 18700, 20800, 23000, 25300, 27700, 30200, 32800
 ];
 
-export const NEWS_FEED_URL = 'https://mmorpg.blog/feed';
-export const RSS_TO_JSON_API = 'https://api.rss2json.com/v1/api.json?rss_url=';
-export const BLOG_URL = 'https://mmorpg.blog';
-
-export const NEWS_CATEGORY_COLORS: Record<string, string> = {
-  GUIDE: '#10b981',
-  REVIEW: '#3b82f6',
-  NEWS: '#f59e0b',
-  TIPS: '#8b5cf6',
-  DEFAULT: '#8b5cf6',
-};
-
 export const statusOptions = [
   'Currently Playing',
   'Already Played',
@@ -42,10 +30,8 @@ export const xpRewards = {
   LEVEL_UP_GAME: 20,
   USER_LEVEL_UP: 0,
   WEEKLY_STREAK: 50,
-  BLOG_CLICK: 3,
 };
 
 export const dailyLimits = {
-  BLOG_CLICKS: 5,        // Máximo 3 cliques por dia
   GAME_LEVEL_UPS: 10,     // Máximo 10 level ups por jogo por dia
 };

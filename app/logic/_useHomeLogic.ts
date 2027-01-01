@@ -188,15 +188,6 @@ export function useHomeLogic() {
     fetchUserGames();
   }, [user?.id]);
 
-  // TODO
-  // const handleBlogClick = (title: string) => {
-  //   const levelUpInfo = addXP(10);
-  //   if (levelUpInfo.leveledUp) {
-  //     showLevelUpReward(levelUpInfo.levelsGained);
-  //   }
-  //   Alert.alert('XP Ganho!', `+10 XP por ler: ${title}`);
-  // };
-
   const handleGameClick = (gameIndex: number) => {
     const game = userGames[gameIndex];
     setSelectedGameIndex(gameIndex);
@@ -759,7 +750,6 @@ export function useHomeLogic() {
     sparkleAnimation,
 
     // Handlers
-    //handleBlogClick,
     handleGameClick,
     handleSaveGameEdit,
     handleRemoveGame,

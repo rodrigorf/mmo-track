@@ -7,6 +7,16 @@ It allows users to register their games, levels, status, and achievements, as we
 > [!NOTE]
 > The original Supabase backend is no longer active. The app runs with a local Supabase: see [How to run](#how-to-run).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="220" alt="Home screen with level progress, coins and the player's MMO list">
+  &nbsp;
+  <img src="docs/screenshots/ranking.jpg" width="220" alt="Global ranking with sorting and a country filter">
+  &nbsp;
+  <img src="docs/screenshots/avatars.jpg" width="220" alt="Avatar selection with free and premium avatars">
+</p>
+
 ## Features
 
 - User registration and login
@@ -31,44 +41,163 @@ It allows users to register their games, levels, status, and achievements, as we
 
 ## How to run
 
-You need [Node.js](https://nodejs.org) 22 and [Docker](https://www.docker.com) running. No Supabase account is required: the database, login and image storage run on your machine, with sample games and avatars.
+First, choose where the database will run:
+
+| | [Option A: local database](#option-a-local-database) | [Option B: hosted Supabase](#option-b-hosted-supabase) |
+|---|---|---|
+| Best for | Trying the app quickly | Running on a phone or sharing the data |
+| You need | [Node.js](https://nodejs.org) 22 and [Docker](https://www.docker.com) | [Node.js](https://nodejs.org) 22 and a [Supabase](https://supabase.com) account |
+| Database setup | Automatic | Manual, in the Supabase dashboard |
+
+For both options, start by downloading the project:
 
 ```bash
+git clone https://github.com/rodrigorf/mmo-track.git
+cd mmo-track
 npm install
-cp .env.example .env.local
-npm run db:start
-npm run web
 ```
 
-Open http://localhost:8081 and choose **Create Account**. Any email works, and no confirmation is sent.
+### Option A: local database
 
-The first `db:start` downloads about 4 GB of Docker images.
+The database, login and image storage run on your computer, with sample games and avatars.
+
+1. Open Docker and wait until it is running.
+2. Create your settings file. The values already work, so there is nothing to edit:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. Start the database. The first time, this downloads about 4 GB of Docker images:
+   ```bash
+   npm run db:start
+   ```
+4. Start the app:
+   ```bash
+   npm run web
+   ```
+5. Open http://localhost:8081 and choose **Create Account**. Any email works, and no confirmation is sent.
+
+When you finish, press `Ctrl+C` to stop the app and run `npm run db:stop` to stop the database.
 
 | Command | What it does |
 |---|---|
-| `npm run db:start` | Starts the local Supabase and, the first time, creates the database |
-| `npm run db:stop` | Stops it and keeps your data |
-| `npm run db:reset` | Deletes the local data and recreates the database |
+| `npm run db:start` | Starts the database and, the first time, creates the tables and sample data |
+| `npm run db:stop` | Stops the database and keeps your data |
+| `npm run db:reset` | **Deletes your local data** and recreates the database |
 
-Google login does not work locally. To run on a phone, use a hosted project: `127.0.0.1` only works on the same computer.
+Limits of this option: Google login does not work, and the app only opens on the same computer.
 
-### Using your own accounts
+### Option B: hosted Supabase
+
+1. Create a new, empty project at [supabase.com](https://supabase.com).
+2. Copy the **project URL** (`https://<your-project>.supabase.co`) and the **publishable key** (or the older `anon` key) from the project settings.
+3. Create the database. Open the **SQL Editor** and paste the contents of [`supabase/setup.sql`](supabase/setup.sql). Before running it, replace `http://127.0.0.1:54321` with your project URL.
+4. Upload the avatars. In **Storage**, open the `mmo-track` bucket, created by the previous step, and upload the files from [`supabase/avatars/`](supabase/avatars/) to its root, not to a folder.
+5. In the **Authentication** settings for the **Email** provider, turn off **Confirm email**. Otherwise, sign-up fails.
+6. Create your settings file:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Then replace both values in `.env.local`:
+   ```bash
+   EXPO_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=<your publishable key>
+   ```
+7. Start the app, open http://localhost:8081 and choose **Create Account**:
+   ```bash
+   npm run web
+   ```
+
+> [!WARNING]
+> Never put the secret or `service_role` key in `.env.local`. Every `EXPO_PUBLIC_` value is embedded in the app, where anyone can read it.
+
+### If something goes wrong
+
+- **`db:start` fails:** check that Docker is running and that ports 54321 and 54322 are free.
+- **Sign-up or login fails:** check the values in `.env.local`, then restart the app. Changes to this file only apply after a restart.
+- **Avatars do not appear (option B):** check that the images are in the root of the bucket and that you replaced the URL in step 3.
+
+## Architecture
+
+The app has no backend server of its own: it talks directly to Supabase using the public anon key. The Row Level Security rules in `setup.sql` protect the data: users can only change their own.
+
+```mermaid
+flowchart LR
+    APP["MMOTrack app<br/>Expo / React Native"]
+
+    subgraph SUPA["Supabase (local or hosted)"]
+        AUTH["Auth<br/>login"]
+        DB[("Postgres<br/>players, games, ranking")]
+        STORAGE[("Storage<br/>avatar images")]
+    end
+
+    SENTRY["Sentry<br/>error reports"]
+
+    APP --> AUTH
+    APP --> DB
+    APP --> STORAGE
+    APP --> SENTRY
+```
+
+### Data model
+
+```mermaid
+erDiagram
+    users ||--o{ user_games : tracks
+    games ||--o{ user_games : "is tracked in"
+    users ||--o{ user_avatars : owns
+    avatars ||--o{ user_avatars : "is owned in"
+    countries |o..o{ users : "country_code (no foreign key)"
+
+    users {
+        uuid id PK "same id as the Supabase Auth user"
+        text tag UK
+        text email "always empty, kept in Auth"
+        int level
+        int total_xp
+        int total_coins
+        text country_code
+    }
+    games {
+        uuid id PK
+        text name UK
+        int level_max
+    }
+    user_games {
+        uuid user_id PK, FK
+        uuid game_id PK, FK
+        int game_level
+        enum status
+        bool is_deleted "soft delete"
+    }
+    avatars {
+        uuid id PK
+        text url
+        bool is_premium
+        int coin_price
+    }
+    user_avatars {
+        uuid user_id PK, FK
+        uuid avatar_id PK, FK
+        bool is_active "one active per user"
+    }
+    countries {
+        text countrycode
+        text countryname
+    }
+```
+
+### Good to know
+
+- `components/AuthGuard.tsx` exists but is **not active**: its import is commented out in `app/_layout.tsx`.
+- XP, coins and daily limits are calculated in the app, not on the server, so a modified client could change them.
+
+## Using your own accounts
 
 If you fork this project, replace these values with your own:
 
 - **EAS:** `owner` and `extra.eas.projectId` in `app.config.js`. Remove the existing `projectId` and run `eas init` to get a new one.
 - **App ID:** `android.package` and `ios.bundleIdentifier` in `app.config.js`.
 - **Sentry:** the `dsn` in `app/_layout.tsx`. Otherwise, your errors are sent to the original project.
-
-### Using a hosted Supabase project
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. In `supabase/setup.sql`, replace `http://127.0.0.1:54321` with your project URL. Then run the whole file in the SQL Editor.
-3. In **Storage**, upload the files in `supabase/avatars/` to the root of the `mmo-track` bucket.
-4. In **Authentication**, turn off **Confirm email**. Otherwise, sign-up fails.
-5. Put your project URL and its publishable (anon) key in `.env.local`. Never use the secret or `service_role` key: every `EXPO_PUBLIC_` variable is embedded in the app.
-
-`setup.sql` also creates the Row Level Security policies: users can only change their own data.
 
 ## 📋 Passos para Gerar APK/AAB
 
@@ -131,110 +260,6 @@ npx eas submit --platform android
   npm run test -- --coverage
   ```
   The coverage report will be available in the `coverage/` folder. Open `coverage/lcov-report/index.html` in your browser for a visual report.
-
-## Architecture
-
-The app has no backend server of its own: it talks directly to Supabase using the public anon key. This is why Row Level Security matters.
-
-```mermaid
-flowchart TB
-    subgraph APP["MMOTrack app (Expo / React Native)"]
-        SCREENS["Screens<br/>app/*.tsx (Expo Router)"]
-        LOGIC["Game rules: XP, coins, levels<br/>app/logic/"]
-        STORES["In-memory state (Zustand)<br/>store/userStore, store/gameStore"]
-        LIMITS["Daily limits<br/>utils/dailyLimits.ts"]
-        CONFIG["Rewards, level thresholds, URLs<br/>config.ts"]
-        CLIENT["Supabase client<br/>supabase/supabase.ts"]
-        LOCAL[("AsyncStorage<br/>on the device")]
-    end
-
-    subgraph SUPA["Supabase"]
-        AUTH["Auth<br/>email/password and Google"]
-        DB[("Postgres")]
-        IMPORT["Game import function<br/>supabase/functions/"]
-    end
-
-    ENV[".env.local or EAS secrets"]
-    RSS["rss2json.com"]
-    BLOG["mmorpg.blog"]
-    SENTRY["Sentry"]
-
-    SCREENS --> LOGIC
-    SCREENS --> STORES
-    SCREENS --> LIMITS
-    SCREENS --> CLIENT
-    LOGIC --> STORES
-    LOGIC --> LIMITS
-    LOGIC --> CLIENT
-    LOGIC --> CONFIG
-    STORES --> CONFIG
-    LIMITS --> CONFIG
-    LIMITS --> LOCAL
-
-    ENV -. "URL and anon key" .-> CLIENT
-    CLIENT --> AUTH
-    CLIENT --> DB
-
-    SCREENS -- "news feed" --> RSS
-    RSS --> BLOG
-    IMPORT -- "reads game list" --> BLOG
-    IMPORT -- "upserts games (service_role key)" --> DB
-    APP -. "errors" .-> SENTRY
-```
-
-### Data model
-
-```mermaid
-erDiagram
-    users ||--o{ user_games : tracks
-    games ||--o{ user_games : "is tracked in"
-    users ||--o{ user_avatars : owns
-    avatars ||--o{ user_avatars : "is owned in"
-    countries |o..o{ users : "country_code (no foreign key)"
-
-    users {
-        uuid id PK "same id as the Supabase Auth user"
-        text tag UK
-        text email UK
-        int level
-        int total_xp
-        int total_coins
-        text country_code
-    }
-    games {
-        uuid id PK
-        text name UK
-        int level_max
-    }
-    user_games {
-        uuid user_id PK, FK
-        uuid game_id PK, FK
-        int game_level
-        enum status
-        bool is_deleted "soft delete"
-    }
-    avatars {
-        uuid id PK
-        text url
-        bool is_premium
-        int coin_price
-    }
-    user_avatars {
-        uuid user_id PK, FK
-        uuid avatar_id PK, FK
-        bool is_active "one active per user"
-    }
-    countries {
-        text countrycode
-        text countryname
-    }
-```
-
-### Good to know
-
-- `components/AuthGuard.tsx` exists but is **not active**: its import is commented out in `app/_layout.tsx`.
-- XP, coins and daily limits are calculated in the app, not on the server, so a modified client could change them.
-- The game import function is not called by the app. Deploy and run it separately to fill the `games` table.
 
 ## Main Structure
 

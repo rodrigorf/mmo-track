@@ -36,7 +36,6 @@ function RootLayout() {
         <Stack.Screen name="index" />
         <Stack.Screen name="home" />
         <Stack.Screen name="add-game" />
-        <Stack.Screen name="news" />
         <Stack.Screen name="ranking" />
         <Stack.Screen name="achievements" />
         <Stack.Screen name="register" />

@@ -9,7 +9,6 @@ export default function MainLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="home" />
         <Stack.Screen name="add-game" />
-        <Stack.Screen name="news" />
         <Stack.Screen name="ranking" />
         <Stack.Screen name="achievements" />
       </Stack>
