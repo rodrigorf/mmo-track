@@ -11,13 +11,14 @@ import {
   Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useUserStore } from '@/store/userStore';
 import { supabase } from '@/supabase/supabase';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { setUser } = useUserStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,68 +81,74 @@ export default function LoginScreen() {
 
     // Listener para login social: cria usuário em public.users se não existir e faz login automático
   useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN' && session?.user) {
-        // Verifica se já existe na public.users
-        const { data: userData } = await supabase
-          .from('users')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-        if (!userData) {
-          // Cria usuário na public.users
-          const { error: insertError } = await supabase
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      // O setTimeout evita um deadlock: chamar o Supabase dentro deste callback
+      // trava o cliente quando já existe uma sessão salva.
+      setTimeout(async () => {
+        // No cadastro, esta tela continua montada por trás: lá quem cria o perfil é o register.
+        if (!navigation.isFocused()) return;
+        if (event === 'SIGNED_IN' && session?.user) {
+          // Verifica se já existe na public.users
+          const { data: userData } = await supabase
             .from('users')
-            .insert({
-              id: session.user.id,
-              email: session.user.email,
-              tag: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-            });
-          if (insertError) {
-            Toast.show({
-              type: 'error',
-              text1: 'Erro',
-              text2: 'Falha ao criar usuário.',
-              position: 'top',
-            });
-            return;
-          }
-        }
-        // Busca dados completos do usuário
-        const { data: userDataFinal } = await supabase
-          .from('users')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-        // Busca avatar ativo
-        let avatarUrl = null;
-        const { data: activeAvatar } = await supabase
-          .from('user_avatars')
-          .select('avatar_id')
-          .eq('user_id', session.user.id)
-          .eq('is_active', true)
-          .single();
-        if (activeAvatar && activeAvatar.avatar_id) {
-          const { data: avatarData } = await supabase
-            .from('avatars')
-            .select('url')
-            .eq('id', activeAvatar.avatar_id)
+            .select('*')
+            .eq('id', session.user.id)
             .single();
-          if (avatarData && avatarData.url) {
-            avatarUrl = avatarData.url;
+          if (!userData) {
+            // Cria usuário na public.users
+            const { error: insertError } = await supabase
+              .from('users')
+              .insert({
+                id: session.user.id,
+                email: session.user.email,
+                tag: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
+              });
+            if (insertError) {
+              Toast.show({
+                type: 'error',
+                text1: 'Erro',
+                text2: 'Falha ao criar usuário.',
+                position: 'top',
+              });
+              return;
+            }
           }
+          // Busca dados completos do usuário
+          const { data: userDataFinal } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          // Busca avatar ativo
+          let avatarUrl = null;
+          const { data: activeAvatar } = await supabase
+            .from('user_avatars')
+            .select('avatar_id')
+            .eq('user_id', session.user.id)
+            .eq('is_active', true)
+            .single();
+          if (activeAvatar && activeAvatar.avatar_id) {
+            const { data: avatarData } = await supabase
+              .from('avatars')
+              .select('url')
+              .eq('id', activeAvatar.avatar_id)
+              .single();
+            if (avatarData && avatarData.url) {
+              avatarUrl = avatarData.url;
+            }
+          }
+          setUser({
+            ...userDataFinal,
+            avatar_url: avatarUrl,
+          });
+          router.replace('/home');
         }
-        setUser({
-          ...userDataFinal,
-          avatar_url: avatarUrl,
-        });
-        router.replace('/home');
-      }
+      }, 0);
     });
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, [setUser, router]);
+  }, [setUser, router, navigation]);
 
   const handleLogin = async () => {
     setLoading(true);

@@ -5,7 +5,7 @@ MMOTrack is a React Native app for tracking and ranking MMORPG players.
 It allows users to register their games, levels, status, and achievements, as well as view a global ranking with country filters and sorting by level or number of games.
 
 > [!NOTE]
-> The original Supabase backend is no longer active. To run the app, create your own Supabase project by following [Database setup](#database-setup).
+> The original Supabase backend is no longer active. The app runs with a local Supabase: see [How to run](#how-to-run).
 
 ## Features
 
@@ -31,30 +31,26 @@ It allows users to register their games, levels, status, and achievements, as we
 
 ## How to run
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+You need [Node.js](https://nodejs.org) 22 and [Docker](https://www.docker.com) running. No Supabase account is required: the database, login and image storage run on your machine, with sample games and avatars.
 
-2. **Create the database** in your own [Supabase](https://supabase.com) project. See [Database setup](#database-setup).
+```bash
+npm install
+cp .env.example .env.local
+npm run db:start
+npm run web
+```
 
-3. **Set the environment variables** (required):
-   ```bash
-   cp .env.example .env.local
-   ```
-   Then edit `.env.local` with the URL and anon key of your Supabase project:
-   ```bash
-   EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
-   Never use the `service_role` key here: every `EXPO_PUBLIC_` variable is embedded in the app.
+Open http://localhost:8081 and choose **Create Account**. Any email works, and no confirmation is sent.
 
-4. Start the project:
-   ```bash
-   npx expo start
-   ```
+The first `db:start` downloads about 4 GB of Docker images.
 
-**Important:** Never commit your `.env.local` file. It contains sensitive credentials and is already ignored by git.
+| Command | What it does |
+|---|---|
+| `npm run db:start` | Starts the local Supabase and, the first time, creates the database |
+| `npm run db:stop` | Stops it and keeps your data |
+| `npm run db:reset` | Deletes the local data and recreates the database |
+
+Google login does not work locally. To run on a phone, use a hosted project: `127.0.0.1` only works on the same computer.
 
 ### Using your own accounts
 
@@ -64,20 +60,15 @@ If you fork this project, replace these values with your own:
 - **App ID:** `android.package` and `ios.bundleIdentifier` in `app.config.js`.
 - **Sentry:** the `dsn` in `app/_layout.tsx`. Otherwise, your errors are sent to the original project.
 
-### Database setup
+### Using a hosted Supabase project
 
-`supabase/supabase_tables.sql` is a schema reference and **cannot be run as is**. In the Supabase SQL Editor:
+1. Create a project at [supabase.com](https://supabase.com).
+2. In `supabase/setup.sql`, replace `http://127.0.0.1:54321` with your project URL. Then run the whole file in the SQL Editor.
+3. In **Storage**, upload the files in `supabase/avatars/` to the root of the `mmo-track` bucket.
+4. In **Authentication**, turn off **Confirm email**. Otherwise, sign-up fails.
+5. Put your project URL and its publishable (anon) key in `.env.local`. Never use the secret or `service_role` key: every `EXPO_PUBLIC_` variable is embedded in the app.
 
-1. Create the base tables in this order, using the definitions in that file: `games`, `users` (without `avatar_id` and its foreign key), `user_games`. For `user_games.status`, replace `USER-DEFINED` with an enum type that accepts `Playing`, `AlreadyPlayed` and `WantToPlay`.
-2. Run the files in `database/migrations/` in filename order. They create `avatars` and `user_avatars` and update the other tables.
-3. Create the `countries` table, used by the ranking filter, and fill it with the countries you need:
-   ```sql
-   create table public.countries (
-     countrycode text primary key,
-     countryname text not null
-   );
-   ```
-4. **Enable Row Level Security on every table** and add policies for them. The migrations only do this for `avatars`. Without it, anyone with the anon key may be able to read or change user data.
+`setup.sql` also creates the Row Level Security policies: users can only change their own data.
 
 ## 📋 Passos para Gerar APK/AAB
 

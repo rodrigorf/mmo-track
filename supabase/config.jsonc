@@ -1,0 +1,32 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local Supabase for development: npm run db:start
+  // Only the services the app uses are enabled.
+  "project_id": "mmo-track",
+  "db": {
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./setup.sql"]
+    }
+  },
+  "auth": {
+    "site_url": "http://localhost:8081",
+    "email": {
+      // The app creates the user profile right after sign-up, which needs a session.
+      "enable_confirmations": false
+    }
+  },
+  "storage": {
+    "buckets": {
+      "mmo-track": {
+        "public": true,
+        "objects_path": "./avatars"
+      }
+    }
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

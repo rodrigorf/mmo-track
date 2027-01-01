@@ -133,8 +133,6 @@ export default function RegisterScreen() {
       total_xp: 0,
       total_coins: 0,
       total_gems: 0,
-      is_admin: false,
-      is_active: true,
     };
 
     let upsertError;
