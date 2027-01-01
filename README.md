@@ -199,9 +199,9 @@ If you fork this project, replace these values with your own:
 - **App ID:** `android.package` and `ios.bundleIdentifier` in `app.config.js`.
 - **Sentry:** the `dsn` in `app/_layout.tsx`. Otherwise, your errors are sent to the original project.
 
-## 📋 Passos para Gerar APK/AAB
+## 📋 Steps to Build the APK/AAB
 
-### 1. **Login no EAS**
+### 1. **Log in to EAS**
 ```bash
 eas login
 ```
@@ -211,40 +211,40 @@ npx create-expo-app mmo-track &&
 cd mmo-track && 
 eas init
 
-### 2. **Configurar o Projeto e Credenciais**
+### 2. **Configure the Project and Credentials**
 ```bash
 eas build:configure
 
-# IMPORTANTE: Configurar credenciais como secrets antes do build
-eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value sua_url_supabase
-eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value sua_chave_supabase
-# Opcional: envio de source maps ao Sentry
-eas secret:create --scope project --name SENTRY_AUTH_TOKEN --value seu_token_sentry
+# IMPORTANT: set the credentials as secrets before building
+eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_URL --value your_supabase_url
+eas secret:create --scope project --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value your_supabase_anon_key
+# Optional: upload source maps to Sentry
+eas secret:create --scope project --name SENTRY_AUTH_TOKEN --value your_sentry_auth_token
 
 eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value https://[hash].supabase.co --visibility sensitive --environment preview
-eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "[sypa_credentials]" --visibility sensitive --environment preview
+eas env:create --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "[your_supabase_anon_key]" --visibility sensitive --environment preview
 ```
 
 
-### 3. **Gerar APK para Testes**
+### 3. **Build an APK for Testing**
 ```bash
-# Para gerar APK de teste (preview)
+# Build a test APK (preview)
 eas build --platform android --profile preview
 ```
 
-### 4. **Gerar AAB para Produção (Play Store)**
+### 4. **Build an AAB for Production (Play Store)**
 ```bash
-# Para gerar AAB para Play Store
+# Build an AAB for the Play Store
 eas build --platform android --profile production
 ```
 
-### 5. **Submit para Play Store**
+### 5. **Submit to the Play Store**
 ```bash
-# Para fazer submit para Play Store (depois do build)
+# Submit to the Play Store (after the build)
 npx eas submit --platform android
 ```
 
-**📖 Para guia detalhado de publicação, veja:** `PLAY_STORE_GUIDE.md`
+**📖 For a detailed publishing guide, see:** `PLAY_STORE_GUIDE.md`
 
 ## Commands
 - snyk test & npm audit 
