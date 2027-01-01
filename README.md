@@ -4,6 +4,9 @@
 MMOTrack is a React Native app for tracking and ranking MMORPG players.  
 It allows users to register their games, levels, status, and achievements, as well as view a global ranking with country filters and sorting by level or number of games.
 
+> [!NOTE]
+> The original Supabase backend is no longer active. To run the app, create your own Supabase project by following [Database setup](#database-setup).
+
 ## Features
 
 - User registration and login
@@ -138,13 +141,117 @@ npx eas submit --platform android
   ```
   The coverage report will be available in the `coverage/` folder. Open `coverage/lcov-report/index.html` in your browser for a visual report.
 
+## Architecture
+
+The app has no backend server of its own: it talks directly to Supabase using the public anon key. This is why Row Level Security matters.
+
+```mermaid
+flowchart TB
+    subgraph APP["MMOTrack app (Expo / React Native)"]
+        SCREENS["Screens<br/>app/*.tsx (Expo Router)"]
+        LOGIC["Game rules: XP, coins, levels<br/>app/logic/"]
+        STORES["In-memory state (Zustand)<br/>store/userStore, store/gameStore"]
+        LIMITS["Daily limits<br/>utils/dailyLimits.ts"]
+        CONFIG["Rewards, level thresholds, URLs<br/>config.ts"]
+        CLIENT["Supabase client<br/>supabase/supabase.ts"]
+        LOCAL[("AsyncStorage<br/>on the device")]
+    end
+
+    subgraph SUPA["Supabase"]
+        AUTH["Auth<br/>email/password and Google"]
+        DB[("Postgres")]
+        IMPORT["Game import function<br/>supabase/functions/"]
+    end
+
+    ENV[".env.local or EAS secrets"]
+    RSS["rss2json.com"]
+    BLOG["mmorpg.blog"]
+    SENTRY["Sentry"]
+
+    SCREENS --> LOGIC
+    SCREENS --> STORES
+    SCREENS --> LIMITS
+    SCREENS --> CLIENT
+    LOGIC --> STORES
+    LOGIC --> LIMITS
+    LOGIC --> CLIENT
+    LOGIC --> CONFIG
+    STORES --> CONFIG
+    LIMITS --> CONFIG
+    LIMITS --> LOCAL
+
+    ENV -. "URL and anon key" .-> CLIENT
+    CLIENT --> AUTH
+    CLIENT --> DB
+
+    SCREENS -- "news feed" --> RSS
+    RSS --> BLOG
+    IMPORT -- "reads game list" --> BLOG
+    IMPORT -- "upserts games (service_role key)" --> DB
+    APP -. "errors" .-> SENTRY
+```
+
+### Data model
+
+```mermaid
+erDiagram
+    users ||--o{ user_games : tracks
+    games ||--o{ user_games : "is tracked in"
+    users ||--o{ user_avatars : owns
+    avatars ||--o{ user_avatars : "is owned in"
+    countries |o..o{ users : "country_code (no foreign key)"
+
+    users {
+        uuid id PK "same id as the Supabase Auth user"
+        text tag UK
+        text email UK
+        int level
+        int total_xp
+        int total_coins
+        text country_code
+    }
+    games {
+        uuid id PK
+        text name UK
+        int level_max
+    }
+    user_games {
+        uuid user_id PK, FK
+        uuid game_id PK, FK
+        int game_level
+        enum status
+        bool is_deleted "soft delete"
+    }
+    avatars {
+        uuid id PK
+        text url
+        bool is_premium
+        int coin_price
+    }
+    user_avatars {
+        uuid user_id PK, FK
+        uuid avatar_id PK, FK
+        bool is_active "one active per user"
+    }
+    countries {
+        text countrycode
+        text countryname
+    }
+```
+
+### Good to know
+
+- `components/AuthGuard.tsx` exists but is **not active**: its import is commented out in `app/_layout.tsx`.
+- XP, coins and daily limits are calculated in the app, not on the server, so a modified client could change them.
+- The game import function is not called by the app. Deploy and run it separately to fill the `games` table.
+
 ## Main Structure
 
 - `/app/home.tsx` — Main user screen
 - `/app/ranking.tsx` — Global ranking screen
 - `/store/` — State management
 - `/utils/countryFlags.ts` — Country flags
-- `/logic/` — Hooks and utility functions
+- `/app/logic/` — Hooks and utility functions
 
 ## Database
 
